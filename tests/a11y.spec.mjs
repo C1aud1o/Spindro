@@ -52,9 +52,6 @@ test('app: scheda del consenso e avviso di sicurezza', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('#consentSheet')).toBeVisible();
   await page.waitForTimeout(600); await axe(page, 'consent');
-  await page.click('#consentNo');
-  await page.evaluate(() => document.getElementById('safetySheet').hidden = false);
-  await page.waitForTimeout(600); await axe(page, 'safety');
 });
 
 test('app: rispetta "riduci animazioni" e il focus è visibile', async ({ page }) => {

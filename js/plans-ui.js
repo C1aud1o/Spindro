@@ -59,7 +59,7 @@ export function renderHome(riding = false) {
     ${body}
     ${pr.started ? `<ul class="pl-week" aria-label="${t('plans.thisWeek')}">${pr.inWeek.map((x) => `<li class="${x.status}" aria-label="${esc(`${wkName(x.wk)}, ${dayLabel(x.day)}: ${label[x.status]}`)}"><span class="pl-ico" aria-hidden="true">${ICON[x.status]}</span><span>${dayLabel(x.day)}</span><small>${esc(wkName(x.wk))}</small></li>`).join('')}</ul>` : ''}`;
   if (w) requestAnimationFrame(() => { const c = el.querySelector('.today-profile'); if (c && w.steps) drawProfile(c, w, ctx.ftp ? ctx.ftp() : 200); });
-  el.querySelectorAll('[data-pl-start]').forEach((b) => b.addEventListener('click', () => { const x = wkOf(b.dataset.plStart); if (x) ctx.startWorkout(x); }));
+  el.querySelectorAll('[data-pl-start]').forEach((b) => b.addEventListener('click', () => { const x = wkOf(b.dataset.plStart); if (x) ctx.startWorkout(x, { start: true }); }));
   el.querySelectorAll('[data-pl-game]').forEach((b) => b.addEventListener('click', () => { const x = wkOf(b.dataset.plGame); if (x) ctx.startWorkout(x, { game: true }); }));
   el.querySelectorAll('[data-pl-move]').forEach((b) => b.addEventListener('click', () => {
     const st = P.loadPlan(); setPlan(P.move(st, b.dataset.plMove, today() + 1, today())); ctx.toast(t('plans.moved'));

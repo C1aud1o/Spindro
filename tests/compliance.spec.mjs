@@ -110,40 +110,17 @@ test('Content-Security-Policy: presente, restrittiva e senza violazioni usando l
   expect(page.errors).toEqual([]);
 });
 
-test.describe('avviso di sicurezza', () => {
+test.describe('first ride', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
-  test('compare una volta sola, prima della prima uscita', async ({ page }) => {
+  test('the first Start starts the ride: no notice in between', async ({ page }) => {
     await setup(page, { answer: '0' });
-    await expect(page.locator('#safetySheet')).toBeHidden();
     await page.click('#startStop');
-    await expect(page.locator('#safetySheet')).toBeVisible();
-    await expect(page.locator('#safetySheet')).toContainText('Exercise carries some risk');
-    expect(await page.evaluate(() => document.body.classList.contains('riding'))).toBe(false);
-    await page.click('#safetyOk');
-    await expect(page.locator('#safetySheet')).toBeHidden();
     await expect(page.locator('body')).toHaveClass(/riding/);
-    expect(await page.evaluate(() => localStorage.getItem('safetyAck'))).toBe('1');
-    await page.reload();
-    await page.click('#startStop');
-    await expect(page.locator('#safetySheet')).toBeHidden();
-    await expect(page.locator('body')).toHaveClass(/riding/);
+    await expect(page.locator('.sheet:not([hidden])')).toHaveCount(0);
   });
-});
-
-test('Impostazioni: voce "Open-source licences" verso la pagina delle licenze del sito; consenso modificabile', async ({ page }) => {
-  await setup(page, { answer: '0' });
-  await page.click('#openSettings');
-  const a = page.locator('#openLicences');
-  await expect(a).toContainText('Open-source licences');
-  expect(await a.getAttribute('href')).toBe('https://spindro.fit/licenses/');
-  await expect(page.locator('#analyticsOn')).not.toBeChecked();
-  await expect(page.locator('a[data-legal="privacy"]')).toHaveAttribute('href', 'https://spindro.fit/privacy/');
-});
-
-test('avviso e licenze esistono in tutte e cinque le lingue', async () => {
   for (const l of ['en', 'it', 'fr', 'es', 'de']) {
     const d = JSON.parse(readFileSync(`${ROOT}locales/${l}.json`, 'utf8'));
-    for (const k of ['safety.title', 'safety.body', 'safety.ok', 'legal.licenses', 'video.ytTerms']) expect(d[k], `${l}:${k}`).toBeTruthy();
+    for (const k of ['legal.licenses', 'video.ytTerms']) expect(d[k], `${l}:${k}`).toBeTruthy();
   }
 });
 

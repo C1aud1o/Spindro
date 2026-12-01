@@ -127,7 +127,7 @@ const SCREENS = {
   // a structured workout running (sweet spot), with the profile and the current step
   async workout(browser, lang) {
     const page = await connectedPage(browser, lang); await ride(page, 188, 88, 33);
-    await openSheet(page, 'chooseWorkout'); await page.evaluate(() => document.querySelector('[data-wk="sweet"]').click()); await sleep(1500);
+    await openSheet(page, 'chooseWorkout'); await page.evaluate(() => document.querySelector('[data-wk="sweet"]').click()); await sleep(300); await page.evaluate(() => { if (!document.body.classList.contains('riding')) document.getElementById('startStop').click(); }); await sleep(1500);
     await ride(page, 196, 89, 34); await sleep(3600); return page;
   },
   async workouts(browser, lang) {

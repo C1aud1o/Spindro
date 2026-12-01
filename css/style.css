@@ -550,10 +550,23 @@ body:not(.dev) .dev-only { display: none !important; }
 @keyframes calib-beat { from { opacity: 1; transform: scale(1.12); } to { opacity: .25; transform: scale(1); } }
 .calib-count { font-size: 1.3rem; font-weight: 700; min-height: 1.6em; }
 @media (prefers-reduced-motion: reduce) { .calib-beat.on { animation: none; opacity: 1; } }
-.ftp-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-.ftp-levels button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; }
-.ftp-levels small { opacity: .75; }
-.ftp-own { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0 14px; text-align: left; }
+/* "How hard do you push?": four equal tiles, the own value under its label, two full-width buttons */
+.ftp-ask h2 { margin: 0 0 8px; }
+.ftp-ask > p { margin: 0; color: var(--t2); line-height: 1.45; }
+.ftp-levels { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; margin: 16px 0; }
+.ftp-levels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 10px 8px; border-radius: var(--r-sm); line-height: 1.2; }
+.ftp-levels small { color: var(--t2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ftp-own { display: grid; gap: 6px; margin: 0 0 16px; text-align: left; }
+.ftp-own > span:first-child { font-size: var(--fs-caption); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--t2); }
+.ftp-actions { display: grid; gap: 8px; }
+.ftp-actions button { width: 100%; min-height: 52px; }
+.ftp-actions .cta { min-height: 56px; font-size: 22px; }
+.ftp-ask { max-height: calc(100dvh - 24px); overflow-y: auto; }
+@media (max-height: 700px) {
+  .ftp-ask { padding: 16px; } .ftp-ask h2 { font-size: 20px; } .ftp-ask > p { font-size: 14px; line-height: 1.35; }
+  .ftp-levels { margin: 12px 0; } .ftp-levels button { min-height: 58px; padding: 6px 8px; } .ftp-own { margin-bottom: 12px; }
+  .ftp-actions button, .ftp-actions .cta { min-height: 48px; }
+}
 body:not(.dev) .lab-game { display: none; }
 
 .dlg-msg { margin: 0 0 16px; font-size: 1.05rem; line-height: 1.4; white-space: pre-line; }
@@ -639,6 +652,14 @@ main { gap: 12px; }
 .pl-today { margin: 0; color: var(--t2); }
 .today-profile { width: 100%; height: 44px; display: block; border-radius: 8px; background: rgba(var(--paper), .03); }
 .today-actions { display: grid; gap: 8px; }
+/* workout chosen, ride not started: the Today card is the workout (name, length, chart, Start); the big card comes with the ride */
+.ready-only, .ready-links { display: none; }
+body.wk-ready .ready-only { display: block; }
+body.wk-ready .today-profile.ready-only { height: 64px; }
+body.wk-ready .ready-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+body.wk-ready #dialSlot, body.wk-ready #chooseWorkout, body.wk-ready #planCard, body.wk-ready #moreModes { display: none; }
+body.wk-ready .today.plan-due .today-free { display: grid; }
+body.in-workout:not(.riding) #workoutCard { display: none; }
 .today .cta { min-height: 60px; font-size: 26px; }
 .today .ghost { min-height: 52px; }
 .pl-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; }

@@ -33,7 +33,7 @@ async function dashboard() {
   await page.goto(`${url}/index.html`);
   await page.evaluate(async () => { while (!window.rfDevices) await new Promise((r) => setTimeout(r, 50)); return window.rfDevices.add(); });
   await page.waitForTimeout(400);
-  await page.locator('#openWorkouts').click(); await page.locator('[data-wk]').nth(2).click(); await page.waitForTimeout(500);
+  await page.locator('#openWorkouts').click(); await page.locator('[data-wk]').nth(2).click(); await page.waitForTimeout(300); await page.evaluate(() => { if (!document.body.classList.contains('riding')) document.getElementById('startStop').click(); }); await page.waitForTimeout(500);
   if (await page.locator('#startStop').isVisible()) await page.locator('#startStop').click();
   await page.waitForTimeout(2500);
   const r = await timed(page);

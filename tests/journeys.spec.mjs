@@ -33,8 +33,6 @@ test('(a) nuovo utente, telefono, italiano, solo rullo: consenso → avviso → 
   await expect(page.locator('#trainerStatus')).toContainText('FTMS');
   await shot(page, 'a', '3-connected');
   await page.click('#startStop');
-  await expect(page.locator('#safetySheet')).toBeVisible(); await shot(page, 'a', '4-safety');
-  await page.click('#safetyOk');
   await expect(page.locator('body')).toHaveClass(/riding/);
   await page.clock.runFor(180_000); await shot(page, 'a', '5-riding');
   await expect(page.locator('#time')).toHaveText('3:00');

@@ -20,7 +20,7 @@ The app saves these on your device only, in the browser's local storage (`localS
 - ride history (including the ride samples used for charts), workouts you created, training plan progress, game records and levels;
 - the names and protocol types of the Bluetooth trainers and sensors you used before, and your Zwift controller key mapping;
 - if you connect Strava in "personal mode": your Strava Client ID and Client Secret and the access tokens Strava gives the app, until you disconnect or delete your data;
-- your answers to the statistics question and to the safety notice;
+- your answer to the statistics question;
 - the last video link you used for a video ride.
 
 The web app also keeps a copy of its own files in the browser cache (service worker) so it can work offline. It uses no cookies and no IndexedDB.

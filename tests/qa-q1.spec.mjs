@@ -155,10 +155,10 @@ test('the app still starts when the browser blocks localStorage (blocked cookies
   await ctx.close();
 });
 
-test('with a full storage the safety notice is acknowledged for the session and the ride can start', async ({ browser }) => {
+test('with a full storage the ride can start and nothing throws', async ({ browser }) => {
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await page.addInitScript(() => { try { localStorage.removeItem('safetyAck'); localStorage.removeItem('analytics'); } catch { /* */ } Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; }); // il file di configurazione precarica safetyAck: qui si parte da zero
+  await page.addInitScript(() => { try { localStorage.removeItem('analytics'); } catch { /* */ } Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; }); // il file di configurazione precarica safetyAck: qui si parte da zero
   await page.addInitScript({ path: FAKE_BLE });
   await page.goto('/index.html');
   await expect(page.locator('#consentSheet')).toBeVisible();
@@ -166,7 +166,6 @@ test('with a full storage the safety notice is acknowledged for the session and 
   await expect(page.locator('#consentSheet')).toBeHidden(); // anche se la scelta non si può salvare
   await page.evaluate(async () => { while (!window.rfDevices) await new Promise((r) => setTimeout(r, 50)); await window.rfDevices.add(); });
   await page.click('#startStop');
-  await page.click('#safetyOk');
   await expect(page.locator('body')).toHaveClass(/riding/);
   await page.waitForTimeout(2200); // il salvataggio della sessione fallisce a ogni passo: nessun errore deve uscire
   expect(errs).toEqual([]);

@@ -20,7 +20,7 @@ L'app salva solo sul tuo dispositivo, nella memoria locale del browser (`localSt
 - storico delle uscite (con i campioni usati per i grafici), allenamenti creati, avanzamento dei piani, record e livelli dei giochi;
 - nome e tipo di protocollo dei rulli e dei sensori Bluetooth usati in precedenza, e la mappa dei tasti dei controller Zwift;
 - se colleghi Strava in "modalità personale": il tuo Client ID e Client Secret di Strava e i token di accesso che Strava dà all'app, finché non ti scolleghi o cancelli i dati;
-- le tue risposte alla domanda sulle statistiche e all'avviso di sicurezza;
+- la tua risposta alla domanda sulle statistiche;
 - l'ultimo link usato per un'uscita con video.
 
 L'app web tiene anche una copia dei propri file nella cache del browser (service worker) per funzionare offline. Non usa cookie né IndexedDB.

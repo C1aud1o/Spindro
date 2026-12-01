@@ -624,18 +624,10 @@ function describeTarget(k) {
 }
 
 // ---------- Sessione ----------
-// Avviso di sicurezza: una sola frase, una sola volta, prima della prima uscita (ogni avvio passa da qui).
-let safetyAckSession = false; // se lo spazio è pieno la presa visione non si può salvare: vale comunque finché la pagina resta aperta
-function safetyAcknowledged() { if (safetyAckSession) return true; try { return localStorage.getItem('safetyAck') === '1'; } catch { return true; } }
-$('safetyOk').addEventListener('click', () => {
-  safetyAckSession = true;
-  try { localStorage.setItem('safetyAck', '1'); } catch { /* storage non disponibile */ }
-  closeSheet('safetySheet'); $('startStop').click();
-});
 $('startStop').addEventListener('click', () => {
   const r = state.ride;
-  if (!r.running && !safetyAcknowledged()) { openSheet('safetySheet'); return; }
   r.running = !r.running;
+  if (r.running && workout && !workout.counted) { workout.counted = true; if (!workout.w.test) track('workout', 'start'); }
   if (r.running) { $('reportHint').hidden = true; hub.retryNow(); renderSuggest(); } // niente inviti mentre si pedala; i dispositivi non collegati si riprovano subito
   if (r.running) { r.start = Date.now() - r.elapsed * 1000; requestWakeLock(); r.historySaved = false; } // riprendere un'uscita già conclusa: al prossimo "Termina" la voce dello storico si aggiorna (stesso orario, niente doppione)
   else if (!activeGame) releaseWakeLock(); // in pausa lo schermo può spegnersi di nuovo
@@ -758,6 +750,9 @@ function renderWorkoutList() {
 const plans = initPlans({ allWorkouts, startWorkout: (w, o) => startWorkout(w, o), toast: (m) => toast(m), isNative, ftp: () => state.ftp, refresh: () => renderWelcome() });
 $('openWorkouts').addEventListener('click', () => { plans.show('main'); renderWorkoutList(); renderRoutePick(); openSheet('workoutSheet'); });
 $('chooseWorkout').addEventListener('click', () => $('openWorkouts').click());
+$('readyOther').addEventListener('click', () => $('openWorkouts').click());
+$('readyClear').addEventListener('click', () => finishWorkout(false));
+window.addEventListener('resize', () => { if (workout && !isRiding()) updateView(); });
 // cruscotto: Giochi (l'uscita o l'allenamento continuano sotto) e modalità
 $('rideGames').addEventListener('click', () => openGame());
 $('rideMode').addEventListener('click', () => { document.querySelectorAll('#modeList [data-pick]').forEach((b) => b.classList.toggle('on', b.dataset.pick === state.mode)); openSheet('modeSheet'); });
@@ -790,7 +785,7 @@ $('gpxFile').addEventListener('change', async (e) => {
   e.target.value = '';
 });
 async function startRoute(rt) {
-  if (workout) { if (!(await ask(t('workout.confirmInterrupt', { name: workout.w.name })))) return; finishWorkout(false); }
+  if (workout) { if (workout.counted && !(await ask(t('workout.confirmInterrupt', { name: workout.w.name })))) return; finishWorkout(false); }
   route = rt; routeDist = 0; routeT = 0; routeTrace = [0];
   try { routeGhost = JSON.parse(localStorage.getItem(ghostKey(rt)) || 'null'); } catch { routeGhost = null; }
   if (state.mode !== 'gears' && state.mode !== 'sim') setMode('gears');
@@ -835,10 +830,10 @@ $('rtStop').addEventListener('click', async () => { if (await ask(t('route.confi
 function askFtp(w, opts) {
   const box = document.createElement('div'); box.className = 'calib';
   const lv = [['ftpAsk.new', 1.8], ['ftpAsk.mid', 2.5], ['ftpAsk.fit', 3.2], ['ftpAsk.strong', 3.9]];
-  box.innerHTML = `<div class="calib-box" role="dialog" aria-modal="true"><h2>${t('ftpAsk.title')}</h2><p>${t('ftpAsk.why')}</p>
+  box.innerHTML = `<div class="calib-box ftp-ask" role="dialog" aria-modal="true"><h2>${t('ftpAsk.title')}</h2><p>${t('ftpAsk.why')}</p>
     <div class="ftp-levels">${lv.map(([k, wkg]) => `<button class="ghost" data-ftp="${Math.round(state.mass * wkg / 5) * 5}">${t(k)}<small>≈ ${Math.round(state.mass * wkg / 5) * 5} W</small></button>`).join('')}</div>
-    <label class="ftp-own"><span>${t('ftpAsk.own')}</span> <span class="unit-input"><input type="number" min="80" max="500" step="5" inputmode="numeric" placeholder="${state.ftp}"><i>W</i></span></label>
-    <div class="row2"><button class="ghost" data-test>${t('ftpAsk.test')}</button><button class="cta" data-ok>${t('ftpAsk.ok')}</button></div></div>`;
+    <label class="ftp-own"><span>${t('ftpAsk.own')}</span><span class="unit-input"><input type="number" min="80" max="500" step="5" inputmode="numeric" placeholder="${state.ftp}"><i>W</i></span></label>
+    <div class="ftp-actions"><button class="cta" data-ok>${t('ftpAsk.ok')}</button><button class="ghost" data-test>${t('ftpAsk.test')}</button></div></div>`;
   document.body.appendChild(box);
   const set = (v) => { state.ftp = Math.min(500, Math.max(80, Math.round(v / 5) * 5)); $('ftp').value = state.ftp; localStorage.setItem('ftp', state.ftp); };
   box.querySelectorAll('[data-ftp]').forEach((b) => b.addEventListener('click', () => { set(+b.dataset.ftp); box.remove(); startWorkout(w, opts); }));
@@ -851,16 +846,18 @@ async function startWorkout(w, opts = {}) {
   // lo stesso allenamento è già in corso: "Gioca" apre solo i giochi, "Avvia" chiude il pannello; non riparte da capo
   if (workout && workout.w.id === w.id && !workout.done) { closeSheet('workoutSheet'); if (opts.game && !w.test) { if (activeGame) closeGame(); openGame(); } return true; }
   if (route) stopRoute();
-  if (workout && !(await ask(t('workout.confirmInterrupt', { name: workout.w.name })))) return false;
+  if (workout && workout.counted && !(await ask(t('workout.confirmInterrupt', { name: workout.w.name })))) return false;
   if (!workout) ergBeforeWorkout = state.erg;
   workout = new WorkoutRunner(w, state.ftp); wkLast = null;
   if (!w.test) workout.bias = Math.min(1.5, Math.max(0.5, Number(localStorage.getItem('wkBias')) || 1)); wkPower = []; wkLowCad = 0;
   setMode('erg');
   closeSheet('workoutSheet');
   document.body.classList.add('in-workout');
-  if (!w.test) track('workout', 'start');
   $('workoutCard').hidden = false; $('wkName').textContent = w.name; $('wkTotal').textContent = fmtClock(duration(w));
-  if (!state.ride.running) $('startStop').click();
+  // A chosen workout does not start by itself: it waits for the first pedal strokes (the automatic start) or for Start.
+  // "Start workout" on the home card and "Play in a game" start at once: there the person did press a start.
+  if (!state.ride.running && (opts.start || (opts.game && !w.test))) $('startStop').click();
+  updateView();
   if (!trainer.connected) toast(t('workout.connectHint'));
   tickWorkout(0);
   if (opts.game && !w.test) { if (activeGame) closeGame(); openGame(); }
@@ -893,7 +890,7 @@ function tickWorkout(dt) {
 }
 async function finishWorkout(completed) {
   const w = workout?.w; if (!w) return;
-  if (!w.test) track('workout', completed ? 'done' : 'stopped');
+  if (!w.test && workout.counted) track('workout', completed ? 'done' : 'stopped'); // a workout that was only chosen, never started, is not counted
   workout = null; wkSt = null; wkClock = null; $('workoutCard').hidden = true; document.body.classList.remove('in-workout'); updateGameStrip(null); updateView();
   persist(); // l'allenamento non c'è più neanche nella sessione salvata
   if (w.test) {
@@ -957,7 +954,7 @@ $('openDebug').addEventListener('click', () => closeSheet('settingsSheet'));
 // Due stati della stessa pagina: "home" (non si pedala) e "riding" (cruscotto). Lo sceglie la classe sul <body>;
 // Pausa/Riprendi e il quadrante col suo − / + cambiano posto, così restano gli stessi elementi (e gli stessi id) in entrambi.
 const isRiding = () => state.ride.running || state.ride.log.length > 0;
-let viewRiding = null;
+let viewRiding = null; let readyDrawn = null;
 const MODE_NAME = () => ({ erg: 'ERG', gears: t('mode.gears'), sim: t('mode.sim'), resistance: t('mode.resistance') });
 function updateView() {
   const r = state.ride; const riding = isRiding();
@@ -976,7 +973,15 @@ function updateView() {
   document.body.classList.toggle('paused', riding && !r.running);
   $('rideModeLabel').textContent = MODE_NAME()[state.mode];
   document.body.classList.toggle('has-workout', !!workout);
-  $('freeTitle').textContent = state.mode === 'erg' ? t('today.freeErg') : t('today.freeMode', { mode: MODE_NAME()[state.mode] });
+  // workout chosen, ride not started: the Today card shows it (name, length, chart) with Start under it
+  const ready = !!workout && !riding;
+  document.body.classList.toggle('wk-ready', ready);
+  if (ready) {
+    $('readyTotal').textContent = fmtClock(duration(workout.w));
+    const key = `${workout.w.id}:${state.ftp}:${$('readyProfile').clientWidth}`;
+    if (readyDrawn !== key) { readyDrawn = key; drawProfile($('readyProfile'), workout.w, state.ftp); }
+  } else readyDrawn = null;
+  $('freeTitle').textContent = ready ? workout.w.name : state.mode === 'erg' ? t('today.freeErg') : t('today.freeMode', { mode: MODE_NAME()[state.mode] });
 }
 function render() {
   $('noSource').hidden = !(isRiding() && !trainer.connected && !hub.meters.some((m) => m.connected)); // pedalare senza alcuna fonte di watt: lo si dice e si può collegare da qui
@@ -1062,6 +1067,7 @@ function restoreWorkout() {
     if (!(sw.t >= 0) || sw.t >= runner.total - 1) return; // era già finito
     ergBeforeWorkout = state.erg;
     workout = runner; workout.t = sw.t; workout.bias = Math.min(1.5, Math.max(0.5, Number(sw.bias) || 1));
+    workout.counted = sw.t > 0 || state.ride.elapsed > 0; // already started before the app was closed: resuming is not a new start
     wkLast = workout.locate()?.i ?? null; wkPower = []; wkLowCad = 0; wkClock = null; // nessun annuncio del passo alla riapertura
     setMode('erg');
     document.body.classList.add('in-workout');
@@ -1864,10 +1870,14 @@ const syncGlassSwitch = () => { $('reduceGlass').checked = reduceChoice(); };
 syncGlassSwitch(); window.addEventListener('spindro:glass', syncGlassSwitch);
 $('reduceGlass').addEventListener('change', () => setReduce($('reduceGlass').checked));
 function autoPauseCheck() {
-  if (!$('autoPause').checked || !trainer.connected) { autoPaused = false; return; }
+  const r = state.ride; const auto = $('autoPause').checked;
+  // a chosen workout always starts with the first pedal strokes, also with the automatic pause switched off and with a power meter alone
+  const ready = !!workout && !r.running && r.elapsed === 0;
+  const source = trainer.connected || (ready && hub.meters.some((m) => m.connected));
+  if ((!auto && !ready) || !source) { autoPaused = false; moveSec = 0; return; }
   const moving = (state.data.power || 0) > 5 || (state.data.speed || 0) > 2;
-  const r = state.ride;
-  if (r.running && !moving) {
+  if (!auto) { idleSec = 0; autoPaused = false; }
+  else if (r.running && !moving) {
     // Con un allenamento in corso la pausa automatica non scatta: l'allenamento si ferma solo se lo ferma la persona o se finisce.
     if (++idleSec >= 5 && !activeGame?.active && !workout) { $('startStop').click(); autoPaused = true; toast(t('auto.paused')); }
   } else idleSec = 0;
@@ -2042,7 +2052,7 @@ const clickNav = createClickNav({
   undo: () => { if (!activeGame?.active && !remote.mode) step(+1); }, // la pressione lunga di − è già stata contata come un −
   back: () => window.rfBack(),
   // il primo tasto del menu è quello principale della scheda "Oggi" (nel cruscotto: Pausa/Riprendi)
-  prefer: () => (!trainer.connected ? ($('welcomeConnect') && !$('welcome').hidden ? $('welcomeConnect') : $('deviceBar')) : ($('today').classList.contains('plan-due') && !isRiding() ? document.querySelector('#planCard [data-pl-start]') || $('startStop') : $('startStop'))),
+  prefer: () => (!trainer.connected ? ($('welcomeConnect') && !$('welcome').hidden ? $('welcomeConnect') : $('deviceBar')) : ($('today').classList.contains('plan-due') && !isRiding() && !workout ? document.querySelector('#planCard [data-pl-start]') || $('startStop') : $('startStop'))),
   onChange: (on) => document.body.classList.toggle('click-nav', on),
   // voci del menu Click, in ordine di utilità: prima ciò che serve adesso (avviare / mettere in pausa), poi il resto
   menuItems: () => {

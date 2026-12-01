@@ -89,7 +89,7 @@ test('avvia, termina e salva un file .FIT valido', async ({ page }) => {
   expect(bytes.subarray(8, 12).toString('latin1')).toBe('.FIT');
 });
 
-test('il menu Allenamenti si apre e un allenamento parte', async ({ page }) => {
+test('il menu Allenamenti si apre, l\'allenamento scelto aspetta e parte con Avvia', async ({ page }) => {
   await page.click('#openWorkouts');
   await expect(page.locator('#workoutSheet')).toBeVisible();
   const items = page.locator('#workoutList [data-wk]');
@@ -97,6 +97,8 @@ test('il menu Allenamenti si apre e un allenamento parte', async ({ page }) => {
   expect(await items.count()).toBeGreaterThan(1);
   await items.first().click();
   await expect(page.locator('#workoutSheet')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/wk-ready/); // chosen, waiting on the Today card
+  await page.click('#startStop');
   await expect(page.locator('#workoutCard')).toBeVisible();
   await expect(page.locator('#wkName')).not.toBeEmpty();
   await page.click('#wkStop');

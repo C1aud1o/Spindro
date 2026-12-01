@@ -117,6 +117,24 @@ export class Devices extends EventTarget {
     list.unshift({ id: entry.device.id, name: entry.name, roles: entry.roles.filter((r) => r !== '?'), at: Date.now() });
     saveJson('devKnown', list.slice(0, 8));
   }
+  /** The same device under a new id. A browser that does not keep the Bluetooth permission hands out a NEW id every time the device is
+   *  picked from its list, so the remembered entry with the old id can never be reconnected: with the device connected the home still
+   *  said "Reconnect <name>". After a connection, a remembered entry with the same name and a shared role, a different id, and an id the
+   *  browser no longer knows (getDevices()) is dropped. Where ids are stable (the Android app: they are addresses) getDevices() still
+   *  lists it, so a second controller with the same name is left alone. */
+  async dropTwins(entry) {
+    const twins = this.pending.filter((k) => k.id !== entry.device.id && k.name && k.name === entry.name && (k.roles || []).some((r) => entry.roles.includes(r)));
+    if (!twins.length) return;
+    let alive = [];
+    try { alive = (await navigator.bluetooth?.getDevices?.() || []).map((d) => d.id); } catch { /* no list: every old id is dead */ }
+    const dead = new Set(twins.filter((k) => !alive.includes(k.id)).map((k) => k.id));
+    if (!dead.size) return;
+    this.pending = this.pending.filter((k) => !dead.has(k.id));
+    for (const id of dead) this.sched.delete(`k:${id}`);
+    saveJson('devKnown', loadJson('devKnown', []).filter((k) => !dead.has(k.id)));
+    this.changed();
+  }
+
   /** "Dimentica": il dispositivo esce da devKnown, da devRoles e (dove il browser lo permette) dai permessi; si scollega e non si ritenta più. */
   forget(id) {
     this.forgotten.add(id);
@@ -215,6 +233,7 @@ export class Devices extends EventTarget {
       entry.state = 'connected'; entry.attempt = 0;
       if (entry.wanted !== false) this.remember(entry); // rimpiazzato mentre si collegava: non si ricorda
       this.pending = this.pending.filter((k) => k.id !== device.id);
+      this.dropTwins(entry);
       if (!force && entry.roles.length > 1) this.notice('devices.multi', { name: entry.name || t('devices.unnamed'), roles: entry.roles.map((r) => t(`devices.role.${r}`).toLowerCase()).join(' + ') });
       return entry;
     } catch (err) {

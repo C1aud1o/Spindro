@@ -158,6 +158,7 @@
     state, make,
     setPower(w) { state.power = w; sendBikeData(); },
     setCadence(c) { state.cadence = c; },
+    setSpeed(v) { state.speed = v; },
     /** Numero del tasto "+" (dir > 0) o "−" (dir < 0) nel protocollo in uso. */
     plusMinusNum(dir) { const p = protoNow(); return p === 'v1' ? (dir > 0 ? 1 : 2) : p === 'play' ? (dir > 0 ? 2 : 5) : p === 'zr' ? (dir > 0 ? 9 : 10) : (dir > 0 ? 12 : 8); },
     /** Tiene premuti i tasti (numeri) per ms millisecondi (0 = solo un attimo), poi rilascia. */

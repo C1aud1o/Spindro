@@ -60,6 +60,9 @@
       <div id="planCard" class="today-plan" hidden></div>
       <div id="freeRide" class="today-free">
         <h3 id="freeTitle" class="today-title"></h3>
+        <!-- allenamento scelto e non ancora partito: durata, grafico, e sotto Avvia -->
+        <p class="today-meta ready-only"><b id="readyTotal"></b> · <span data-i18n="today.readyHint"></span></p>
+        <canvas id="readyProfile" class="today-profile ready-only" aria-hidden="true"></canvas>
         <!-- il quadrante (valore + − / +) cambia posto: qui in home, accanto alla potenza nel cruscotto -->
         <div id="dialSlot" class="dial-slot">
           <div id="dial" class="dial">
@@ -75,6 +78,7 @@
         </div>
         <div id="startSlot" class="start-slot"><button id="startStop" class="cta" data-i18n="home.start"></button></div>
         <button id="chooseWorkout" class="link-btn" data-i18n="today.choose"></button>
+        <div class="ready-links"><button id="readyOther" class="link-btn" data-i18n="today.other"></button><button id="readyClear" class="link-btn" data-i18n="today.clear"></button></div>
       </div>
     </section>
 
@@ -284,15 +288,6 @@
       <p class="fine" data-i18n="privacy.errors"></p>
       <p class="fine" data-i18n="privacy.change"></p>
       <div class="row2"><button id="consentNo" class="ghost consent-btn" data-i18n="privacy.no"></button><button id="consentYes" class="ghost consent-btn" data-i18n="privacy.yes"></button></div>
-    </div>
-  </div>
-
-  <!-- Avviso di sicurezza: una sola volta, prima della prima uscita -->
-  <div id="safetySheet" class="sheet" hidden>
-    <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">
-      <div class="sheet-head"><h2 id="safetyTitle" data-i18n="safety.title"></h2></div>
-      <p data-i18n="safety.body"></p>
-      <button id="safetyOk" class="cta-sm" data-i18n="safety.ok"></button>
     </div>
   </div>
 

@@ -151,7 +151,7 @@ test.describe('1 · prima volta, solo rullo', () => {
     await expect(page.locator('#welcomeConnect')).toBeInViewport();
   });
 
-  test('il foglio di sicurezza compare una volta sola, il consenso non si ripresenta', async ({ browser }) => {
+  test('after connecting, Start starts the ride with nothing in between; the consent is not asked again', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: STORE([]).origins ? { cookies: [], origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'analytics', value: '0' }, { name: 'lang', value: 'en' }] }] } : undefined });
     const page = await ctx.newPage();
     await page.addInitScript({ path: FAKE_BLE });
@@ -159,12 +159,9 @@ test.describe('1 · prima volta, solo rullo', () => {
     await page.click('#welcomeConnect');
     await expect(page.locator('#power')).toHaveText('150');
     await expect(page.locator('.sheet:not([hidden])')).toHaveCount(0); // collegare non apre nessun foglio
-    await page.click('#startStop');
-    await expect(page.locator('#safetySheet')).toBeVisible();
-    await page.click('#safetyOk');
-    await expect(page.locator('#safetySheet')).toBeHidden();
-    await page.click('#startStop'); await page.click('#startStop'); // pausa e di nuovo via
-    await expect(page.locator('#safetySheet')).toBeHidden();
+    await page.click('#startStop'); // the first Start starts the ride: nothing opens in between
+    await expect(page.locator('body')).toHaveClass(/riding/);
+    await expect(page.locator('.sheet:not([hidden])')).toHaveCount(0);
     await page.reload();
     await expect(page.locator('.sheet:not([hidden])')).toHaveCount(0);
     await ctx.close();
@@ -232,6 +229,22 @@ test.describe('3 · il giorno dopo', () => {
     await expect(page.locator('#trainerStatus')).toContainText('Van Rysel', { timeout: 6000 });
     await expect(page.locator('#hrStatus')).toContainText('Fake HRM', { timeout: 6000 });
     await expect(page.locator('#connectHelp')).toBeHidden();
+  });
+
+  test('the same strap picked again under a new id: no "Reconnect" left on the home while it is connected, the dead entry is forgotten', async ({ page }) => {
+    // a browser that does not keep the permission: getDevices() is empty and the remembered id ("old-hr") will never come back
+    await page.addInitScript(() => { localStorage.setItem('devKnown', JSON.stringify([{ id: 'old-hr', name: 'Fake HRM', roles: ['hr'] }])); window.__fakeBle.known = []; });
+    await page.goto('/index.html');
+    await expect(page.locator('#welcomeConnect')).toHaveText('Reconnect Fake HRM', { timeout: 4000 });
+    // the person adds the strap from the list instead: the browser hands out another id ("fake-hr")
+    await page.evaluate(() => { window.__fakeBle.next = 'hr'; });
+    await page.click('#deviceBar'); await page.click('#addDevice');
+    await expect(page.locator('#hrStatus')).toContainText('Fake HRM');
+    await expect(page.locator('#deviceList .dev-card')).toHaveCount(1);
+    await expect(page.locator('[data-reconnect]')).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('devKnown')).map((k) => k.id))).toEqual(['fake-hr']);
+    await page.click('[data-close="devicesSheet"]');
+    await expect(page.locator('#welcomeConnect')).not.toContainText('Reconnect');
   });
 
   test('il browser non ricorda i permessi: una volta sola "Serve un tocco" e un pulsante "Ricollega" per ciascuno', async ({ page }) => {
