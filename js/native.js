@@ -38,8 +38,12 @@ const hexToDV = (hex) => {
 const toHex = (v) => {
   const u8 = v instanceof DataView ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
     : v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer || v);
-  return Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join(' ');
+  // No separator: the plugin (7.x, Conversion.kt stringToBytes) reads the string two characters at a time and rejects anything that is
+  // not a hex digit. With spaces between the bytes every write longer than one byte was refused: the trainer connected and sent its data
+  // but never received a target, and the Zwift Click never got its handshake.
+  return Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
 };
+export const _toHex = toHex; // for the tests
 
 /** Dal messaggio del plugin (o di Capacitor) a un errore "da Web Bluetooth" con un messaggio che connect.js sa spiegare. */
 export function normalizeError(err, fallbackName = 'NetworkError') {

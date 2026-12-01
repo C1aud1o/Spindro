@@ -12,7 +12,9 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
 function fakeBle(o = {}) {
   const calls = []; const listeners = new Map(); let inits = 0;
   const count = (name) => calls.filter((c) => c[0] === name).length;
+  const strictBytes = (v) => { if (typeof v !== 'string' || v.length % 2) throw new Error(`Input string must have an even length, not ${String(v).length}`); return (v.match(/../g) || []).map((h) => { if (!/^[0-9a-fA-F]{2}$/.test(h)) throw new Error(`Invalid Hexadecimal Character: ${h}`); return parseInt(h, 16); }); };
   const plugin = {
+    bytes: [],
     calls, listeners, count,
     async initialize(a) { inits++; calls.push(['initialize', a]); if (o.initialize) await o.initialize(inits); },
     async isEnabled() { calls.push(['isEnabled']); return { value: o.enabled !== false }; },
@@ -26,6 +28,9 @@ function fakeBle(o = {}) {
     },
     async discoverServices(a) { calls.push(['discoverServices', a]); if (o.discoverServices) await o.discoverServices(); },
     async disconnect(a) { calls.push(['disconnect', a]); },
+    // values are parsed like the real plugin does (Conversion.kt stringToBytes): an even number of hex digits and nothing else
+    async write(a) { calls.push(['write', a]); plugin.bytes.push(strictBytes(a.value)); },
+    async writeWithoutResponse(a) { calls.push(['writeWithoutResponse', a]); plugin.bytes.push(strictBytes(a.value)); },
     async startNotifications(a) { calls.push(['startNotifications', a]); if (o.startNotifications) await o.startNotifications(); },
     async stopNotifications(a) { calls.push(['stopNotifications', a]); },
     async addListener(ev, cb) { listeners.set(ev, cb); return { remove: async () => { listeners.delete(ev); } }; },
@@ -220,4 +225,18 @@ test('"Dimentica": il dispositivo esce dall\'elenco che getDevices() restituisce
   expect(typeof dev.forget).toBe('function');
   await dev.forget();
   expect(await bluetooth.getDevices()).toEqual([]);
+});
+
+test('writes reach the plugin as plain hex, whatever their length: a trainer target (3 bytes), the Click handshake (6 bytes), with and without response', async () => {
+  const services = { services: [{ uuid: '00001826-0000-1000-8000-00805f9b34fb', characteristics: [{ uuid: '00002ad9-0000-1000-8000-00805f9b34fb', properties: { write: true, writeWithoutResponse: true, indicate: true } }] }] };
+  const { ble, bluetooth } = setup({ getServices: () => services });
+  const dev = await bluetooth.requestDevice(FTMS_REQ);
+  const server = await dev.gatt.connect();
+  const cp = await (await server.getPrimaryService(0x1826)).getCharacteristic(0x2ad9);
+  await cp.writeValue(new Uint8Array([0x00]));                                   // request control: one byte
+  await cp.writeValueWithResponse(new Uint8Array([0x05, 0xc8, 0x00]));          // set target power 200 W
+  await cp.writeValueWithoutResponse(new TextEncoder().encode('RideOn'));        // the Zwift Click handshake
+  await cp.writeValue(new DataView(new Uint8Array([9, 0x11, 0x00, 0xff]).buffer, 1, 2)); // a DataView with an offset keeps only its own bytes
+  expect(ble.bytes).toEqual([[0x00], [0x05, 0xc8, 0x00], [...new TextEncoder().encode('RideOn')], [0x11, 0x00]]);
+  for (const c of ble.calls.filter((x) => x[0].startsWith('write'))) expect(c[1].value).toMatch(/^([0-9a-f]{2})+$/);
 });
