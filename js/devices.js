@@ -18,7 +18,8 @@ import { BACKOFF_MS, IDLE_WAITS, ATTEMPT_MS, KIND_FILTERS, backoffAt } from './c
 
 const FTMS = 0x1826, CPS = 0x1818, CSC = 0x1816, HRS = 0x180d, BAT = 0x180f;
 const ZWIFT_SERVICES = ['00000001-19ca-4651-86e5-fa29dcdd09d1', 0xfc82];
-const TRAINER_NAMES = ['Tacx', 'D100', 'VAN RYSEL', 'Van Rysel'];
+// 'VANRYSEL' is the name the Van Rysel home trainers really advertise (VANRYSEL-HT-xxxx, from users' reports)
+const TRAINER_NAMES = ['Tacx', 'D100', 'VAN RYSEL', 'Van Rysel', 'VANRYSEL'];
 export const TRAINER_PREFIXES = TRAINER_NAMES;
 
 /** Tutto ciò che l'app sa usare, in una sola richiesta Bluetooth. */
@@ -62,9 +63,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MONTH = 30 * 86400000;
 
 export class Devices extends EventTarget {
-  constructor({ trainer, click, hrm, ask, meterDbg, isRiding = () => false }) {
+  constructor({ trainer, click, hrm, ask, meterDbg, isRiding = () => false, step = () => {} }) {
     super();
     Object.assign(this, { trainer, click, hrm, ask, meterDbg, isRiding });
+    // the steps of a connection the person asked for, kept for the report they may send ("Last steps"): without them a report
+    // from the browser said "services: unknown" and nothing about why
+    this.step = (msg) => { try { step(`BLE · ${msg}`); } catch { /* the diary must never break a connection */ } };
     // entry: { device, name, roles:[], switchable, battery, state:'connected'|'reconnecting', wanted, lastData, attempt, nextTry, proto }
     this.entries = [];
     this.pending = []; // dispositivi già usati, non ancora ricollegati all'avvio: { id, name, roles, state:'reconnecting'|'tap' }
@@ -160,12 +164,21 @@ export class Devices extends EventTarget {
     this.sync();
   }
 
-  async readServices(server, device) {
-    let uuids = [];
-    try { uuids = (await server.getPrimaryServices()).map((s) => String(s.uuid).toLowerCase()); } catch { /* alcuni stack non li elencano */ }
+  async readServices(server, device, { silent = false } = {}) {
+    let uuids = []; let why = '';
+    const list = async () => { try { uuids = (await server.getPrimaryServices()).map((s) => String(s.uuid).toLowerCase()); why = uuids.length ? '' : 'empty list'; } catch (e) { why = `${e?.name || 'Error'}: ${e?.message || e}`; } };
+    await list();
+    // Phones often drop the link right after the first connection, or answer before the search for services has finished: the device
+    // then looks as if it had nothing we know. One more go after a short wait, reconnecting if the link fell.
+    if (!uuids.length && !silent) {
+      this.step(`services: none at first (${why}; link ${device.gatt.connected ? 'up' : 'down'}), trying again`);
+      await new Promise((r) => setTimeout(r, 600));
+      try { if (!device.gatt.connected) server = await device.gatt.connect(); await list(); } catch (e) { why = `${e?.name || 'Error'}: ${e?.message || e}`; }
+    }
     if (!uuids.length) {
       for (const u of [FTMS, CPS, CSC, HRS, FEC_SERVICE, ...ZWIFT_SERVICES]) { try { await server.getPrimaryService(u); uuids.push(full(u)); } catch { /* non c'è */ } }
     }
+    if (!silent) this.step(`services: ${uuids.length ? uuids.map(serviceName).join(', ') : `none (${why}; link ${device.gatt.connected ? 'up' : 'down'})`}`);
     let wahoo = false;
     if (uuids.includes(full(CPS))) { try { await (await server.getPrimaryService(CPS)).getCharacteristic(WAHOO_CONTROL); wahoo = true; } catch { /* non è un Wahoo */ } }
     return { uuids, wahoo };
@@ -185,7 +198,8 @@ export class Devices extends EventTarget {
     this.busyN++; this.changed();
     let device;
     try { device = await navigator.bluetooth.requestDevice(KIND_FILTERS[kind] ? { filters: KIND_FILTERS[kind], optionalServices: REQUEST.optionalServices } : REQUEST); } finally { this.busyN--; this.changed(); }
-    try { return await this.attach(device); } catch (err) { err.afterPick = true; err.deviceName = device.name || ''; throw err; }
+    this.step(`chosen: ${device.name || '(no name)'}`);
+    try { return await this.attach(device); } catch (err) { this.step(`failed: ${err?.name || 'Error'}: ${err?.message || err}`); err.afterPick = true; err.deviceName = device.name || ''; throw err; }
   }
 
   /** `force`: ruoli già decisi (ricollegamento o cambio ruolo): niente domande. `silent`: tentativo automatico, non occupa il pannello. */
@@ -199,7 +213,7 @@ export class Devices extends EventTarget {
       let roles; let ambiguous = false; let uuids = [];
       if (force) roles = force.includes('trainer') ? force.filter((r) => r !== 'click') : force; // ruoli salvati da versioni vecchie
       else {
-        const info = await this.readServices(server, device); uuids = info.uuids;
+        const info = await this.readServices(server, device, { silent }); uuids = info.uuids;
         const cls = classify(uuids, device.name || '', { wahoo: info.wahoo, remembered: this.rememberedRole(device) });
         roles = cls.roles; ambiguous = cls.ambiguous;
         if (ambiguous) {

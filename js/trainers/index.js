@@ -84,7 +84,7 @@ export class Trainer extends EventTarget {
   async connect(device) {
     this.device = device || await navigator.bluetooth.requestDevice({
       filters: [{ services: [FTMS] }, { services: [CPS] }, { services: [FEC_SERVICE] },
-        { namePrefix: 'Tacx' }, { namePrefix: 'D100' }, { namePrefix: 'VAN RYSEL' }, { namePrefix: 'Van Rysel' }],
+        { namePrefix: 'Tacx' }, { namePrefix: 'D100' }, { namePrefix: 'VAN RYSEL' }, { namePrefix: 'Van Rysel' }, { namePrefix: 'VANRYSEL' }],
       optionalServices: [FTMS, CPS, CSC, HRS, FEC_SERVICE],
     });
     listen(this, 'disc', this.device, 'gattserverdisconnected', () => { this.dbg.setStatus('Disconnected'); this.emit('disconnected'); });

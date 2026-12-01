@@ -537,6 +537,24 @@ test.describe('4 · cadute in corsa', () => {
 });
 
 test.describe('5 · dispositivi insoliti', () => {
+  test('a Van Rysel trainer is known by its real Bluetooth name (VANRYSEL-HT-xxxx), also when its services cannot be listed', async ({ page }) => {
+    await boot(page);
+    const r = await page.evaluate(async () => {
+      const m = await import('/js/devices.js');
+      return { named: m.classify([], 'VANRYSEL-HT-45d3').roles, filters: m.REQUEST.filters.map((f) => f.namePrefix).filter(Boolean), other: m.classify([], 'Mystery Gadget').roles };
+    });
+    expect(r.named).toEqual(['trainer']); expect(r.filters).toContain('VANRYSEL'); expect(r.other).toEqual([]);
+  });
+  test('the phone drops the link right after connecting: the services are asked again and the trainer connects', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(() => { window.__fakeBle.servicesFail = 1; });
+    await page.click('#welcomeConnect');
+    await expect(page.locator('#power')).toHaveText('150');
+    await expect(page.locator('#connectHelp')).toBeHidden();
+    const diary = await page.evaluate(async () => (await new Promise((r) => setTimeout(r, 500)), localStorage.getItem('diagLog') || ''));
+    expect(diary).toMatch(/services: none at first \(NetworkError: GATT Server is disconnected[^)]*; link down\), trying again/);
+    expect(diary).toMatch(/services: [^"]*Fitness Machine/i);
+  });
   test('dispositivo non supportato: nome e servizi, "Segnala questo dispositivo" senza dati personali', async ({ page }) => {
     await boot(page);
     await page.evaluate(() => { window.__urls = []; window.open = (u) => { window.__urls.push(u); return null; }; });
@@ -552,6 +570,8 @@ test.describe('5 · dispositivi insoliti', () => {
     expect(url.searchParams.get('subject')).toBe('[Device] Mystery Gadget');
     const details = url.searchParams.get('body');
     expect(details).toContain('BLE name: Mystery Gadget'); expect(details).toContain('0x1234'); expect(details).toContain('Protocol used: not supported');
+    // the steps of the connection travel with the report: what was chosen and which services answered (a report used to arrive with "Last steps:" empty)
+    expect(details).toContain('BLE · chosen: Mystery Gadget'); expect(details).toMatch(/BLE · services: .*0x1234/); expect(details).toContain('BLE · failed: Error: No supported service');
     expect(details).not.toMatch(/localStorage|127\.0\.0\.1|@/);
     await page.locator('.dlg [data-cancel]').click();
     expect(await page.evaluate(() => window.rfDevices.hub.entries.length)).toBe(0);

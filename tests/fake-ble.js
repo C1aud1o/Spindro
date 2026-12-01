@@ -66,7 +66,11 @@
           if (!s) throw new DOMException('Servizio non trovato', 'NotFoundError');
           return s;
         },
-        async getPrimaryServices() { return dev.services; },
+        async getPrimaryServices() {
+          const fb = window.__fakeBle;
+          if (fb?.servicesFail > 0) { fb.servicesFail--; this.disconnect(); throw new DOMException('GATT Server is disconnected. Cannot retrieve services.', 'NetworkError'); } // a phone that drops the link right after connecting
+          return dev.services;
+        },
       };
     }
     /** Come Chrome: "dimentica" il permesso. Si può togliere (fb.noForget) per provare un browser che non ha forget(). */

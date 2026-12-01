@@ -51,7 +51,7 @@ const garminDbg = { dbg: new SensorDebug('garmin', 'Garmin bridge') };
 const click = new ZwiftClick();
 const hrm = new HeartRate();
 const liveRide = () => !!(state.ride.running || workout); // pedalando adesso (uscita in corso o allenamento)
-const hub = new Devices({ trainer, click, hrm, ask, meterDbg: pmDbg, isRiding: () => liveRide() }); // tutti i dispositivi Bluetooth (js/devices.js)
+const hub = new Devices({ trainer, click, hrm, ask, meterDbg: pmDbg, isRiding: () => liveRide(), step: diaryRecord }); // tutti i dispositivi Bluetooth (js/devices.js)
 
 const MAX_W = 600; // limite dichiarato del Van Rysel D100
 
