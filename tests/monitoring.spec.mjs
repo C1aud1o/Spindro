@@ -68,7 +68,11 @@ test('con consenso già dato GoatCounter parte all\'apertura; con rullo collegat
 test('a "yes" given to the older, shorter list counts nothing: the question comes back once with the new list; a "no" is never asked again', async ({ page }) => {
   await setup(page, { analytics: '1', list: null }); // consent from before the list grew
   await expect(page.locator('#consentSheet')).toBeVisible();
-  await expect(page.locator('#consentSheet')).toContainText('durata a fasce');
+  // the question is one short sentence; the list of what is counted is one tap away, on the privacy page
+  await expect(page.locator('#consentSheet')).toContainText('Possiamo contare, in modo anonimo, come viene usata l\'app?');
+  expect((await page.locator('#consentSheet p').first().textContent()).length).toBeLessThan(120);
+  await expect(page.locator('#consentSheet a[data-legal="privacy"]')).toHaveText('Cosa contiamo');
+  await expect(page.locator('#consentSheet a[data-legal="privacy"]')).toHaveAttribute('href', /privacy/);
   await page.waitForTimeout(400);
   expect(page.gcRequests, 'nothing is loaded before the new answer').toEqual([]);
   await page.click('#consentYes');

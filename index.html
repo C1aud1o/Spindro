@@ -8,8 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hj9YLHtXa6XlhEuI0Piw3nIiX7fW9qt8Edtric8vsHM=' 'wasm-unsafe-eval' https://gc.zgo.at https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://c1laud1o.goatcounter.com; media-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data: https://c1laud1o.goatcounter.com https://www.strava.com; frame-src https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f0f0d">
-  <meta name="description" content="" data-i18n-attr="content:app.description">
-  <title>Spindro</title>
+  <!-- what a search engine shows for this page: a real title and description, not words picked from the interface -->
+  <meta name="description" content="Open Spindro and ride: connect your smart trainer over Bluetooth, free and with no account. ERG, virtual gears, workouts and games." data-i18n-attr="content:app.description">
+  <title>Spindro app – ride your smart trainer, free</title>
+  <link rel="canonical" href="https://spindro.fit/app/">
   <link rel="manifest" href="manifest.webmanifest">
   <!-- iOS: "Aggiungi alla schermata Home" (Web Bluetooth non esiste su iOS, ma l'icona e la barra devono essere giuste) -->
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -197,10 +199,10 @@
     <p class="fine desk-only" data-i18n-html="home.keyboard"></p>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" data-nosnippet role="status" aria-live="polite"></div>
 
   <!-- Modalità di pedalata durante l'uscita -->
-  <div id="modeSheet" class="sheet" hidden>
+  <div id="modeSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
       <div class="sheet-head"><h2 id="modeTitle" data-i18n="home.modes"></h2><button class="close" data-close="modeSheet" data-i18n-attr="aria-label:ui.close">×</button></div>
       <div id="modeList" class="mode-list">
@@ -213,7 +215,7 @@
   </div>
 
   <!-- Fine allenamento: il momento da ricordare -->
-  <div id="finishSheet" class="sheet" hidden>
+  <div id="finishSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
       <button class="close" data-close="finishSheet" data-i18n-attr="aria-label:ui.close">×</button>
       <div class="celebrate">
@@ -245,7 +247,7 @@
   </div>
 
   <!-- Allenamenti e percorsi -->
-  <div id="workoutSheet" class="sheet" hidden>
+  <div id="workoutSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="workoutTitle">
       <div class="sheet-head"><h2 id="workoutTitle" data-i18n="workouts.title"></h2><button class="close" data-close="workoutSheet" data-i18n-attr="aria-label:ui.close">×</button></div>
       <div class="chips wk-tabs" role="tablist"><button id="tabWk" class="on" role="tab" aria-selected="true" data-i18n="workouts.tab"></button><button id="tabPlans" role="tab" aria-selected="false" data-i18n="plans.tab"></button></div>
@@ -266,14 +268,14 @@
     </div>
   </div>
 
-  <div id="editorSheet" class="sheet" hidden>
+  <div id="editorSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
       <div class="sheet-head"><h2 id="editorTitle" data-i18n="editor.create"></h2><button class="close" data-close="editorSheet" data-i18n-attr="aria-label:ui.close">×</button></div>
       <div id="editorBody" class="ed-body"></div>
     </div>
   </div>
 
-  <div id="historySheet" class="sheet" hidden>
+  <div id="historySheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
       <div class="sheet-head"><h2 id="historyTitle" data-i18n="history.title"></h2><button class="close" data-close="historySheet" data-i18n-attr="aria-label:ui.close">×</button></div>
       <div id="historyBody" class="hs-body"></div>
@@ -281,18 +283,18 @@
   </div>
 
   <!-- Consenso alle statistiche anonime (primo avvio) -->
-  <div id="consentSheet" class="sheet" hidden>
+  <div id="consentSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
       <div class="sheet-head"><h2 id="consentTitle" data-i18n="privacy.title"></h2></div>
       <p data-i18n="privacy.body"></p>
       <p class="fine" data-i18n="privacy.errors"></p>
-      <p class="fine" data-i18n="privacy.change"></p>
+      <p class="fine"><span data-i18n="privacy.change"></span> <a data-legal="privacy" target="_blank" rel="noopener" data-i18n="privacy.details"></a></p>
       <div class="row2"><button id="consentNo" class="ghost consent-btn" data-i18n="privacy.no"></button><button id="consentYes" class="ghost consent-btn" data-i18n="privacy.yes"></button></div>
     </div>
   </div>
 
   <!-- Dispositivi Bluetooth -->
-  <div id="devicesSheet" class="sheet" hidden>
+  <div id="devicesSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="devicesTitle">
       <div class="sheet-head"><h2 id="devicesTitle" data-i18n="devices.title"></h2><button class="close" data-close="devicesSheet" data-i18n-attr="aria-label:ui.close">×</button></div>
       <div id="deviceList" class="dev-list"></div>
@@ -318,7 +320,7 @@
   </div>
 
   <!-- Impostazioni -->
-  <div id="settingsSheet" class="sheet" hidden>
+  <div id="settingsSheet" class="sheet" data-nosnippet hidden>
     <div class="sheet-body" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="sheet-head"><h2 id="settingsTitle" data-i18n="settings.title"></h2><button class="close" data-close="settingsSheet" data-i18n-attr="aria-label:ui.close">×</button></div>
 
@@ -459,7 +461,7 @@
     </div>
   </div>
 
-  <div id="gamePanel" class="game-panel" hidden role="region" data-i18n-attr="aria-label:games.title">
+  <div id="gamePanel" class="game-panel" data-nosnippet hidden role="region" data-i18n-attr="aria-label:games.title">
     <canvas id="gameCanvas"></canvas>
     <div class="game-bar">
       <strong id="gameTitle" data-i18n="games.title"></strong>
@@ -483,7 +485,7 @@
   </div>
 
   <!-- Pannello sviluppatore: testi in inglese, non tradotti -->
-  <div id="debugPanel" class="debug-panel dev-only" hidden>
+  <div id="debugPanel" class="debug-panel dev-only" data-nosnippet hidden>
     <div class="debug-head">
       <h2>Sensor debug</h2>
       <button id="copyAll" class="primary small">Copy all</button>
