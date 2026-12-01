@@ -152,3 +152,24 @@ test('guide orologi: il selettore mostra i passi di ogni marca, senza dire "veri
   await page.selectOption('#watchBrand', 'garmin');
   await expect(page.locator('#watchBrandGuide .wg-steps li')).toHaveCount(3);
 });
+
+// count.js drops every hit that comes from a local address unless allow_local is set, and the Android app is served from
+// https://localhost: the fake below keeps that one rule of the real script, the rule that made the app invisible in the numbers.
+const LOCAL_RULE = `window.__gcEvents = []; window.goatcounter.count = (e) => {
+  if (!window.goatcounter.allow_local && /(localhost$|^127\\.|^10\\.|^192\\.168\\.)/.test(location.hostname)) return;
+  window.__gcEvents.push(e.path); };`;
+for (const native of [true, false]) test(native ? 'Android app (local address): with a yes its events are counted' : 'a browser on a local address (a developer copy) stays out of the numbers', async ({ page }) => {
+  await setup(page, { analytics: '1' });
+  await page.unroute('https://gc.zgo.at/**');
+  await page.route('https://gc.zgo.at/**', (route) => route.fulfill({ contentType: 'text/javascript', body: LOCAL_RULE }));
+  if (native) await page.route('**/vendor/capacitor/capacitor.js', (route) => route.fulfill({ contentType: 'text/javascript', body: `
+    const plugin = () => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : async () => ({})) });
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', registerPlugin: plugin };
+    window.capacitorExports = { Capacitor: window.Capacitor, registerPlugin: plugin };` }));
+  await page.goto('/index.html');
+  await page.waitForFunction(() => Array.isArray(window.__gcEvents));
+  await page.waitForTimeout(600);
+  const ev = await page.evaluate(() => window.__gcEvents);
+  if (native) { expect(ev).toContain('app-open/android'); expect(ev.some((e) => e.startsWith('lang/'))).toBe(true); } else expect(ev).toEqual([]);
+});
+

@@ -26,7 +26,11 @@ let gcState = 'idle'; // idle | loading | ready
 function loadGoatCounter() {
   if (gcState !== 'idle' || !GOATCOUNTER_URL || !consentGiven()) return;
   gcState = 'loading';
-  window.goatcounter = { no_onload: true, no_events: true, endpoint: GOATCOUNTER_URL };
+  // The Android app is served from https://localhost inside its own shell, and count.js throws away everything that comes from a
+  // local address unless told otherwise: without allow_local nothing from the app was ever counted. In a browser a local address
+  // is a developer's copy and stays out of the numbers.
+  const inApp = !!globalThis.Capacitor?.isNativePlatform?.();
+  window.goatcounter = { no_onload: true, no_events: true, endpoint: GOATCOUNTER_URL, ...(inApp ? { allow_local: true } : {}) };
   const s = document.createElement('script');
   s.async = true; s.src = GC_SCRIPT; s.dataset.goatcounter = GOATCOUNTER_URL;
   s.onload = () => { gcState = 'ready'; flush(); };
