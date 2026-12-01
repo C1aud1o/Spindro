@@ -196,6 +196,11 @@ button.ghost:disabled { opacity: .5; } /* "Strava" e "Garmin" usano il tasto neu
 .summary dd { margin: 8px 0 0; font: 700 var(--fs-title)/1 var(--font-num); font-variant-numeric: tabular-nums; }
 .compare { margin: 0; text-align: center; color: var(--accent); font-weight: 700; }
 .sheet-actions { display: grid; gap: 8px; }
+/* end of ride: the two ways out stay on screen while the rest scrolls */
+.finish-bar { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 -16px calc(-24px - env(safe-area-inset-bottom)); padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: rgb(var(--glass-tint-deep)); box-shadow: 0 -10px 16px -8px rgba(0, 0, 0, .45); }
+.finish-bar button { min-height: 52px; border-radius: var(--r-btn); font-weight: 700; }
+.finish-bar .cta-sm { border: 0; background: var(--accent); color: var(--accent-ink); }
+html.solid .finish-bar { background: var(--glass-fill-sheet); }
 .share-prompt { display: grid; gap: 10px; justify-items: center; padding: 14px 16px; text-align: center; }
 .share-prompt[hidden] { display: none; }
 .share-prompt p { margin: 0; color: var(--t2); }
@@ -514,6 +519,14 @@ body:not(.dev) .dev-only { display: none !important; }
 .connect-help b { color: var(--t1); }
 .connect-help ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .welcome .cta { font-size: 24px; letter-spacing: .05em; padding: 0 12px; }
+/* the trainer used last time is being looked for: a quiet line with its name, not a big button that cannot be pressed */
+.searching { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 12px 16px 4px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--edge-shadow); }
+.searching b { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.searching small { display: block; margin-top: 2px; font-size: var(--fs-caption); color: var(--t2); }
+.searching .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: search-pulse 1.4s ease-in-out infinite; }
+.searching .link-btn { grid-column: 2; justify-self: start; padding: 0; }
+@keyframes search-pulse { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .searching .pulse { animation: none; } }
 .session-dl { display: contents; margin: 0; }
 #appVersion { min-height: 44px; display: flex; align-items: center; }
 /* bersagli da 44 px nelle impostazioni senza tagliare i numeri */

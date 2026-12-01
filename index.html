@@ -234,7 +234,6 @@
         <button id="shareFit" class="ghost" disabled hidden data-i18n="finish.shareFit"></button>
         <button id="openFit" class="ghost" disabled hidden data-i18n="finish.openFit"></button>
         <button id="shareImg" class="ghost" data-i18n="finish.shareImage"></button>
-        <button id="reset" class="danger" data-i18n="finish.reset"></button>
       </div>
       <aside id="sharePrompt" class="share-prompt" hidden aria-labelledby="sharePromptText">
         <p id="sharePromptText" data-i18n="share.promptText"></p>
@@ -243,6 +242,8 @@
       </aside>
       <p id="finishNudge" class="fine center"></p>
       <button id="finishHistory" class="ghost" data-i18n="history.open"></button>
+      <!-- always on screen, whatever the scroll: go on with the ride, or close it and go back home -->
+      <div class="finish-bar"><button id="finishKeep" class="ghost" data-close="finishSheet" data-i18n="finish.keep"></button><button id="reset" class="cta-sm" data-i18n="finish.reset"></button></div>
     </div>
   </div>
 

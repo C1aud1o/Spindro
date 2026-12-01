@@ -223,9 +223,12 @@ test.describe('3 · il giorno dopo', () => {
   test('si ricollegano da soli; nel frattempo "Ricollego…" per ciascuno', async ({ page }) => {
     await page.addInitScript((k) => { localStorage.setItem('devKnown', JSON.stringify(k)); window.__fakeBle.known = [window.__fakeBle.make('trainer'), window.__fakeBle.make('hr')]; window.__fakeBle.connectDelay = 600; }, known);
     await page.goto('/index.html');
-    await expect(page.locator('#trainerStatus')).toHaveText('Reconnecting…');
-    await expect(page.locator('#hrStatus')).toHaveText('Reconnecting…');
-    await expect(page.locator('#welcomeConnect')).toBeDisabled();
+    await expect(page.locator('#trainerStatus')).toHaveText('Searching…');
+    await expect(page.locator('#hrStatus')).toHaveText('Searching…');
+    // no big button that cannot be pressed: a line that names the trainer being looked for, and a way to pick another
+    await expect(page.locator('#welcomeConnect')).toHaveCount(0);
+    await expect(page.locator('#welcomeSearching')).toContainText('Searching for Van Rysel D100 (finto)');
+    await expect(page.locator('#welcomeSearching #welcomeOther')).toHaveText('Choose another');
     await expect(page.locator('#trainerStatus')).toContainText('Van Rysel', { timeout: 6000 });
     await expect(page.locator('#hrStatus')).toContainText('Fake HRM', { timeout: 6000 });
     await expect(page.locator('#connectHelp')).toBeHidden();
@@ -398,7 +401,7 @@ test.describe('4 · cadute in corsa', () => {
     await expect(page.locator('#dropBanner')).toBeVisible();
     await expect(page.locator('#dropText')).toContainText('Van Rysel');
     await expect(page.locator('#dropText')).toContainText('keeps recording');
-    await expect(page.locator('#trainerStatus')).toHaveText('Reconnecting…');
+    await expect(page.locator('#trainerStatus')).toHaveText('Searching…');
     const s1 = await page.evaluate(() => window.rfDevices.ride().samples);
     await expect.poll(() => page.evaluate(() => window.rfDevices.ride().samples)).toBeGreaterThan(s1); // pedalare registrato anche a rullo caduto
     expect(await page.evaluate(() => window.rfDevices.ride().last.power), 'i watt non restano congelati').toBe(0);
@@ -417,7 +420,7 @@ test.describe('4 · cadute in corsa', () => {
     const base = await dataEvents(page);
     for (let i = 0; i < 2; i++) {
       await page.evaluate(() => window.__fakeBle.disconnectTrainer());
-      await expect(page.locator('#trainerStatus')).toHaveText('Reconnecting…');
+      await expect(page.locator('#trainerStatus')).toHaveText('Searching…');
       await expect(page.locator('#trainerStatus')).toContainText('Van Rysel', { timeout: 6000 });
     }
     expect(await dataEvents(page)).toBe(base);
@@ -455,7 +458,7 @@ test.describe('4 · cadute in corsa', () => {
     await expect(page.locator('#workoutCard')).toBeVisible();
     await expect(page.locator('#target')).toContainText('W');
     await page.evaluate(() => window.__fakeBle.disconnectTrainer());
-    await expect(page.locator('#trainerStatus')).toHaveText('Reconnecting…');
+    await expect(page.locator('#trainerStatus')).toHaveText('Searching…');
     await expect(page.locator('#trainerStatus')).toContainText('Van Rysel', { timeout: 8000 });
     await expect(page.locator('#workoutCard')).toBeVisible();
     const shown = parseInt(await page.locator('#target').textContent(), 10);

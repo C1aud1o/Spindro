@@ -634,7 +634,7 @@ $('startStop').addEventListener('click', () => {
   updateView();
 });
 $('reset').addEventListener('click', async () => {
-  if (!state.ride.saved && !(await ask(t('finish.confirmReset')))) return;
+  // no question: the ride is already in the history (a ride under a minute is not kept, by design), and the export buttons are right there
   if (workout) finishWorkout(false); // senza uscita non c'è più un allenamento in corso
   Object.assign(state.ride, { running: false, elapsed: 0, distance: 0, energy: 0, powerSum: 0, samples: 0, log: [], saved: true, stravaUrl: null, historySaved: false, historyT: null, lastMilestone: 0, lastKm: 0 });
   renderWelcome();
@@ -1195,10 +1195,17 @@ function renderChallenges(hist, riding) {
 // il pulsante grande: "Collega il rullo", oppure — se ci sono dispositivi già usati — "Ricollego…" / "Ricollega X"
 function connectLabel() {
   if (hub.needsTap.length) return t('devices.reconnectNext', { name: hub.needsTap[0].name || t('devices.unnamed') });
-  if (hub.pending.some((k) => k.state === 'reconnecting')) return t('devices.reconnecting');
   return t('welcome.connect');
 }
 const otherBtn = () => (hub.needsTap.length ? `<button class="ghost" id="welcomeOther">${t('devices.addAnother')}</button>` : '');
+// The trainer used last time is being looked for: no big disabled button, a line that names it and says how to wake it,
+// with a way to pick a different one. (The bar above only says "Searching…" per slot: the name is here.)
+const searchingTrainer = () => (!hub.needsTap.length && hub.pendingFor('trainer')?.state === 'reconnecting' ? hub.pendingFor('trainer') : null);
+const connectBlock = () => {
+  const k = searchingTrainer();
+  if (!k) return `<button class="cta" id="welcomeConnect">${connectLabel()}</button>${otherBtn()}`;
+  return `<div class="searching" id="welcomeSearching" role="status"><i class="pulse" aria-hidden="true"></i><span><b>${escHtml(t('devices.searchingFor', { name: k.name || t('home.trainer') }))}</b><small>${escHtml(t('devices.searchingHint'))}</small></span><button class="link-btn" id="welcomeOther">${escHtml(t('devices.pickOther'))}</button></div>`;
+};
 function renderWelcome() {
   const el = $('welcome');
   const hist = history();
@@ -1215,14 +1222,12 @@ function renderWelcome() {
       <p>${t('welcome.subtitle')}</p>
       <ol><li>${t('welcome.step1')}</li><li>${t('welcome.step2')}</li><li>${t('welcome.step3')}</li></ol>
       <p class="fine">${t(isNative ? 'connect.pickApp' : 'connect.pick')}</p>
-      <button class="cta" id="welcomeConnect">${connectLabel()}</button>${otherBtn()}`;
+      ${connectBlock()}`;
   } else {
     // utente che torna: solo il tasto per collegare il rullo (e l'obiettivo della settimana, se c'è)
-    el.innerHTML = `<button class="cta" id="welcomeConnect">${connectLabel()}</button>${otherBtn()}${goalHtml(hist)}`;
+    el.innerHTML = `${connectBlock()}${goalHtml(hist)}`;
   }
-  const wc = $('welcomeConnect');
-  wc.disabled = hub.pending.some((k) => k.state === 'reconnecting') && !hub.needsTap.length;
-  wc.addEventListener('click', () => primaryConnect()); // apre direttamente la scelta Bluetooth (o ricollega i dispositivi già usati)
+  $('welcomeConnect')?.addEventListener('click', () => primaryConnect()); // apre direttamente la scelta Bluetooth (o ricollega i dispositivi già usati)
   $('welcomeOther')?.addEventListener('click', () => addDevice());
 }
 trainer.addEventListener('connected', () => renderWelcome());
