@@ -898,3 +898,146 @@ test('comparison table on a desktop: all the columns fit, nothing scrolls and no
     }
   } finally { await close(); }
 });
+
+// ---------- Practical guides: .zwo player and .fit export, video rides and GPX routes, FTP ramp test ----------
+// They are checked like the earlier guides (both languages, structured data, pictures, links) and, because every sentence in them
+// says what the app does, against the app itself: the labels they quote are the strings of locales/<lang>.json (the same key in
+// both languages) and the numbers they state are read again from js/. When the app changes, these tests name the guide to update.
+// howTo: [anchor in English, anchor in Italian, number of steps] for every "## heading" followed by a numbered list.
+const P2_GUIDES = [
+  { slug: 'free-zwo-workout-player-fit-export', shots: ['zwo'], howTo: [['import-a-zwo-file-in-four-steps', 'importa-un-file-zwo-in-quattro-passi', 4]],
+    labels: ['quick.workouts', 'workouts.title', 'workouts.importZwo', 'workouts.imported', 'workouts.start', 'home.start', 'ui.edit', 'ui.delete', 'workouts.play', 'workouts.fitHint',
+      'ride.end', 'finish.saveFit', 'finish.garmin', 'finish.shareFit', 'finish.openFit', 'finish.uploadStrava'],
+    literals: ['Garmin (.FIT)', '.zwo'] }, // the two export links are written in js/app.js, the same in every language
+  { slug: 'free-kinomap-rouvy-alternative-youtube-gpx', shots: ['videopick', 'route'],
+    howTo: [['ride-a-youtube-video-in-four-steps', 'pedala-su-un-video-youtube-in-quattro-passi', 4], ['load-a-gpx-route-in-three-steps', 'carica-un-percorso-gpx-in-tre-passi', 3]],
+    labels: ['welcome.connect', 'nav.games', 'games.video.name', 'video.refSpeed', 'video.ref.run', 'video.ref.easy', 'video.ref.fast', 'video.link', 'video.watch', 'video.paste', 'video.search', 'video.fromDevice',
+      'workouts.play', 'quick.workouts', 'routes.title', 'routes.realism', 'routes.load', 'routes.colle.name', 'routes.onde.name', 'routes.piano.name', 'mode.sim'] },
+  { slug: 'free-ftp-ramp-test-at-home', shots: ['ramptest'], howTo: [['run-the-test-in-five-steps', 'fai-il-test-in-cinque-passi', 5]],
+    labels: ['welcome.connect', 'quick.workouts', 'workouts.start', 'workouts.ramp.name', 'home.start', 'workout.skip', 'workout.end', 'ui.ok', 'ftpAsk.title', 'ftpAsk.test', 'workout.ftpFound', 'workout.testTooShort',
+      'settings.title', 'settings.you', 'ride.end'] },
+];
+const p2Url = (g, lang) => `${lang === 'en' ? '' : '/it'}/blog/${g.slug}/`;
+// what a reader sees of the guide itself: the article without the "try it" box and the cards of the other articles
+const p2Text = (g, lang) => { const html = pages[p2Url(g, lang)]; return visibleText(html.slice(html.indexOf('<article'), html.indexOf('<aside class="try">'))); };
+
+test('practical guides: both languages, structured data, pictures, links to home, comparison, compatibility and another guide, and a place in every list', () => {
+  const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8'), llms = readFileSync(join(dist, 'llms.txt'), 'utf8'), full = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
+  for (const g of P2_GUIDES) for (const lang of ['en', 'it']) {
+    const p = lang === 'en' ? '' : '/it'; const url = p2Url(g, lang); const html = pages[url]; expect(html, url).toBeTruthy();
+    const post = posts().find((x) => x.slug === g.slug && x.lang === lang);
+    expect(post.meta.kind, url).toBe('guide');
+    expect(post.meta.title.length, `${url}: title of about 60 characters`).toBeLessThanOrEqual(65);
+    expect(post.meta.description.length, `${url}: description of about 155 characters`).toBeGreaterThanOrEqual(120); expect(post.meta.description.length, `${url}: description of about 155 characters`).toBeLessThanOrEqual(180);
+    // structured data: the article, the app, the questions and one HowTo per numbered section, with the anchors of the page
+    for (const type of ['Article', 'SoftwareApplication', 'FAQPage']) expect(ldOf(html, type), `${url}: ${type}`).toBeTruthy();
+    expect(ldOf(html, 'FAQPage').mainEntity.length, `${url}: questions`).toBeGreaterThanOrEqual(3);
+    const how = ldAll(html, 'HowTo'); expect(how.length, `${url}: HowTo`).toBe(g.howTo.length);
+    g.howTo.forEach(([en, it, steps], i) => { expect(how[i].url, url).toBe(`${SITE}${url}#${lang === 'en' ? en : it}`); expect(how[i].step.length, `${url}: steps of ${en}`).toBe(steps); });
+    // pictures: screenshots of the app in the language of the page, within the size the screenshot script keeps
+    const main = html.slice(html.indexOf('<article'), html.indexOf('</article>')); const body = main.slice(0, main.indexOf('<aside class="try">'));
+    for (const shot of g.shots) {
+      expect(body, `${url}: picture ${shot}`).toContain(`<img src="/assets/shots/${shot}-${lang}.webp"`);
+      expect(statSync(join(root, 'site/assets/shots', `${shot}-${lang}.webp`)).size, `${shot}-${lang}.webp`).toBeLessThanOrEqual(120 * 1024);
+    }
+    expect(ldOf(html, 'Article').image, url).toBe(`${SITE}/assets/shots/${g.shots[0]}-${lang}.webp`);
+    // links in the text: home, comparison, compatibility, the app, another article; the Android download is in the box under it
+    const hrefs = tags(body, 'a').map((a) => a.href).filter(Boolean);
+    for (const h of [`${p}/`, `${p}/compare/`, `${p}/compatibility/`, '/app/']) expect(hrefs, `${url}: link to ${h}`).toContain(h);
+    expect(hrefs.some((h) => h.startsWith(`${p}/blog/`) && !h.includes(g.slug)), `${url}: link to another article`).toBe(true);
+    expect(tags(main, 'a').some((a) => (a.href || '').endsWith('.apk')), `${url}: Android download`).toBe(true);
+    expect([...html.matchAll(/<link rel="alternate" hreflang="(en|it|x-default)"/g)].length, url).toBe(3);
+    const text = visibleText(body);
+    expect(text, `${url}: em dash`).not.toContain('—'); expect(text, url).not.toMatch(/\{\w+\}|undefined|\[object/);
+    // listed wherever guides are listed, by title, and in the sitemap and the files for AI assistants
+    for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/compare/`, `${p}/blog/`]) expect(pages[u], `${u} lists ${g.slug}`).toContain(`<a href="${url}">${escHtml(post.meta.title)}</a>`);
+    expect(sm, url).toContain(`<loc>${SITE}${url}</loc>`); expect(llms, url).toContain(`${lang === 'en' ? '- ' : ''}[${post.meta.title}](${SITE}${url})`); // other languages are listed on one line each
+    if (lang === 'en') expect(full, url).toContain(`## Guide: ${post.meta.title}\n\nSource: ${SITE}${url}`);
+  }
+});
+
+test('practical guides: every app label they quote is the exact string the app shows, in both languages', () => {
+  const app = readFileSync(join(root, 'js/app.js'), 'utf8');
+  for (const lang of ['en', 'it']) {
+    const dict = JSON.parse(readFileSync(join(root, `locales/${lang}.json`), 'utf8'));
+    for (const g of P2_GUIDES) {
+      const text = p2Text(g, lang);
+      for (const key of g.labels) {
+        const label = String(dict[key] ?? '').split('{')[0].trim(); // a label with a value in it ("Imported: {name}") is quoted up to the value
+        expect(label.length, `${key} in locales/${lang}.json`).toBeGreaterThan(1);
+        expect(text, `${p2Url(g, lang)}: the label "${label}" (${key})`).toContain(label);
+      }
+      for (const literal of g.literals || []) { expect(app, `js/app.js: ${literal}`).toContain(`>${literal}</button>`); expect(text, `${p2Url(g, lang)}: ${literal}`).toContain(literal); }
+    }
+  }
+});
+
+// The numbers and limits a guide states are read again from the code, one test per guide.
+const p2Src = (f) => readFileSync(join(root, f), 'utf8');
+const p2Num = (text, re, what) => { const m = text.match(re); expect(m, what).toBeTruthy(); return Number(m[1]); };
+const p2Pct = (x) => Math.round(Number(x) * 100);
+const p2Guide = (slug) => { const g = P2_GUIDES.find((x) => x.slug === slug); expect(g, slug).toBeTruthy(); return g; };
+const p2Says = (g, list) => { for (const lang of ['en', 'it']) { const text = p2Text(g, lang); for (const x of list[lang]) expect(text, `${p2Url(g, lang)}: "${x}"`).toContain(x); } };
+const p2FreeRide = () => p2Num(p2Src('js/app.js'), /const ergDefault = \(\) => [^\n]*state\.ftp \* ([\d.]+)/, 'first target of a free ride in ERG');
+// the app's own modules, loaded in Node: the steps of the ramp test, the sample routes, the plans that contain the test
+const p2Real = () => {
+  const mod = (f) => JSON.stringify(pathToFileURL(join(root, 'js', f)).href);
+  const code = `const w = await import(${mod('workouts.js')}); const r = await import(${mod('route.js')}); const p = await import(${mod('plans.js')}); const t = w.workouts().find((x) => x.test);
+    console.log(JSON.stringify({ steps: t.steps.map((x) => [x.d, x.w]), samples: r.SAMPLES.length, plans: p.PLANS.length, plansWithTest: p.PLANS.filter((x) => x.weeks.flat().some((s) => s.wk === t.id)).length }));`;
+  return JSON.parse(execFileSync('node', ['--input-type=module', '--no-warnings', '-e', code], { stdio: ['ignore', 'pipe', 'pipe'] }).toString());
+};
+
+test('practical guide, FTP ramp test: warm-up, steps, formula, what ends it, what follows and the power cap are those of the code', () => {
+  const g = p2Guide('free-ftp-ramp-test-at-home'); const app = p2Src('js/app.js'), wk = p2Src('js/workouts.js'), hist = p2Src('js/history.js'), index = p2Src('index.html'); const real = p2Real();
+  const [[warmS, warmW], [stepS, first], [, second]] = real.steps; const add = second - first; const last = real.steps.length - 1;
+  expect(real.steps.slice(1).every(([d, w], i) => d === stepS && w === first + i * add), 'every step lasts the same and adds the same watts').toBe(true); expect(stepS).toBe(60);
+  const factor = p2Num(app, /const ftp = Math\.round\(best \* ([\d.]+)\)/, 'FTP as a share of the best minute'), minBest = p2Num(app, /if \(best > (\d+)\) \{/, 'best minute under which the test is too short');
+  expect(app, 'the best minute is the best 60 seconds in a row').toMatch(/for \(let i = 60; i <= wkPower\.length; i\+\+\) best = Math\.max\(best, wkPower\.slice\(i - 60, i\)\.reduce\(\(a, b\) => a \+ b, 0\) \/ 60\)/);
+  const maxW = p2Num(app, /const MAX_W = (\d+);/, 'most watts asked of the trainer'), lowS = p2Num(app, /if \(wkLowCad >= (\d+)\) finishWorkout\(true\)/, 'seconds of low cadence that end the test');
+  const lowRpm = p2Num(app, /st\.i > 0 && currentCadence\(\) < (\d+) \? wkLowCad \+ dt : 0/, 'cadence under which the test ends, after the warm-up');
+  const after = p2Num(app, /state\.erg = Math\.round\(state\.ftp \* ([\d.]+)\); syncInputs\(\); applyMode\(true\);\s*return;/, 'target after the test');
+  const free = p2FreeRide(), best20 = hist.match(/all\[(\d+)\] \? Math\.round\(all\[\1\] \* ([\d.]+)\)/); expect(best20, 'FTP estimate of the history').toBeTruthy();
+  expect(wk, 'the steps of the test are not scaled by the intensity keys').toMatch(/this\.wattsOf\(cur\.x, cur\.into\) \* \(this\.w\.test \? 1 : this\.bias\)/);
+  expect(app, 'a test in progress is not saved for a restart').toMatch(/workout: workout && !workout\.w\.test \?/);
+  expect(index, 'FTP typed by hand: 80 to 500 W').toContain('<input id="ftp" type="number" min="80" max="500"');
+  expect(real.plansWithTest, 'the guide says "the four training plans, which all include this test"').toBe(real.plans); expect(real.plans).toBe(4);
+  const capStep = (maxW - first) / add + 1;
+  p2Says(g, {
+    en: [`${warmS / 60} minutes at ${warmW} W`, `Step 1 is ${first} W`, `adds ${add} W`, `up to step ${last}`, `${(warmS + last * stepS) / 60}:00`, `${p2Pct(factor)}% of`, `is ${minBest} W or less`, `more than ${maxW} W`, `Step ${capStep} is ${maxW} W`, `about ${maxW * factor} W`,
+      `${lowS} seconds under ${lowRpm} rpm`, `${p2Pct(after)}% of your FTP`, `${p2Pct(free)}% of FTP`, `${p2Pct(best20[2])}% of your best ${best20[1] / 60} minutes`],
+    it: [`${warmS / 60} minuti a ${warmW} W`, `Il gradino 1 è a ${first} W`, `aggiunge ${add} W`, `fino al gradino ${last}`, `${(warmS + last * stepS) / 60}:00`, `il ${p2Pct(factor)}% d`, `non supera gli ${minBest} W`, `più di ${maxW} W`, `Il gradino ${capStep} è a ${maxW} W`, `circa ${maxW * factor} W`,
+      `${lowS} secondi sotto le ${lowRpm} rpm`, `al ${p2Pct(after)}% della FTP`, `il ${p2Pct(free)}% della FTP`, `il ${p2Pct(best20[2])}% dei tuoi ${best20[1] / 60} minuti migliori`],
+  });
+});
+
+test('practical guide, .zwo player: the elements read, what FreeRide and MaxEffort become, the caps and the intensity keys are those of the code', () => {
+  const g = p2Guide('free-zwo-workout-player-fit-export'); const app = p2Src('js/app.js'), wk = p2Src('js/workouts.js');
+  for (const tag of ['Warmup', 'Cooldown', 'Ramp', 'SteadyState', 'IntervalsT', 'FreeRide', 'MaxEffort']) { expect(wk, `parseZwo reads ${tag}`).toContain(`'${tag.toLowerCase()}'`); p2Says(g, { en: [tag], it: [tag] }); }
+  const own = p2Num(app, /\[w, \.\.\.customWorkouts\(\)\]\.slice\(0, (\d+)\)/, 'own workouts kept'), reps = p2Num(wk, /const n = Math\.min\((\d+), Math\.max\(0, Math\.round\(num\(el, 'Repeat'/, 'most repeats of an interval block');
+  const eff = wk.match(/p: tag === 'maxeffort' \? ([\d.]+) : ([\d.]+)/), nameLen = p2Num(wk, /fileName\.replace\([^)]*\)\)\.slice\(0, (\d+)\)/, 'longest name');
+  const bias = app.match(/workout\.bias = Math\.min\(([\d.]+), Math\.max\(([\d.]+), \+\(workout\.bias \+ dir \* ([\d.]+)\)/);
+  expect(eff, 'FreeRide and MaxEffort').toBeTruthy(); expect(bias, 'intensity keys').toBeTruthy();
+  expect(wk, 'targets rounded to 5 W').toMatch(/\/ 5\) \* 5;/); expect(p2Src('js/fit.js'), 'Garmin workout: 5 W either side').toMatch(/watts\(lo\) - 5; const high = [^;]*watts\(hi\) \+ 5;/);
+  p2Says(g, {
+    en: [`${own} most recent workouts`, `up to ${reps} times`, `${p2Pct(eff[2])}% of FTP`, `${p2Pct(eff[1])}% of FTP`, `${nameLen} characters`, `by ${p2Pct(bias[3])}%, between ${p2Pct(bias[2])}% and ${p2Pct(bias[1])}%`, 'rounded to 5 W', '5 W either side'],
+    it: [`${own} allenamenti più recenti`, `fino a ${reps} volte`, `al ${p2Pct(eff[2])}% della FTP`, `al ${p2Pct(eff[1])}% della FTP`, `${nameLen} caratteri`, `del ${p2Pct(bias[3])}%, tra il ${p2Pct(bias[2])}% e il ${p2Pct(bias[1])}%`, 'arrotondati a 5 W', '5 W di margine'],
+  });
+});
+
+test('practical guide, video rides and GPX routes: filmed speeds, how the rate follows the rider, the slope of a route and ERG during the video are those of the code', () => {
+  const g = p2Guide('free-kinomap-rouvy-alternative-youtube-gpx'); const app = p2Src('js/app.js'), video = p2Src('js/videoride.js'), route = p2Src('js/route.js'), index = p2Src('index.html'); const real = p2Real();
+  const refs = [...video.match(/const REF_KMH = \[(.*)\];/)[1].matchAll(/v: (\d+)/g)].map((m) => `${m[1]} km/h`); expect(refs.length).toBe(3);
+  const rate = video.match(/const want = kmh < (\d+) \? 0 : Math\.max\(([\d.]+), Math\.min\(([\d.]+), kmh \/ this\.ref\)\);/); expect(rate, 'video rate').toBeTruthy();
+  expect(video, 'YouTube takes quarter steps').toMatch(/Math\.round\(want \* 4\) \/ 4/); expect(video, 'YouTube is muted').toMatch(/this\.yt\.mute\(\)/); expect(video, 'a file is muted and loops').toMatch(/this\.video\.muted = true;[^\n]*this\.video\.loop = true;/);
+  expect(video, 'no background play').toMatch(/document\.hidden\) \{ try \{ this\.yt\?\.pauseVideo/);
+  const grade = route.match(/grade: Math\.max\((-?\d+), Math\.min\((\d+), grade\)\)/), ahead = p2Num(route, /const front = ahead\(dist \+ (\d+)\);/, 'slope over the metres ahead'); expect(grade, 'slope limits').toBeTruthy();
+  const realism = [...index.matchAll(/<button data-r="([\d.]+)">/g)].map((m) => `${p2Pct(m[1])}%`), startAt = p2Num(app, /let routeRealism = Number\(localStorage\.getItem\('routeRealism'\)\) \|\| ([\d.]+);/, 'realism at the start');
+  expect(realism.length).toBe(3); expect(real.samples, 'the guide names three sample routes').toBe(3);
+  expect(app, 'opening a game with no workout puts the trainer in ERG: "while a video is on screen the trainer is in ERG"').toMatch(/if \(!workout\) \{\s*modeBeforeGame = state\.mode; ergBeforeGame = state\.erg;[^\n]*\n\s*if \(state\.mode !== 'erg'\) setMode\('erg'\);/);
+  expect(app, 'a route runs in virtual gears unless the mode is already Grade').toMatch(/if \(state\.mode !== 'gears' && state\.mode !== 'sim'\) setMode\('gears'\);/);
+  const comma = (x) => String(x).replace('.', ','); const free = p2FreeRide();
+  p2Says(g, {
+    en: [...refs, `between ${rate[2]} and ${rate[3]} times`, `below ${rate[1]} km/h`, `next ${ahead} metres`, `between −${-grade[1]}% and +${grade[2]}%`, `${realism[0]}, ${realism[1]} or ${realism[2]}`, `starts at ${p2Pct(startAt)}%`, `${p2Pct(free)}% of your FTP`],
+    it: [...refs, `tra ${comma(rate[2])} e ${rate[3]} volte`, `sotto i ${rate[1]} km/h`, `sui ${ahead} metri`, `tra −${-grade[1]}% e +${grade[2]}%`, `${realism[0]}, ${realism[1]} o ${realism[2]}`, `Parte dal ${p2Pct(startAt)}%`, `dal ${p2Pct(free)}% della FTP`],
+  });
+});

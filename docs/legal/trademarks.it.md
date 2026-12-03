@@ -2,7 +2,7 @@
 
 *Ultimo aggiornamento: 3 dicembre 2026*
 
-**Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, MyWhoosh, Rouvy, TrainerDay, BreakAway, Garmin, ANT+, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth e Meshy sono marchi dei rispettivi titolari.** Il marchio denominativo Bluetooth® è di proprietà di Bluetooth SIG, Inc.
+**Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, MyWhoosh, Rouvy, Kinomap, TrainerDay, BreakAway, Garmin, ANT+, Strava, intervals.icu, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth e Meshy sono marchi dei rispettivi titolari.** Il marchio denominativo Bluetooth® è di proprietà di Bluetooth SIG, Inc.
 
 Spindro non è affiliata, associata, sponsorizzata né approvata da nessuno di questi marchi o dalle aziende che li possiedono.
 
@@ -18,6 +18,8 @@ Nome, icone e giochi di Spindro sono originali. Non copiano loghi, personaggi o 
 - **YouTube:** i video sono riprodotti dal lettore incorporato di YouTube, non modificato e interamente visibile, secondo i termini di YouTube. Spindro non scarica né separa l'audio.
 - **Tacx, Wahoo, Van Rysel, Decathlon:** nomi di prodotto usati solo per dire quali rulli Spindro può controllare. Un rullo è segnato "verificato" solo dopo una prova su hardware reale (vedi la [pagina di compatibilità](https://spindro.fit/it/compatibility/)).
 - **MyWhoosh, Rouvy, TrainerDay, BreakAway, QZ (e ancora Zwift):** citati nella [pagina di confronto](https://spindro.fit/it/compare/) solo per confrontare dati letti sui loro siti, ciascuno con la sua fonte e la data del controllo. Spindro non usa loro software, immagini o loghi.
+- **Kinomap:** citato nella [guida alle pedalate su video](https://spindro.fit/it/blog/free-kinomap-rouvy-alternative-youtube-gpx/) solo per dire cos'è, con le parole del suo sito, il link e la data in cui è stato letto. Spindro non usa suoi software, video, immagini o loghi.
+- **intervals.icu:** citato solo dove una guida riporta il suggerimento che l'app mostra dopo aver esportato un allenamento. Spindro non è collegata a quel servizio.
 - **Google Play e Android** sono marchi di Google LLC.
 
 ## Il nome e il logo di Spindro
