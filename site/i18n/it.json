@@ -292,7 +292,7 @@
     "statusDesc": {
       "verified": "Provato sul dispositivo vero dall'autore.",
       "expected": "Il protocollo è supportato dal codice, ma questo modello non è mai stato provato.",
-      "reported": "Gli utenti ci hanno detto che funziona. Non è ancora stata raccolta nessuna segnalazione.",
+      "reported": "Gli utenti ci hanno detto che funziona. Non provato dall'autore.",
       "partial": "Alcune funzioni sono state provate sul dispositivo vero; le altre no."
     },
     "trainers": "Rulli smart e sensori",

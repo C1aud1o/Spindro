@@ -42,6 +42,17 @@
       }
     },
     {
+      "name": "KICKR CORE (the one sold with Zwift Ride)",
+      "brand": "Wahoo",
+      "protocol": "FTMS",
+      "status": "reported",
+      "reports": 1,
+      "note": {
+        "en": "One user reports that in the Android app power, cadence and ERG mode work. The report does not say which protocol was used: the app picks FTMS when the trainer offers it. Not tested by the author.",
+        "it": "Un utente segnala che nell'app Android potenza, cadenza e modalità ERG funzionano. La segnalazione non dice quale protocollo è stato usato: l'app sceglie FTMS quando il rullo lo offre. Non provato dall'autore."
+      }
+    },
+    {
       "name": "Zwift Hub",
       "brand": "Zwift",
       "protocol": "FTMS",

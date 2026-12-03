@@ -292,7 +292,7 @@
     "statusDesc": {
       "verified": "Tested on the real device by the author.",
       "expected": "The protocol is supported by the code, but this model has never been tried.",
-      "reported": "Users told us it works. No report has been collected yet.",
+      "reported": "Users told us it works. Not tested by the author.",
       "partial": "Some functions were tested on the real device; the rest was not."
     },
     "trainers": "Smart trainers and sensors",
