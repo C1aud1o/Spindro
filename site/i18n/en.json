@@ -115,7 +115,7 @@
         "title": "Add a device, then ride",
         "text": "The home is built around ERG: a Today card with a target in watts, − and + to change it, and one big Start button. One “Add device” button pairs a trainer, a Zwift controller, a heart rate strap, a power meter or a cadence sensor, and the app works out what each one is for, then suggests the next one. Known devices reconnect by themselves.",
         "img": "devices",
-        "alt": "The Devices sheet listing a connected Van Rysel D100 trainer and a heart-rate strap, each with a Disconnect button, and the Add another device button.",
+        "alt": "The Devices sheet listing a connected Van Rysel D100 trainer and a heart-rate strap, each with a Forget button, then the Add a device button and Advanced options.",
         "rows": [
           [
             "Protocols",

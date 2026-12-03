@@ -115,7 +115,7 @@
         "title": "Aggiungi un dispositivo e pedala",
         "text": "La home ruota attorno all'ERG: una scheda Oggi con l'obiettivo in watt, − e + per cambiarlo e un grande tasto Avvia. Un solo pulsante «Aggiungi dispositivo» abbina rullo, controller Zwift, fascia cardio, misuratore di potenza o sensore di cadenza, e l'app capisce a cosa serve ciascuno, poi propone il successivo. I dispositivi già noti si ricollegano da soli.",
         "img": "devices",
-        "alt": "Il foglio Dispositivi con un rullo Van Rysel D100 collegato e una fascia cardio, ciascuno con il tasto Scollega, e il pulsante Aggiungi un altro dispositivo.",
+        "alt": "Il foglio Dispositivi con un rullo Van Rysel D100 collegato e una fascia cardio, ciascuno con il tasto Dimentica, poi il pulsante Aggiungi un dispositivo e le Opzioni avanzate.",
         "rows": [
           [
             "Protocolli",

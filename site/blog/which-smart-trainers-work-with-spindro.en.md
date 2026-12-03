@@ -9,7 +9,7 @@ image: devices
 ---
 Spindro controls a smart trainer over Bluetooth with one of three protocols: FTMS, Tacx FE-C or Wahoo legacy. A fourth group of devices only sends data. This guide covers what each one is, how it sets ERG and slope, the order Spindro picks them in, and how to tell which one your trainer uses. Models are listed in one place only: the [compatibility page](/compatibility/), which also says how sure we are of each.
 
-![The Devices sheet with a trainer connected over FTMS.](shot:devices)
+![The Devices sheet with a trainer connected. The protocol is under Advanced options.](shot:devices)
 
 ## The protocols side by side
 

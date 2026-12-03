@@ -9,7 +9,7 @@ image: devices
 ---
 Spindro comanda un rullo smart via Bluetooth con uno di tre protocolli: FTMS, Tacx FE-C o Wahoo legacy. Un quarto gruppo di dispositivi manda solo dati. Questa guida spiega cos'è ciascuno, come imposta ERG e pendenza, in che ordine Spindro li sceglie e come capire quale usa il tuo rullo. I modelli stanno in un posto solo: la [pagina di compatibilità](/it/compatibility/), che dice anche quanto ne siamo sicuri.
 
-![La scheda Dispositivi con un rullo collegato in FTMS.](shot:devices)
+![La scheda Dispositivi con un rullo collegato. Il protocollo è nelle Opzioni avanzate.](shot:devices)
 
 ## I protocolli a confronto
 
