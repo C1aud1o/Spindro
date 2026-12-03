@@ -667,6 +667,9 @@ test('comparison table on a desktop: all the columns fit, nothing scrolls and no
 // both languages) and the numbers they state are read again from js/. When the app changes, these tests name the guide to update.
 // howTo: [anchor in English, anchor in Italian, number of steps] for every "## heading" followed by a numbered list.
 const P2_GUIDES = [
+  { slug: 'free-ftp-ramp-test-at-home', shots: ['ramptest'], howTo: [['run-the-test-in-five-steps', 'fai-il-test-in-cinque-passi', 5]],
+    labels: ['welcome.connect', 'quick.workouts', 'workouts.start', 'workouts.ramp.name', 'home.start', 'workout.skip', 'workout.end', 'ui.ok', 'ftpAsk.title', 'ftpAsk.test', 'workout.ftpFound', 'workout.testTooShort',
+      'settings.title', 'settings.you', 'ride.end'] },
 ];
 const p2Url = (g, lang) => `${lang === 'en' ? '' : '/it'}/blog/${g.slug}/`;
 // what a reader sees of the guide itself: the article without the "try it" box and the cards of the other articles
@@ -737,3 +740,26 @@ const p2Real = () => {
     console.log(JSON.stringify({ steps: t.steps.map((x) => [x.d, x.w]), samples: r.SAMPLES.length, plans: p.PLANS.length, plansWithTest: p.PLANS.filter((x) => x.weeks.flat().some((s) => s.wk === t.id)).length }));`;
   return JSON.parse(execFileSync('node', ['--input-type=module', '--no-warnings', '-e', code], { stdio: ['ignore', 'pipe', 'pipe'] }).toString());
 };
+
+test('practical guide, FTP ramp test: warm-up, steps, formula, what ends it, what follows and the power cap are those of the code', () => {
+  const g = p2Guide('free-ftp-ramp-test-at-home'); const app = p2Src('js/app.js'), wk = p2Src('js/workouts.js'), hist = p2Src('js/history.js'), index = p2Src('index.html'); const real = p2Real();
+  const [[warmS, warmW], [stepS, first], [, second]] = real.steps; const add = second - first; const last = real.steps.length - 1;
+  expect(real.steps.slice(1).every(([d, w], i) => d === stepS && w === first + i * add), 'every step lasts the same and adds the same watts').toBe(true); expect(stepS).toBe(60);
+  const factor = p2Num(app, /const ftp = Math\.round\(best \* ([\d.]+)\)/, 'FTP as a share of the best minute'), minBest = p2Num(app, /if \(best > (\d+)\) \{/, 'best minute under which the test is too short');
+  expect(app, 'the best minute is the best 60 seconds in a row').toMatch(/for \(let i = 60; i <= wkPower\.length; i\+\+\) best = Math\.max\(best, wkPower\.slice\(i - 60, i\)\.reduce\(\(a, b\) => a \+ b, 0\) \/ 60\)/);
+  const maxW = p2Num(app, /const MAX_W = (\d+);/, 'most watts asked of the trainer'), lowS = p2Num(app, /if \(wkLowCad >= (\d+)\) finishWorkout\(true\)/, 'seconds of low cadence that end the test');
+  const lowRpm = p2Num(app, /st\.i > 0 && currentCadence\(\) < (\d+) \? wkLowCad \+ dt : 0/, 'cadence under which the test ends, after the warm-up');
+  const after = p2Num(app, /state\.erg = Math\.round\(state\.ftp \* ([\d.]+)\); syncInputs\(\); applyMode\(true\);\s*return;/, 'target after the test');
+  const free = p2FreeRide(), best20 = hist.match(/all\[(\d+)\] \? Math\.round\(all\[\1\] \* ([\d.]+)\)/); expect(best20, 'FTP estimate of the history').toBeTruthy();
+  expect(wk, 'the steps of the test are not scaled by the intensity keys').toMatch(/this\.wattsOf\(cur\.x, cur\.into\) \* \(this\.w\.test \? 1 : this\.bias\)/);
+  expect(app, 'a test in progress is not saved for a restart').toMatch(/workout: workout && !workout\.w\.test \?/);
+  expect(index, 'FTP typed by hand: 80 to 500 W').toContain('<input id="ftp" type="number" min="80" max="500"');
+  expect(real.plansWithTest, 'the guide says "the four training plans, which all include this test"').toBe(real.plans); expect(real.plans).toBe(4);
+  const capStep = (maxW - first) / add + 1;
+  p2Says(g, {
+    en: [`${warmS / 60} minutes at ${warmW} W`, `Step 1 is ${first} W`, `adds ${add} W`, `up to step ${last}`, `${(warmS + last * stepS) / 60}:00`, `${p2Pct(factor)}% of`, `is ${minBest} W or less`, `more than ${maxW} W`, `Step ${capStep} is ${maxW} W`, `about ${maxW * factor} W`,
+      `${lowS} seconds under ${lowRpm} rpm`, `${p2Pct(after)}% of your FTP`, `${p2Pct(free)}% of FTP`, `${p2Pct(best20[2])}% of your best ${best20[1] / 60} minutes`],
+    it: [`${warmS / 60} minuti a ${warmW} W`, `Il gradino 1 è a ${first} W`, `aggiunge ${add} W`, `fino al gradino ${last}`, `${(warmS + last * stepS) / 60}:00`, `il ${p2Pct(factor)}% d`, `non supera gli ${minBest} W`, `più di ${maxW} W`, `Il gradino ${capStep} è a ${maxW} W`, `circa ${maxW * factor} W`,
+      `${lowS} secondi sotto le ${lowRpm} rpm`, `al ${p2Pct(after)}% della FTP`, `il ${p2Pct(free)}% della FTP`, `il ${p2Pct(best20[2])}% dei tuoi ${best20[1] / 60} minuti migliori`],
+  });
+});
