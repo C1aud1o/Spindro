@@ -93,19 +93,9 @@ function shotHtml(s, t) {
   return `<figure>${fig}<figcaption>${esc(s.c)}</figcaption></figure>`;
 }
 
-// ---------- elenchi generati da data/compatibility.json (usati negli articoli) ----------
-/** Un campo di compatibility.json è una stringa (nome di prodotto, uguale ovunque) oppure { en, it, … } (descrizione da tradurre); una lingua mancante ripiega sull'inglese. */
+/** Un campo di compatibility.json è una stringa (nome di prodotto, uguale ovunque) oppure { en, it, … } (descrizione da tradurre); una lingua mancante ripiega sull'inglese.
+ *  L'elenco dei dispositivi e il loro stato si leggono solo in /compatibility/: gli articoli lo collegano, non lo ripetono. */
 const loc = (v, lang) => (v && typeof v === 'object' ? v[lang] ?? v[cfg.defaultLang] ?? v.en : v);
-function compatList(protocol, lang) {
-  const rows = compat.trainers.filter((r) => loc(r.protocol, cfg.defaultLang) === protocol);
-  if (!rows.length) throw new Error(`:::compat ${protocol}: nessun rullo con questo protocollo`);
-  const st = T[lang].compat.status;
-  return `<ul class="compat-list">${rows.map((r) => `<li><strong>${esc(loc(r.name, lang))}</strong>${r.brand ? ` <span class="brand">${esc(r.brand)}</span>` : ''} <span class="badge ${r.status}">${esc(st[r.status])}</span><span class="note">${esc(r.note[lang] || r.note.en)}</span></li>`).join('')}</ul>`;
-}
-function compatCount(lang) {
-  const n = (k) => compat.trainers.filter((r) => r.status === k).length;
-  return `<p><strong>${esc(T[lang].blog.compatSummary.replace('{verified}', n('verified')).replace('{partial}', n('partial')).replace('{expected}', n('expected')).replace('{reported}', n('reported')))}</strong></p>`;
-}
 
 // ---------- markdown -> html (solo quello che usano i testi legali) ----------
 function inline(s, lang) {
@@ -131,9 +121,7 @@ function md(src, lang) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
     let m;
-    if ((m = l.match(/^:::compat(-count)?\s*(.*)$/))) { // :::compat FTMS = elenco dei rulli di quel protocollo, :::compat-count = riepilogo; entrambi dai dati di compatibility.json
-      html.push(m[1] ? compatCount(lang) : compatList(m[2].trim(), lang)); i++;
-    } else if ((m = l.match(/^!\[([^\]]*)\]\(shot:([\w-]+)\)\s*$/))) { // ![didascalia](shot:nome): screenshot a due righe di testo, per lingua
+    if ((m = l.match(/^!\[([^\]]*)\]\(shot:([\w-]+)\)\s*$/))) { // ![didascalia](shot:nome): screenshot a due righe di testo, per lingua
       html.push(`<figure class="post-shot"><div class="phone">${shotImg(m[2], lang, m[1])}</div><figcaption>${esc(m[1])}</figcaption></figure>`); i++;
     } else if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
       const n = m[1].length; if (n === 1 && !title) title = m[2];
@@ -551,8 +539,8 @@ ${postLinks('it')}
   // ---- llms-full.txt ----
   const bullets = (a) => a.map((x) => `- ${x}`).join('\n');
   const row = (r) => `- ${loc(r.name, 'en')}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${loc(r.protocol, 'en')}. Status: ${st[r.status]}. ${r.note.en}`;
-  // testo degli articoli: senza direttive e immagini, titoli interni scalati di un livello (il titolo dell'articolo è ##), link interni resi assoluti
-  const plain = (txt) => txt.replace(/^:::.*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/^(#{2,5}) /gm, '#$1 ').replace(/\]\(\//g, `](${SITE_URL}/`).replace(/\n{3,}/g, '\n\n').trim();
+  // testo degli articoli: senza immagini, titoli interni scalati di un livello (il titolo dell'articolo è ##), link interni resi assoluti
+  const plain = (txt) => txt.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/^(#{2,5}) /gm, '#$1 ').replace(/\]\(\//g, `](${SITE_URL}/`).replace(/\n{3,}/g, '\n\n').trim();
   const cmp = compareFor('en');
   const srcText = (sources) => `(${sources.length > 1 ? en.compare.sources : en.compare.source}: ${sources.map((x) => x.url).join(', ')})`;
   const full = `# Spindro: facts and full text of the guides

@@ -45,7 +45,7 @@ Lo Zwift Click che abbiamo provato era arrivato con un D100. Abbiamo usato i suo
 
 ## Limiti
 
-Abbiamo provato un D100. Non abbiamo provato ogni versione del firmware e non possiamo promettere che l'app si comporti allo stesso modo su tutte. Spindro non è affiliato a Decathlon né a Van Rysel e non ha un mondo online: non c'è il multigiocatore. Per gli altri rulli vedi [quali rulli funzionano con Spindro](/it/blog/which-smart-trainers-work-with-spindro/) e la [pagina di compatibilità](/it/compatibility/).
+Abbiamo provato un D100. Non abbiamo provato ogni versione del firmware e non possiamo promettere che l'app si comporti allo stesso modo su tutte. Spindro non è affiliato a Decathlon né a Van Rysel e non ha un mondo online: non c'è il multigiocatore. Per gli altri rulli vedi la [pagina di compatibilità](/it/compatibility/); per i protocolli che usano, [FTMS, Tacx FE-C e Wahoo a confronto](/it/blog/which-smart-trainers-work-with-spindro/).
 
 ## Domande
 

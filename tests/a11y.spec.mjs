@@ -87,7 +87,7 @@ test.describe('sito', () => {
   });
   test.afterAll(() => server.close());
 
-  for (const path of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/compare/', '/it/compare/', '/blog/van-rysel-d100-without-zwift/', '/privacy/', '/it/terms/', '/licenses/', '/trademarks/']) {
+  for (const path of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/compare/', '/it/compare/', '/blog/van-rysel-d100-without-zwift/', '/blog/which-smart-trainers-work-with-spindro/', '/it/blog/which-smart-trainers-work-with-spindro/', '/privacy/', '/it/terms/', '/licenses/', '/trademarks/']) {
     test(`axe ${path}`, async ({ page }) => {
       await page.route(/goatcounter|zgo\.at/, (r) => r.abort());
       // the page's own Content-Security-Policy must refuse nothing the page ships: the JSON-LD blocks are data, not script, and need no exception
@@ -95,7 +95,7 @@ test.describe('sito', () => {
       await page.goto(base + path);
       const ld = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']));
       if (['/', '/it/', '/compatibility/', '/it/compatibility/'].includes(path)) expect(ld).toContain('SoftwareApplication');
-      if (path.startsWith('/blog/')) expect(ld).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'HowTo']));
+      if (path.includes('/blog/')) expect(ld).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'HowTo']));
       if (path.endsWith('/compare/')) { expect(ld).toEqual(expect.arrayContaining(['WebPage', 'SoftwareApplication', 'FAQPage'])); await expect(page.locator('table.vs tbody tr')).toHaveCount(11); await expect(page.locator('table.vs small.src a').first()).toBeVisible(); }
       expect(refused, 'blocked by the Content-Security-Policy').toEqual([]);
       const lang = await page.evaluate(() => document.documentElement.lang);

@@ -207,8 +207,7 @@ test('FAQ structured data only where the page has a real FAQ, and it matches the
     for (const q of faq.mainEntity) expect(q.acceptedAnswer.text, `${url}: answer to "${q.name}"`).toBe(shown.get(q.name));
   }
   for (const url of ['/', '/it/']) expect(ldOf(pages[url], 'FAQPage').mainEntity.length, url).toBeGreaterThanOrEqual(5);
-  for (const g of ['free-smart-trainer-app-no-subscription', 'van-rysel-d100-without-zwift', 'zwift-click-without-zwift', 'free-erg-workouts-in-the-browser']) for (const u of [`/blog/${g}/`, `/it/blog/${g}/`]) expect(ldOf(pages[u], 'FAQPage'), u).toBeTruthy();
-  expect(ldOf(pages['/blog/which-smart-trainers-work-with-spindro/'], 'FAQPage')).toBeFalsy(); // that page has no FAQ
+  for (const g of GUIDES) for (const u of [`/blog/${g}/`, `/it/blog/${g}/`]) expect(ldOf(pages[u], 'FAQPage'), u).toBeTruthy();
 });
 
 test('HowTo structured data comes from the numbered steps on the page, and only where there are some', () => {
@@ -228,11 +227,12 @@ test('HowTo structured data comes from the numbered steps on the page, and only 
       for (const x of d.step) { expect(x['@type']).toBe('HowToStep'); expect(x.text, url).not.toMatch(/[<>*`\]\[]|\]\(/); }
     });
   }
-  // the two onboarding sections, in both languages
-  for (const [url, id] of [['/blog/van-rysel-d100-without-zwift/', 'connect-it-in-four-steps'], ['/it/blog/van-rysel-d100-without-zwift/', 'collegalo-in-quattro-passi'], ['/blog/free-erg-workouts-in-the-browser/', 'start-in-a-minute'], ['/it/blog/free-erg-workouts-in-the-browser/', 'parti-in-un-minuto']]) {
+  // the two onboarding sections and "which protocol does my trainer use", in both languages
+  for (const [url, id] of [['/blog/van-rysel-d100-without-zwift/', 'connect-it-in-four-steps'], ['/it/blog/van-rysel-d100-without-zwift/', 'collegalo-in-quattro-passi'], ['/blog/free-erg-workouts-in-the-browser/', 'start-in-a-minute'], ['/it/blog/free-erg-workouts-in-the-browser/', 'parti-in-un-minuto'],
+    ['/blog/which-smart-trainers-work-with-spindro/', 'how-to-find-out-which-protocol-your-trainer-uses'], ['/it/blog/which-smart-trainers-work-with-spindro/', 'come-scoprire-quale-protocollo-usa-il-tuo-rullo']]) {
     const d = ldOf(pages[url], 'HowTo'); expect(d, `${url}: HowTo`).toBeTruthy(); expect(d.url, url).toBe(`${SITE}${url}#${id}`); expect(d.step.length, url).toBe(4);
   }
-  expect(count).toBe(4);
+  expect(count).toBe(6);
 });
 
 // The numbers the site quotes about the app live in site/data/facts.json; here they are counted again from the app's own code.
@@ -324,19 +324,61 @@ test('compatibility: descriptions are translated, product names stay as they are
   expect(pages['/it/'], 'main navigation label').toContain('<nav class="nav" aria-label="Principale">');
 });
 
-test('the trainers guide is generated from compatibility.json and says what is verified', () => {
+// /compatibility/ is the only page that lists devices and says how sure we are of each.
+test('compatibility: exactly the trainers verified on real hardware carry the "verified" badge', () => {
+  const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
+  const verified = data.trainers.filter((r) => r.status === 'verified');
+  expect(verified.map((r) => r.name)).toEqual(['Van Rysel D100', 'KICKR CORE']);
+  for (const [lang, url] of [['en', '/compatibility/'], ['it', '/it/compatibility/']]) {
+    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+    // the first table is the trainers': one row per trainer of the data file, each with the badge of its own status
+    const rows = [...pages[url].match(/<table class="ctable">[\s\S]*?<\/table>/)[0].matchAll(/<tr><td[^>]*><strong>([^<]*)<\/strong>[\s\S]*?<span class="badge (\w+)">([^<]*)<\/span>/g)].map((m) => ({ name: m[1], status: m[2], label: m[3] }));
+    expect(rows.map((r) => [r.name, r.status]), url).toEqual(data.trainers.map((r) => [escHtml(nameOf(r, lang)), r.status]));
+    expect(rows.filter((r) => r.status === 'verified').map((r) => r.name), url).toEqual(['Van Rysel D100', 'KICKR CORE']);
+    // the label is the one of the status, followed by the number of user reports when the data has one
+    rows.forEach((r, i) => expect(r.label, `${url}: ${r.name}`).toBe(`${t.compat.status[r.status]}${data.trainers[i].reports ? ` (${data.trainers[i].reports})` : ''}`));
+    for (const r of [...data.trainers, ...data.controllers, ...data.watches]) if (r.reports != null) { expect(r.status, `${nameOf(r, 'en')}: a number of reports goes with "reported"`).toBe('reported'); expect(Number.isInteger(r.reports) && r.reports > 0, nameOf(r, 'en')).toBe(true); }
+  }
+});
+
+// The protocol guide (it keeps the address of the old "which trainers work" article) explains FTMS, Tacx FE-C, Wahoo legacy and the
+// read-only services with the identifiers the app really uses. It repeats no device list and no status: for those it links to /compatibility/.
+test('the protocol guide names the protocols with the identifiers of the code, links to compatibility and carries no device list or status', () => {
+  const src = (f) => readFileSync(join(root, 'js', f), 'utf8');
+  const hex = (text, re, what) => { const m = text.match(re); expect(m, what).toBeTruthy(); return `0x${Number(m[1]).toString(16).padStart(2, '0')}`; };
+  const [ftms, fec, wahoo] = ['ftms.js', 'trainers/fec.js', 'trainers/wahoo.js'].map(src);
+  const ids = [
+    hex(ftms, /const FTMS = (0x[0-9a-f]+)/, 'FTMS service'), hex(ftms, /const CPS = (0x[0-9a-f]+)/, 'Cycling Power service'), hex(ftms, /const CSC = (0x[0-9a-f]+)/, 'Speed and Cadence service'),
+    hex(ftms, /setTargetPower: (0x[0-9a-f]+)/, 'FTMS target power'), hex(ftms, /setSimulation: (0x[0-9a-f]+)/, 'FTMS simulation'),
+    fec.match(/FEC_SERVICE = '([0-9a-f-]{36})'/)[1], hex(fec, /targetPower: (0x[0-9a-f]+)/, 'FE-C target power'), hex(fec, /track: (0x[0-9a-f]+)/, 'FE-C track resistance'),
+    wahoo.match(/WAHOO_CONTROL = '([0-9a-f-]{36})'/)[1], hex(wahoo, /erg: (0x[0-9a-f]+)/, 'Wahoo ERG'), hex(wahoo, /sim: (0x[0-9a-f]+)/, 'Wahoo simulation'), hex(wahoo, /grade: (0x[0-9a-f]+)/, 'Wahoo grade'),
+  ];
+  expect(ids.slice(0, 5)).toEqual(['0x1826', '0x1818', '0x1816', '0x05', '0x11']);
+  // the order the article gives is the order of the code: FTMS, then FE-C, then Wahoo, then read-only
+  expect(src('trainers/index.js')).toMatch(/if \(ftms\) return 'ftms';\s*if \(fec\) return 'fec';\s*if \(wahoo\) return 'wahoo';\s*return 'basic';/);
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
   for (const [lang, url] of [['en', '/blog/which-smart-trainers-work-with-spindro/'], ['it', '/it/blog/which-smart-trainers-work-with-spindro/']]) {
-    const html = pages[url];
-    // every trainer of the data file is listed, under the name of the page's language
-    for (const r of data.trainers) expect(html, `${url}: ${nameOf(r, lang)}`).toContain(`<strong>${escHtml(nameOf(r, lang))}</strong>`);
-    const verified = data.trainers.filter((r) => r.status === 'verified');
-    expect(verified.map((r) => r.name)).toEqual(['Van Rysel D100', 'KICKR CORE']);
-    expect(html).toMatch(/<li><strong>Van Rysel D100<\/strong>[^]*?class="badge verified"/);
-    expect((html.match(/class="badge verified"/g) || []).length, url).toBe(verified.length);
-    for (const proto of ['FTMS', 'Tacx FE-C', 'Wahoo']) expect(html, `${url}: ${proto}`).toContain(proto);
+    const html = pages[url]; const p = lang === 'en' ? '' : '/it';
+    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+    const post = posts().find((x) => x.slug === 'which-smart-trainers-work-with-spindro' && x.lang === lang);
+    const body = html.slice(html.indexOf('<article'), html.indexOf('<aside class="try">')); const text = visibleText(body);
+    expect(post.meta.title, url).toMatch(/^FTMS.*Tacx FE-C.*Wahoo.*Bluetooth/);
+    for (const proto of ['FTMS', 'Tacx FE-C', 'Wahoo legacy', 'Cycling Power', 'Cycling Speed and Cadence', 'ERG']) expect(text, `${url}: ${proto}`).toContain(proto);
+    for (const id of ids) expect(text, `${url}: ${id}`).toContain(id);
+    // no list of devices, no status badge, no status label, no build directive left in the source
+    expect(html, `${url}: status badge`).not.toMatch(/class="badge|compat-list|class="ctable"/);
+    for (const label of Object.values(t.compat.status)) expect(text, `${url}: status label "${label}"`).not.toContain(label);
+    for (const r of data.trainers) expect(body, `${url}: a row of the compatibility table`).not.toContain(`<strong>${escHtml(nameOf(r, lang))}</strong>`);
+    expect(post.body, post.f).not.toMatch(/^:::/m);
+    // the device list is one click away, more than once, and the sections other pages point to are still there
+    expect(tags(body, 'a').filter((a) => a.href === `${p}/compatibility/`).length, `${url}: links to compatibility`).toBeGreaterThanOrEqual(2);
     expect(html, url).toMatch(/id="iphone-(and|e)-ipad"/);
+    expect(text, `${url}: em dash`).not.toContain('\u2014');
+    // every list of guides names the article by its new title
+    for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/blog/`]) expect(pages[u], `${u}: link text`).toContain(`<a href="${url}">${escHtml(post.meta.title)}</a>`);
   }
+  const llms = readFileSync(join(dist, 'llms.txt'), 'utf8');
+  expect(llms).toContain(`- [FTMS vs Tacx FE-C vs Wahoo: smart trainer Bluetooth protocols](${SITE}/blog/which-smart-trainers-work-with-spindro/)`); expect(llms).not.toMatch(/Which smart trainers work|Quali rulli smart funzionano/);
 });
 
 test('search-engine verification tags come from config.json, and are absent while the values are empty', () => {

@@ -33,7 +33,7 @@ Ci sono 34 allenamenti strutturati da 24 a 90 minuti e quattro piani di più set
 
 ## Quali rulli funzionano
 
-L'ERG richiede un rullo controllabile. Spindro usa FTMS, lo standard Bluetooth, e supporta anche Tacx FE-C via Bluetooth e il vecchio protocollo Wahoo. Abbiamo provato **un** rullo su hardware vero, il Van Rysel D100. Gli altri dovrebbero funzionare ma sono indicati «non ancora verificati»: leggi [quali rulli funzionano con Spindro](/it/blog/which-smart-trainers-work-with-spindro/). Un misuratore di potenza o un sensore di velocità e cadenza da soli si possono solo leggere: Spindro mostra i watt ma non può cambiare la resistenza.
+L'ERG richiede un rullo controllabile. Spindro usa FTMS, lo standard Bluetooth, e supporta anche Tacx FE-C via Bluetooth e il vecchio protocollo Wahoo: leggi [in cosa differiscono FTMS, Tacx FE-C e Wahoo](/it/blog/which-smart-trainers-work-with-spindro/). La [pagina di compatibilità](/it/compatibility/) elenca i rulli e dice quali sono verificati su hardware vero. Un misuratore di potenza o un sensore di velocità e cadenza da soli si possono solo leggere: Spindro mostra i watt ma non può cambiare la resistenza.
 
 Alcuni rulli fissano la resistenza per la potenza richiesta alla velocità del momento, quindi l'app rimanda l'obiettivo circa ogni due secondi, e così i watt restano sull'obiettivo. I dettagli sono in [come funzionano cambio virtuale ed ERG](/it/blog/virtual-gears-and-erg/).
 

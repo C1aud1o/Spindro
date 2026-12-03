@@ -492,7 +492,7 @@
   },
   "blog": {
     "title": "Blog e guide: indoor cycling gratis con il rullo smart | Spindro",
-    "description": "Guide per usare un rullo smart senza abbonamento (Van Rysel D100, Zwift Click, ERG nel browser, quali rulli funzionano) e appunti su come è fatta Spindro.",
+    "description": "Guide per usare un rullo smart senza abbonamento (Van Rysel D100, Zwift Click, ERG nel browser, i protocolli FTMS, FE-C e Wahoo) e appunti su come è fatta Spindro.",
     "h1": "Blog",
     "lead": "Appunti da un'app gratuita di indoor cycling: le ragioni, i dettagli tecnici e le regole di design che ci siamo dati.",
     "read": "Leggi",
@@ -504,8 +504,7 @@
     "more": "Continua a leggere",
     "rss": "Feed RSS",
     "guidesTitle": "Guide: da dove cominciare",
-    "allTitle": "Tutti gli articoli",
-    "compatSummary": "{verified} rulli verificati su hardware vero, {partial} parzialmente verificati, {expected} che dovrebbero funzionare, {reported} segnalati dagli utenti."
+    "allTitle": "Tutti gli articoli"
   },
   "dev": {
     "title": "Crea un gioco per Spindro | Spindro",

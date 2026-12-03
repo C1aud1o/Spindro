@@ -492,7 +492,7 @@
   },
   "blog": {
     "title": "Blog and guides: free indoor cycling with a smart trainer | Spindro",
-    "description": "Guides to using a smart trainer without a subscription (Van Rysel D100, Zwift Click, ERG in the browser, which trainers work) and notes on how Spindro is built.",
+    "description": "Guides to using a smart trainer without a subscription (Van Rysel D100, Zwift Click, ERG in the browser, the FTMS, FE-C and Wahoo protocols) and notes on how Spindro is built.",
     "h1": "Blog",
     "lead": "Notes from building a free indoor-cycling app: the reasons, the technical details, and the design rules we hold ourselves to.",
     "read": "Read",
@@ -504,8 +504,7 @@
     "more": "Keep reading",
     "rss": "RSS feed",
     "guidesTitle": "Guides: start here",
-    "allTitle": "All articles",
-    "compatSummary": "{verified} trainers verified on real hardware, {partial} partly verified, {expected} expected to work, {reported} reported by users."
+    "allTitle": "All articles"
   },
   "dev": {
     "title": "Build a game for Spindro | Spindro",

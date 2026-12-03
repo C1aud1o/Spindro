@@ -45,7 +45,7 @@ The Zwift Click we tested came with a D100. We used its + and − keys on real h
 
 ## Limits
 
-We tested one D100. We did not test every firmware version, and we cannot promise that the app behaves identically on all of them. Spindro is not affiliated with Decathlon or Van Rysel, and has no online world: there is no multiplayer. For other trainers see [which trainers work with Spindro](/blog/which-smart-trainers-work-with-spindro/) and the [compatibility page](/compatibility/).
+We tested one D100. We did not test every firmware version, and we cannot promise that the app behaves identically on all of them. Spindro is not affiliated with Decathlon or Van Rysel, and has no online world: there is no multiplayer. For other trainers see the [compatibility page](/compatibility/); for the protocols behind them, [FTMS vs Tacx FE-C vs Wahoo](/blog/which-smart-trainers-work-with-spindro/).
 
 ## Questions
 

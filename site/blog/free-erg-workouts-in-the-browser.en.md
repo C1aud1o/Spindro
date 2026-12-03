@@ -33,7 +33,7 @@ There are 34 structured workouts from 24 to 90 minutes and four multi-week plans
 
 ## Which trainers work
 
-ERG needs a trainer you can control. Spindro uses FTMS, the standard Bluetooth protocol, and also supports Tacx FE-C over Bluetooth and Wahoo's older protocol. We have tested **one** trainer on real hardware, the Van Rysel D100. Others should work but are marked "not yet verified": see [which trainers work with Spindro](/blog/which-smart-trainers-work-with-spindro/). A power meter or a speed and cadence sensor alone can only be read: Spindro shows the watts but cannot change the resistance.
+ERG needs a trainer you can control. Spindro uses FTMS, the standard Bluetooth protocol, and also supports Tacx FE-C over Bluetooth and Wahoo's older protocol: see [how FTMS, Tacx FE-C and Wahoo differ](/blog/which-smart-trainers-work-with-spindro/). The [compatibility page](/compatibility/) lists the trainers and says which ones are verified on real hardware. A power meter or a speed and cadence sensor alone can only be read: Spindro shows the watts but cannot change the resistance.
 
 Some trainers fix the resistance for the requested power at the speed of the moment, so the app sends the target again about every two seconds, which keeps the watts on target. The details are in [how virtual gears and ERG work](/blog/virtual-gears-and-erg/).
 
