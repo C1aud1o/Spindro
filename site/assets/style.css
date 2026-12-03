@@ -268,7 +268,7 @@ details p { margin: 0 0 18px; max-width: 46em; color: #2c2b27; }
    separati (con border-collapse: collapse il bordo di una cella "sticky" resta indietro), quindi le righe di separazione stanno sulle celle. */
 .tablewrap .vs { min-width: 940px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .vs thead th:first-child { width: 9.5em; }
-.vs tbody th { font-weight: 700; }
+.vs tbody th { font-weight: 700; overflow-wrap: anywhere; } /* una parola più larga della colonna va a capo invece di finire sulla cella accanto */
 .vs tbody tr + tr > * { border-top: 1px solid var(--rule); }
 @media (max-width: 1019px) {
   .vs th:first-child { position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: 1px 0 0 var(--ink); }
