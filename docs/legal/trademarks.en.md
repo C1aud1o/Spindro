@@ -1,8 +1,8 @@
 # Trademark notice
 
-*Last updated: 15 November 2026*
+*Last updated: 3 December 2026*
 
-**Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, Garmin, ANT+, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth and Meshy are trademarks of their respective owners.** The Bluetooth® word mark is owned by Bluetooth SIG, Inc.
+**Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, MyWhoosh, Rouvy, TrainerDay, BreakAway, Garmin, ANT+, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth and Meshy are trademarks of their respective owners.** The Bluetooth® word mark is owned by Bluetooth SIG, Inc.
 
 Spindro is not affiliated with, associated with, sponsored by or endorsed by any of these brands or the companies that own them.
 
@@ -17,6 +17,7 @@ Spindro's own name, icons and games are original. They do not copy the logos, ch
 - **Strava:** Spindro uses the public Strava API to upload rides you choose to upload. It says "Works with Strava" in plain text, with a not-affiliated note, only to describe that it works with Strava, and uses no Strava logo or button artwork. It is not an official Strava app.
 - **YouTube:** videos are played by YouTube's own embedded player, unchanged and fully visible, subject to YouTube's terms. Spindro does not download or separate the audio.
 - **Tacx, Wahoo, Van Rysel, Decathlon:** product names used only to say which trainers Spindro can control. A trainer is marked "verified" only after a real-hardware test (see the [compatibility page](https://spindro.fit/compatibility/)).
+- **MyWhoosh, Rouvy, TrainerDay, BreakAway, QZ (and Zwift again):** named on the [comparison page](https://spindro.fit/compare/) only to compare facts read on their own sites, each with its source and the date it was checked. Spindro uses none of their software, images or logos.
 - **Google Play and Android** are trademarks of Google LLC.
 
 ## The Spindro name and logo

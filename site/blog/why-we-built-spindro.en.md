@@ -39,7 +39,7 @@ The code is public under the AGPL-3.0 licence, which means it stays public, incl
 
 ## About subscriptions
 
-The best-known indoor-cycling platforms are paid subscriptions. That is a legitimate way to fund a large service with live worlds and servers. It is also not what everyone wants to pay for when they own the trainer and want to follow a workout. Spindro is a different trade: less spectacle, no recurring bill. Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel and the other names we mention are trademarks of their owners, and we are not affiliated with them.
+The best-known indoor-cycling platforms are paid subscriptions. That is a legitimate way to fund a large service with live worlds and servers. It is also not what everyone wants to pay for when they own the trainer and want to follow a workout. Spindro is a different trade: less spectacle, no recurring bill. [The comparison with Zwift, MyWhoosh and Rouvy](/compare/) puts the facts side by side, with their sources. Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel and the other names we mention are trademarks of their owners, and we are not affiliated with them.
 
 ## Help us make the table honest
 

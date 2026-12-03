@@ -8,7 +8,7 @@ image: home
 ---
 If you own a smart trainer and you are looking for a free app to use it with, no subscription and no account, this is what Spindro does and where it stops. It connects to your trainer over Bluetooth, controls the resistance and records the ride. It runs in the browser (Chrome or Edge) and as an Android app, and it costs nothing: no monthly fee, no ads, no in-app purchases. The source code is open on GitHub under the AGPL-3.0 licence.
 
-People often search for a "Zwift alternative, free". Be clear about what that means here: Spindro does the trainer half of the job. It does not have a virtual world full of other riders.
+People often search for a "Zwift alternative, free". Be clear about what that means here: Spindro does the trainer half of the job. It does not have a virtual world full of other riders. [The comparison with Zwift, MyWhoosh and Rouvy](/compare/) sets the facts side by side, each with its source.
 
 ![The home screen: a free ride in ERG with a 130 W target.](shot:home)
 

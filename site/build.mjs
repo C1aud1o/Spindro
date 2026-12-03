@@ -24,13 +24,15 @@ const ACCOUNTS_ON = !/export const FIREBASE_CONFIG\s*=\s*null/.test(readFileSync
 if (!ACCOUNTS_ON) cfg.legalPages = cfg.legalPages.filter((p) => p !== 'account-deletion');
 const SITE_URL = cfg.siteUrl.replace(/\/$/, '');   // dominio: l'unica costante da cambiare è in config.json
 const compat = json(join(here, 'data/compatibility.json'));
+// Tabella della pagina di confronto: ogni cella ha testo, fonti e data del controllo (vedi _doc nel file).
+const compare = json(join(here, 'data/compare.json'));
 // Numeri dell'app ({workouts}, {plans}…) usati nei testi app.* e compare.*: un solo posto, controllato dai test contro il codice dell'app.
 const facts = json(join(here, 'data/facts.json'));
 const fill = (s) => String(s).replace(/\{(\w+)\}/g, (m, k) => (typeof facts[k] === 'number' ? String(facts[k]) : m));
 // Le lingue dell'app (non del sito): i file in locales/
 const APP_LANGS = readdirSync(join(repo, 'locales')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).sort();
 const T = Object.fromEntries(cfg.langs.map((l) => [l, json(join(here, `i18n/${l}.json`))]));
-const tpl = Object.fromEntries(['base', 'home', 'compat', 'legal', 'notfound', 'dev', 'blogindex', 'post'].map((n) => [n, read(join(here, `templates/${n}.html`))]));
+const tpl = Object.fromEntries(['base', 'home', 'compat', 'compare', 'legal', 'notfound', 'dev', 'blogindex', 'post'].map((n) => [n, read(join(here, `templates/${n}.html`))]));
 const cssVersion = createHash('sha1').update(read(join(here, 'assets/style.css'))).digest('hex').slice(0, 8);
 
 // ---------- utilità ----------
@@ -188,8 +190,9 @@ function faqFrom(body) {
   return m[1].split(/^### /m).slice(1).map((b) => { const [q, ...a] = b.split('\n'); return { q: plain(q), a: plain(a.join(' ')) }; }).filter((f) => f.q && f.a);
 }
 function guideLinks(lang, except = '') {
-  const items = POSTS[lang].filter((p) => isGuide(p) && p.slug !== except);
-  return items.length ? `<ul class="guide-links">${items.map((p) => `<li><a href="${pageUrl(lang, `blog/${p.slug}`)}">${esc(p.meta.title)}</a></li>`).join('')}</ul>` : '';
+  const items = POSTS[lang].filter((p) => isGuide(p) && p.slug !== except).map((p) => [pageUrl(lang, `blog/${p.slug}`), p.meta.title]);
+  if (except !== 'compare') items.push([pageUrl(lang, 'compare'), T[lang].compare.link]); // la pagina di confronto chiude l'elenco
+  return items.length ? `<ul class="guide-links">${items.map(([href, text]) => `<li><a href="${href}">${esc(text)}</a></li>`).join('')}</ul>` : '';
 }
 const fmtDate = (iso, lang) => new Date(iso + 'T12:00:00Z').toLocaleDateString(T[lang].htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 function blogCards(lang, n = 99) {
@@ -209,7 +212,7 @@ function ctxFor(lang, extra) {
     analytics: cfg.goatcounter ? `<script data-goatcounter="${cfg.goatcounter}" async src="https://gc.zgo.at/count.js"></script>` : '',
     verification: [['google-site-verification', cfg.searchVerification?.google], ['msvalidate.01', cfg.searchVerification?.bing]]
       .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n'),
-    homeUrl: pageUrl(lang), compatUrl: pageUrl(lang, 'compatibility'), blogUrl: pageUrl(lang, 'blog'), devUrl: pageUrl(lang, 'developers'), feedUrl: `${pageUrl(lang, 'blog')}feed.xml`, appUrl: cfg.appPath,
+    homeUrl: pageUrl(lang), compatUrl: pageUrl(lang, 'compatibility'), compareUrl: pageUrl(lang, 'compare'), blogUrl: pageUrl(lang, 'blog'), devUrl: pageUrl(lang, 'developers'), feedUrl: `${pageUrl(lang, 'blog')}feed.xml`, appUrl: cfg.appPath,
     github: cfg.github, issues: cfg.contactIssues,
     androidUrl: androidLive ? cfg.playStore : cfg.apk,
     androidNote: androidLive
@@ -318,6 +321,21 @@ const howToFrom = (html) => [...html.matchAll(/<h2 id="([^"]+)">((?:(?!<\/h2>)[\
   .map(([, id, name, items]) => ({ id, name: textOf(name), steps: [...items.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1])) })).filter((h) => h.steps.length > 1);
 const howToLd = (h, lang, url, title) => ({ '@context': 'https://schema.org', '@type': 'HowTo', name: `${title} – ${h.name}`, inLanguage: lang, url: `${url}#${h.id}`,
   step: h.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })) });
+/** Pagina di confronto: testi di compare.json e di compare.* nella lingua chiesta, con i numeri di facts.json e i rulli verificati di compatibility.json.
+ *  Gli stessi valori vanno nella pagina, nei dati strutturati e in llms-full.txt. La data mostrata è la più vecchia fra quelle delle celle. */
+const cfill = (s, lang) => fill(s).replace('{verified}', verifiedNames(lang));
+const compareFor = (lang) => ({
+  checked: [...compare.rows.flatMap((r) => Object.values(r.cells)), ...compare.others].map((c) => c.checked).sort()[0],
+  rows: compare.rows.map((r) => ({ id: r.id, label: loc(r.label, lang), cells: compare.products.map((p) => ({ product: p.name, value: cfill(loc(r.cells[p.id].value, lang), lang), sources: r.cells[p.id].sources })) })),
+  others: compare.others.map((o) => ({ name: o.name, url: o.url, text: cfill(loc(o.text, lang), lang), sources: o.sources })),
+  short: T[lang].compare.short.map((x) => cfill(x, lang)), loses: T[lang].compare.loses.map((x) => cfill(x, lang)), wins: T[lang].compare.wins.map((x) => cfill(x, lang)),
+  faq: T[lang].compare.faq.map((f) => ({ q: cfill(f.q, lang), a: cfill(f.a, lang) })),
+});
+/** Testo dei link alle fonti: l'etichetta scritta nei dati oppure il nome del sito; due fonti dello stesso sito nella stessa cella si numerano. */
+const sourceLabels = (sources) => {
+  const names = sources.map((s) => s.label || new URL(s.url).hostname.replace(/^www\./, ''));
+  return sources.map((s, i) => [s.url, names.filter((n) => n === names[i]).length > 1 ? `${names[i]} (${names.slice(0, i + 1).filter((n) => n === names[i]).length})` : names[i]]);
+};
 const faqLd = (faq, lang) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 
 for (const lang of cfg.langs) {
@@ -369,6 +387,31 @@ for (const lang of cfg.langs) {
       connectDoc: `${cfg.github}/blob/main/docs/connecting-devices.md`,
       legend: ['verified', 'partial', 'expected', 'reported'].map((k) => `<li><span class="badge ${k}">${esc(c.status[k])}</span> ${esc(c.statusDesc[k])}</li>`).join(''),
       tableTrainers: table(compat.trainers), tableControllers: table(compat.controllers), tableWatches: table(compat.watches),
+    },
+  });
+
+  // confronto con le altre app: tabella da data/compare.json (fonti e data in ogni cella), elenchi e domande dai testi
+  const v = t.compare; const cmp = compareFor(lang);
+  const srcHtml = (sources) => `<small class="src">${esc(sources.length > 1 ? v.sources : v.source)}: ${sourceLabels(sources).map(([url, label]) => `<a href="${esc(url)}" rel="noopener">${esc(label)}</a>`).join(', ')}</small>`;
+  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('');
+  const compareUrl = abs(pageUrl(lang, 'compare'));
+  writePage({
+    lang, slug: 'compare', tplName: 'compare', title: v.title, description: v.description,
+    lastmod: [gitDate(['site/data/compare.json', 'site/templates/compare.html', 'site/i18n']), cmp.checked].sort().pop(),
+    jsonld: [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: v.h1, description: v.description, url: compareUrl, inLanguage: lang, about: { '@id': `${SITE_URL}/#app` },
+        lastReviewed: cmp.checked, reviewedBy: orgRef(), publisher: orgRef(), mentions: [...compare.products.filter((p) => p.id !== 'spindro'), ...compare.others].map((p) => ({ '@type': 'Thing', name: p.name, url: p.url })) },
+      appLd(lang, t.home.description), faqLd(cmp.faq, lang),
+    ].map(ldTag).join(''),
+    extra: {
+      checkedLine: esc(v.checked).replace('{date}', `<time datetime="${cmp.checked}">${esc(fmtDate(cmp.checked, lang))}</time>`),
+      short: li(cmp.short), loses: li(cmp.loses), wins: li(cmp.wins),
+      table: `<div class="tablewrap" tabindex="0" role="region" aria-label="${esc(v.tableLabel)}"><table class="vs"><thead><tr><th scope="col">${esc(v.topic)}</th>${compare.products.map((p) => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${cmp.rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c) => `<td>${esc(c.value)}${srcHtml(c.sources)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+      hardware: fill(t.app.hardware),
+      features: li(appFeatures(lang)), limits: li(appLimits(lang)), uses: li(appUses(lang)),
+      others: cmp.others.map((o) => `<li><strong><a href="${esc(o.url)}" rel="noopener">${esc(o.name)}</a></strong> ${esc(o.text)}${srcHtml(o.sources)}</li>`).join(''),
+      faq: cmp.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join(''),
+      guideLinks: guideLinks(lang, 'compare'),
     },
   });
 }
@@ -463,8 +506,8 @@ const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude
 writeFileSync(join(out, 'robots.txt'), `${['*', ...AI_BOTS].map((u) => `User-agent: ${u}\nAllow: /\nDisallow: /beta/\n`).join('\n')}\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
 // llms.txt (formato llmstxt.org): cos'è Spindro in poche righe e dove trovare il resto, per gli assistenti AI che leggono il sito.
-// llms-full.txt: fatti brevi e citabili (identità, dove gira, protocolli, hardware verificato, funzioni, limiti, a chi serve, domande), poi il testo delle guide.
-// Tutto viene dagli stessi dati e testi delle pagine (i18n, compatibility.json, facts.json): niente è riscritto a mano qui sotto, tranne le frasi di raccordo.
+// llms-full.txt: fatti brevi e citabili (identità, dove gira, protocolli, hardware verificato, funzioni, limiti, a chi serve, confronto con le altre app, domande), poi il testo delle guide.
+// Tutto viene dagli stessi dati e testi delle pagine (i18n, compatibility.json, compare.json, facts.json): niente è riscritto a mano qui sotto, tranne le frasi di raccordo.
 {
   const en = T.en || T[cfg.defaultLang];
   const page = (l, slug) => abs(pageUrl(l, slug));
@@ -485,6 +528,7 @@ ${en.app.disambiguation} It is free and open source (AGPL-3.0), with no account 
 ## Facts
 - [Facts about Spindro](${SITE_URL}/llms-full.txt): what it is, where it runs, protocols, verified hardware, features, limits and who it suits, in short sentences, followed by the full text of the guides
 - [Compatible trainers, controllers and watches](${page('en', 'compatibility')}): what is verified on real hardware and what is only expected to work
+- [${en.compare.link}](${page('en', 'compare')}): price, account, devices, offline use, computer needed, files and source code, each fact with its source and the date it was checked; where each app is better
 - [Build a game](${page('en', 'developers')}): how to add a game to Spindro
 - [Privacy policy](${page('en', 'privacy')})
 - [Licences](${page('en', 'licenses')})
@@ -495,6 +539,7 @@ ${T.it ? `
 ## Italiano
 - [Spindro in italiano](${page('it')})
 - [${T.it.compat.h1}](${page('it', 'compatibility')})
+- [${T.it.compare.link}](${page('it', 'compare')})
 ${postLinks('it')}
 ` : ''}
 ## Optional
@@ -508,6 +553,8 @@ ${postLinks('it')}
   const row = (r) => `- ${loc(r.name, 'en')}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${loc(r.protocol, 'en')}. Status: ${st[r.status]}. ${r.note.en}`;
   // testo degli articoli: senza direttive e immagini, titoli interni scalati di un livello (il titolo dell'articolo è ##), link interni resi assoluti
   const plain = (txt) => txt.replace(/^:::.*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/^(#{2,5}) /gm, '#$1 ').replace(/\]\(\//g, `](${SITE_URL}/`).replace(/\n{3,}/g, '\n\n').trim();
+  const cmp = compareFor('en');
+  const srcText = (sources) => `(${sources.length > 1 ? en.compare.sources : en.compare.source}: ${sources.map((x) => x.url).join(', ')})`;
   const full = `# Spindro: facts and full text of the guides
 
 > ${en.home.description}
@@ -557,8 +604,22 @@ ${bullets(appLimits('en'))}
 ## Who it suits
 ${bullets(appUses('en'))}
 
+## ${en.compare.h1}
+${en.compare.checked.replace('{date}', fmtDate(cmp.checked, 'en'))} Page: ${page('en', 'compare')}
+
+${cmp.rows.map((r) => `### ${r.label}\n${r.cells.map((c) => `- ${c.product}: ${c.value} ${srcText(c.sources)}`).join('\n')}`).join('\n\n')}
+
+### ${en.compare.losesTitle}
+${bullets(cmp.loses)}
+
+### ${en.compare.winsTitle}
+${bullets(cmp.wins)}
+
+### ${en.compare.othersTitle}
+${bullets(cmp.others.map((o) => `${o.name}: ${o.text} ${srcText(o.sources)}`))}
+
 ## Questions and answers
-${en.home.faq.map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}
+${[...en.home.faq, ...cmp.faq].map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}
 
 The rest of this file is the full text of the guides and articles, in English.
 ${POSTS.en.map((p) => `\n## Guide: ${p.meta.title}\n\nSource: ${page('en', `blog/${p.slug}`)}\n\n${plain(p.body)}\n`).join('')}`;
@@ -566,5 +627,10 @@ ${POSTS.en.map((p) => `\n## Guide: ${p.meta.title}\n\nSource: ${page('en', `blog
 }
 
 console.log(`site: ${written.length} pagine in ${out} (${cfg.langs.join(', ')}), dominio ${SITE_URL}`);
+// confronto: i dati degli altri prodotti invecchiano (prezzi, requisiti). Dopo sei mesi la build lo ricorda, senza fermarsi.
+{
+  const oldest = compareFor(cfg.defaultLang).checked;
+  if (Date.now() - new Date(`${oldest}T00:00:00Z`).getTime() > 183 * 864e5) console.log(`confronto: il controllo più vecchio di site/data/compare.json è del ${oldest}. Ricontrolla le fonti e aggiorna "checked".`);
+}
 if (legalWarnings.length) console.log(`pagine legali ancora bozza (noindex, fuori dalla sitemap):\n  - ${legalWarnings.join('\n  - ')}`);
 for (const l of cfg.langs) for (const f of ['home', 'compat']) if (!T[l][f]) throw new Error(`${l}: manca ${f}`);

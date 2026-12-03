@@ -41,7 +41,7 @@ test('every page has one h1, a title, a description and a correct canonical', ()
     expect([...html.matchAll(/<link rel="canonical"/g)].length, `${url}: one canonical`).toBe(1); expect(SITE, 'canonical URLs are absolute and HTTPS').toMatch(/^https:\/\/[^/]+$/);
     expect(seen.has(title), `${url}: duplicate title with ${seen.get(title)}`).toBe(false); seen.set(title, url);
   }
-  expect(Object.keys(pages)).toEqual(expect.arrayContaining(['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/404.html']));
+  expect(Object.keys(pages)).toEqual(expect.arrayContaining(['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/compare/', '/it/compare/', '/404.html']));
 });
 
 test('hreflang alternates exist and point back', () => {
@@ -92,7 +92,7 @@ test('sitemap, robots, feeds', () => {
   const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const l of locs) expect(pages[l.slice(SITE.length)], `sitemap ${l}`).toBeTruthy();
-  for (const p of ['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/blog/why-we-built-spindro/', '/it/blog/games-that-are-workouts/']) expect(locs, p).toContain(SITE + p);
+  for (const p of ['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/compare/', '/it/compare/', '/blog/why-we-built-spindro/', '/it/blog/games-that-are-workouts/']) expect(locs, p).toContain(SITE + p);
   expect(locs.some((l) => l.includes('/404'))).toBe(false);
   // each entry lists its language versions and x-default (the English one), like the <link> tags of the page
   for (const [, loc, rest] of sm.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)) {
@@ -154,7 +154,7 @@ test('structured data is valid JSON on every page; applications are free with op
   for (const [url, html] of Object.entries(pages)) {
     for (const b of ldBlocks(html)) { let o; expect(() => { o = JSON.parse(b); }, `${url}: JSON-LD`).not.toThrow(); expect(o['@context'], url).toBe('https://schema.org'); expect(o['@type'], url).toBeTruthy(); }
   }
-  for (const url of ['/', '/it/', '/compatibility/', '/it/compatibility/', ...GUIDES.flatMap((g) => [`/blog/${g}/`, `/it/blog/${g}/`])]) {
+  for (const url of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/compare/', '/it/compare/', ...GUIDES.flatMap((g) => [`/blog/${g}/`, `/it/blog/${g}/`])]) {
     const app = ldOf(pages[url], 'SoftwareApplication'); expect(app, `${url}: SoftwareApplication`).toBeTruthy();
     expect(app.offers.price, url).toBe('0'); expect(app.isAccessibleForFree, url).toBe(true);
     expect(app.operatingSystem, url).toMatch(/Android/); expect(app.operatingSystem, url).toMatch(/Web/); expect(app.applicationCategory, url).toBeTruthy();
@@ -258,6 +258,12 @@ test('the numbers quoted about the app match the code', () => {
   expect(facts.androidMinSdk, 'minSdkVersion').toBe(Number(readFileSync(join(root, 'android/variables.gradle'), 'utf8').match(/minSdkVersion\s*=\s*(\d+)/)[1]));
   expect(facts.androidMinSdk, 'the texts name Android 6.0: change them together with the API level').toBe(23);
   for (const l of cfg.langs) expect(JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).app.hardware, l).toMatch(/Android 6\.0 .*\{androidMinSdk\}/);
+  // "about N MB": what the service worker stores at the first visit (ASSETS in sw.js) and the 3D models fetched on first use (assets/3d)
+  const assets = [...readFileSync(join(root, 'sw.js'), 'utf8').match(/const ASSETS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => (m[1] === './' ? 'index.html' : m[1]));
+  const mb = (files) => files.reduce((n, f) => n + statSync(f).size, 0) / 1e6;
+  const about = (real, said, what) => { expect(real, `${what}: ${real.toFixed(2)} MB is no longer "about ${said} MB": update site/data/facts.json`).toBeGreaterThan(said * 0.7); expect(real, `${what}: ${real.toFixed(2)} MB is no longer "about ${said} MB": update site/data/facts.json`).toBeLessThan(said * 1.3); };
+  about(mb(assets.map((f) => join(root, f))), facts.precacheMB, 'precache'); about(mb(walk(join(root, 'assets/3d'))), facts.modelsMB, '3D models');
+  expect(assets.some((f) => f.startsWith('assets/3d/')), 'the 3D models are not in the precache').toBe(false);
   for (const k of Object.keys(facts).filter((x) => x !== '_doc')) expect(typeof facts[k], k).toBe('number');
 });
 
@@ -359,7 +365,7 @@ test('llms.txt lists only pages that exist, and robots.txt lets AI crawlers in e
     if (/^https:\/\/spindro\.fit\/(app|beta)\//.test(href)) continue; // l'app e l'APK non fanno parte del sito costruito
     expect(existsSync(join(dist, builtFile(href))), `${href} exists in the built site`).toBe(true);
   }
-  for (const p of ['/llms-full.txt', '/compatibility/', '/developers/', '/privacy/', '/it/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/it/blog/zwift-click-without-zwift/']) expect(links, p).toContain(SITE + p);
+  for (const p of ['/llms-full.txt', '/compatibility/', '/compare/', '/it/compare/', '/developers/', '/privacy/', '/it/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/it/blog/zwift-click-without-zwift/']) expect(links, p).toContain(SITE + p);
   expect(llms).toContain(cfg.github); expect(llms).toContain('AGPL-3.0');
   // what is verified is read from compatibility.json, not written by hand (it once said "only the Van Rysel D100" after a second trainer was verified)
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
@@ -375,7 +381,7 @@ test('llms-full.txt states the facts of the site texts and data, with nothing le
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
   const fill = (x) => x.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? facts[k] : m));
   expect(full.startsWith('# Spindro')).toBe(true);
-  for (const h of ['## What Spindro is', '## Where it runs', '## Trainer protocols', '## Hardware and how sure we are', '## Features', '## Limits', '## Who it suits', '## Questions and answers']) expect(full, h).toContain(`\n${h}\n`);
+  for (const h of ['## What Spindro is', '## Where it runs', '## Trainer protocols', '## Hardware and how sure we are', '## Features', '## Limits', '## Who it suits', `## ${t.compare.h1}`, '## Questions and answers']) expect(full, h).toContain(`\n${h}\n`);
   for (const f of t.app.features) expect(full, f).toContain(`- ${fill(f)}\n`);
   for (const f of t.app.limits) expect(full, f).toContain(`- ${fill(f).split('{verified}')[0]}`);
   for (const f of t.app.uses) expect(full, f).toContain(`- ${fill(f)}\n`);
@@ -393,3 +399,93 @@ test('llms-full.txt states the facts of the site texts and data, with nothing le
     expect(existsSync(join(dist, builtFile(href))), `${href} exists in the built site`).toBe(true);
   }
 });
+
+// Confronto con le altre app: ogni cella ha testo in ogni lingua, fonte e data; le fonti dei prodotti degli altri sono pagine del loro sito;
+// la pagina mostra valori, fonti e data, e i dati strutturati ripetono le stesse domande e risposte.
+test('comparison page: every cell has its source and check date, the page shows them, and the facts about Spindro come from the code', () => {
+  const data = JSON.parse(readFileSync(join(root, 'site/data/compare.json'), 'utf8'));
+  const data2 = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
+  const ids = data.products.map((p) => p.id); expect(ids).toEqual(['spindro', 'zwift', 'mywhoosh', 'rouvy']);
+  const VENDOR = { zwift: /(^|\.)zwift\.com$/, mywhoosh: /(^|\.)mywhoosh\.com$/, rouvy: /(^|\.)rouvy\.com$/ };
+  const today = new Date().toISOString().slice(0, 10);
+  const dates = [];
+  const checkSources = (c, what) => {
+    expect(c.sources.length, `${what}: at least one source`).toBeGreaterThan(0);
+    for (const x of c.sources) expect(x.url, `${what}: source`).toMatch(/^https:\/\/[^\s]+$/);
+    expect(c.checked, `${what}: check date`).toMatch(/^\d{4}-\d{2}-\d{2}$/); expect(c.checked <= today, `${what}: checked in the future`).toBe(true); dates.push(c.checked);
+  };
+  for (const r of data.rows) {
+    for (const l of cfg.langs) expect(r.label[l], `${r.id}: label ${l}`).toBeTruthy();
+    expect(Object.keys(r.cells), r.id).toEqual(ids);
+    for (const id of ids) {
+      const c = r.cells[id]; const what = `${r.id}/${id}`;
+      for (const l of cfg.langs) expect(c.value[l], `${what}: ${l}`).toBeTruthy();
+      checkSources(c, what);
+      for (const x of c.sources) {
+        const u = new URL(x.url);
+        if (id !== 'spindro') { expect(u.hostname, `${what}: the source is the maker's own site`).toMatch(VENDOR[id]); continue; }
+        // Spindro: a file of this repository (as published on main) or a page of the site
+        if (u.hostname === 'github.com') { const m = u.pathname.match(/^\/C1aud1o\/Spindro\/blob\/main\/(.+)$/); expect(m, what).toBeTruthy(); expect(existsSync(join(root, m[1])), `${what}: ${m[1]} exists`).toBe(true); }
+        else { expect(x.url.startsWith(SITE + '/'), what).toBe(true); expect(pages[x.url.slice(SITE.length)], `${what}: ${x.url}`).toBeTruthy(); }
+      }
+      // a price names its currency, as the source does
+      if (r.id === 'price' && id !== 'spindro' && /\d/.test(c.value.en)) for (const l of cfg.langs) expect(c.value[l], `${what}: currency`).toMatch(/\b(EUR|USD)\b/);
+    }
+  }
+  for (const o of data.others) { for (const l of cfg.langs) expect(o.text[l], `${o.name}: ${l}`).toBeTruthy(); checkSources(o, o.name); }
+  const oldest = dates.sort()[0];
+  const verified = (lang) => data2.trainers.filter((r) => r.status === 'verified').map((r) => `${nameOf(r, lang)} (${r.brand})`).join(', ');
+  const fillc = (x, lang) => x.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? facts[k] : k === 'verified' ? verified(lang) : m));
+  const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  for (const [lang, url] of [['en', '/compare/'], ['it', '/it/compare/']]) {
+    const html = pages[url]; expect(html, url).toBeTruthy();
+    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    // canonical, both languages and x-default, sitemap
+    expect(html).toContain(`<link rel="canonical" href="${SITE}${url}">`);
+    for (const [l, href] of [['en', `${SITE}/compare/`], ['it', `${SITE}/it/compare/`], ['x-default', `${SITE}/compare/`]]) expect(html, `${url}: hreflang ${l}`).toContain(`<link rel="alternate" hreflang="${l}" href="${href}">`);
+    expect(sm).toContain(`<loc>${SITE}${url}</loc>`);
+    // a real table: one header row with a column per product, one row per topic with a row header, a cell per product with its sources
+    const table = main.match(/<table class="vs">[\s\S]*?<\/table>/)[0];
+    expect([...table.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map((m) => m[1]), url).toEqual([t.compare.topic, ...data.products.map((p) => p.name)]);
+    const rows = [...table.matchAll(/<tr><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/g)];
+    expect(rows.map((m) => visibleText(m[1])), url).toEqual(data.rows.map((r) => r.label[lang]));
+    rows.forEach((m, i) => {
+      const cells = [...m[2].matchAll(/<td>([\s\S]*?)<small class="src">([\s\S]*?)<\/small><\/td>/g)];
+      expect(cells.length, `${url}: ${data.rows[i].id}`).toBe(ids.length);
+      cells.forEach((c, j) => {
+        const cell = data.rows[i].cells[ids[j]];
+        expect(visibleText(c[1]), `${url}: ${data.rows[i].id}/${ids[j]}`).toBe(fillc(cell.value[lang], lang));
+        expect(tags(c[2], 'a').map((a) => a.href.replace(/&amp;/g, '&')), `${url}: sources of ${data.rows[i].id}/${ids[j]}`).toEqual(cell.sources.map((x) => x.url));
+        expect(visibleText(c[2]).startsWith(`${cell.sources.length > 1 ? t.compare.sources : t.compare.source}: `), url).toBe(true);
+      });
+    });
+    for (const o of data.others) { expect(visibleText(main), `${url}: ${o.name}`).toContain(fillc(o.text[lang], lang)); for (const x of o.sources) expect(main, `${url}: ${x.url}`).toContain(`href="${escHtml(x.url)}"`); }
+    // the date of the check, readable and machine-readable; the same date in the structured data
+    expect(main, url).toContain(`<time datetime="${oldest}">`);
+    const wp = ldOf(html, 'WebPage'); expect(wp.lastReviewed, url).toBe(oldest); expect(wp.url, url).toBe(SITE + url); expect(wp.about, url).toEqual({ '@id': `${SITE}/#app` }); expect(wp.reviewedBy.name, url).toBe('Spindro');
+    expect(ldOf(html, 'SoftwareApplication'), url).toBeTruthy();
+    // questions: the structured data repeats the visible ones, with the numbers of facts.json
+    const faq = ldOf(html, 'FAQPage'); expect(faq.inLanguage, url).toBe(lang);
+    expect(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), url).toEqual(t.compare.faq.map((f) => [fillc(f.q, lang), fillc(f.a, lang)]));
+    // where each side is better, what Spindro does and does not do: the same lists as llms-full.txt and the structured data
+    const text = visibleText(main);
+    for (const x of [...t.compare.short, ...t.compare.loses, ...t.compare.wins, ...t.app.features, ...t.app.limits, ...t.app.uses, t.app.hardware, t.compare.unknownNote, t.compare.names]) expect(text, `${url}: ${x.slice(0, 40)}`).toContain(fillc(x, lang));
+    expect(t.compare.loses.length, `${lang}: the page says where the others are better`).toBeGreaterThanOrEqual(4); expect(t.compare.wins.length).toBeGreaterThanOrEqual(4);
+    // nothing left to fill in, no em dash, nobody's name
+    expect(text, url).not.toMatch(/\{\w+\}|undefined|\[object/); expect(text, `${url}: em dash`).not.toContain('\u2014');
+    // reachable: footer of every page, guide lists of home, compatibility and blog, and the two articles that talk about subscriptions
+    const p = lang === 'en' ? '' : '/it';
+    for (const [u, h] of Object.entries(pages)) if (u !== '/404.html' && h.includes(`<html lang="${lang}"`)) expect(h.slice(h.indexOf('<footer')), `${u}: footer link`).toContain(`href="${url}"`);
+    for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/blog/`, `${p}/blog/free-smart-trainer-app-no-subscription/`, `${p}/blog/why-we-built-spindro/`]) { const h = pages[u]; expect(h.slice(h.indexOf('<main'), h.indexOf('</main>')), `${u} links the comparison`).toContain(`href="${url}"`); }
+  }
+  // same keys and same number of items in both languages
+  const [en, it] = ['en', 'it'].map((l) => JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).compare);
+  expect(Object.keys(it)).toEqual(Object.keys(en)); for (const k of ['short', 'loses', 'wins', 'faq']) expect(it[k].length, k).toBe(en[k].length);
+  // llms-full.txt carries the table too, each value with its source links
+  const full = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
+  for (const r of data.rows) { expect(full, r.id).toContain(`### ${r.label.en}\n`); for (const id of ids) { const c = r.cells[id]; expect(full, `${r.id}/${id}`).toContain(`${fillc(c.value.en, 'en')} (${c.sources.length > 1 ? 'Sources' : 'Source'}: ${c.sources.map((x) => x.url).join(', ')})`); } }
+  for (const f of en.faq) expect(full, f.q).toContain(`### ${fillc(f.q, 'en')}\n${fillc(f.a, 'en')}`);
+  expect(JSON.stringify(data), 'em dash in compare.json').not.toContain('\u2014');
+});
+

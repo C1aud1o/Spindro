@@ -268,3 +268,13 @@ details p { margin: 0 0 18px; max-width: 46em; color: #2c2b27; }
 .guide-links { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .guides-h { margin: 28px 0 0; font: italic 700 1.4rem/1 var(--disp); text-transform: uppercase; }
 .compat-list .badge { white-space: normal; justify-self: start; }
+
+/* confronto: tabella con le fonti in ogni cella (scorre in orizzontale sugli schermi stretti), altre app, domande */
+.vs { min-width: 940px; table-layout: fixed; }
+.vs thead th:first-child { width: 9.5em; }
+.vs tbody th { font-weight: 700; }
+.vs .src, .others .src { display: block; margin-top: 8px; font-size: .8rem; line-height: 1.4; color: var(--mute); overflow-wrap: anywhere; }
+.prose .checked { max-width: 44em; margin-top: 16px; }
+.prose .others { list-style: none; padding: 0; display: grid; gap: 16px; }
+.vs-page .btns { margin: 24px 0 8px; }
+.faq-list details p { max-width: 44em; }

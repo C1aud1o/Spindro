@@ -375,6 +375,87 @@
     "connectNote": "Il percorso di collegamento (proposta del dispositivo successivo, riconnessione, cadute, «Prova resistenza») è stato provato solo con dispositivi Bluetooth simulati.",
     "connectLink": "Leggi la guida al collegamento su GitHub"
   },
+  "compare": {
+    "title": "Spindro, Zwift, MyWhoosh e Rouvy a confronto, con le fonti | Spindro",
+    "description": "Spindro, Zwift, MyWhoosh e Rouvy a confronto su prezzo, account, dispositivi, uso offline, computer richiesto, file e codice sorgente. Ogni dato ha la sua fonte. Dove ciascuna è migliore.",
+    "h1": "Spindro, Zwift, MyWhoosh e Rouvy a confronto",
+    "lead": "Quattro app che comandano un rullo smart, messe a confronto su dati che puoi controllare. Spindro è la più piccola: gratis, open source, nel browser, e pedali da solo. Le altre tre fanno cose che Spindro non fa.",
+    "checked": "Quello che diciamo delle altre app è stato controllato il {date} sul sito di ciascun produttore. Prezzi e requisiti cambiano e variano da paese a paese: i link in ogni cella portano alla pagina che abbiamo letto.",
+    "link": "Spindro a confronto con Zwift, MyWhoosh e Rouvy",
+    "shortTitle": "In breve",
+    "short": [
+      "Scegli Zwift o MyWhoosh se vuoi un mondo online con altri ciclisti, eventi e gare. MyWhoosh è gratis; Zwift è in abbonamento.",
+      "Scegli Rouvy se vuoi pedalare su video reali di percorsi ripresi sul posto.",
+      "Scegli una di queste tre se pedali con un iPhone, un iPad o una Apple TV. Lì Spindro non funziona.",
+      "Scegli Spindro se vuoi allenamenti in ERG, il cambio virtuale o un gioco breve senza account, senza abbonamento e senza installare niente, oppure se vuoi leggere il codice."
+    ],
+    "tableTitle": "Fianco a fianco",
+    "tableLabel": "Spindro, Zwift, MyWhoosh e Rouvy fianco a fianco",
+    "topic": "Voce",
+    "source": "Fonte",
+    "sources": "Fonti",
+    "tableNote": "La colonna di Spindro cita file del suo repository. Le altre colonne riportano quello che diceva il sito di ciascun produttore nella data indicata sopra. Dove una pagina non diceva una cosa, la cella lo scrive.",
+    "losesTitle": "Dove le altre sono migliori",
+    "loses": [
+      "Altri ciclisti. Zwift e MyWhoosh sono mondi online con eventi e gare, e Rouvy ha uscite di gruppo e gare. Con Spindro pedali da solo.",
+      "Dispositivi Apple. Tutte e tre hanno app per iPhone, iPad e Apple TV. Spindro no.",
+      "Strade vere. Rouvy mostra il video reale del percorso e regola la resistenza sulla sua pendenza. Spindro fa scorrere un video di YouTube o un tuo file alla tua velocità e, a parte, segue la pendenza di un tracciato GPX: il video non porta con sé la pendenza.",
+      "Numero di allenamenti. Zwift ne dichiara oltre 1.000. Spindro ne ha {workouts}.",
+      "Servizi collegati. Rouvy si collega a Strava, Garmin Connect e TrainingPeaks. Spindro ha il caricamento facoltativo su Strava ed esporta file .fit.",
+      "Hardware provato. Finora Spindro è stata verificata su hardware vero solo con questi rulli: {verified}. Il resto del suo elenco di compatibilità dovrebbe funzionare, ma non è verificato."
+    ],
+    "winsTitle": "Dove Spindro è migliore",
+    "wins": [
+      "Costo e registrazione. Spindro è gratis e non ha account. Anche MyWhoosh è gratis, ma richiede un account. Zwift e Rouvy sono in abbonamento.",
+      "Niente da installare. Spindro gira in Chrome o Edge, anche su Linux e ChromeOS. Zwift dice che Chrome OS non è supportato e Rouvy dice che i Chromebook non sono supportati.",
+      "Offline. Una volta caricata, Spindro funziona senza connessione. Zwift e Rouvy dicono che la connessione serve.",
+      "Spazio su disco. La prima visita a Spindro salva circa {precacheMB} MB. Le altre chiedono da 4 a 10 GB di spazio libero su un computer.",
+      "Open source. Il codice è su GitHub con licenza AGPL-3.0: puoi leggerlo, modificarlo e ospitarlo per conto tuo.",
+      "I tuoi dati. Senza account, le tue uscite non finiscono su un nostro server: restano sul tuo dispositivo."
+    ],
+    "unknownTitle": "Quello che non abbiamo misurato",
+    "unknownNote": "Per questo non diciamo che gira su un computer al di sotto dei minimi dichiarati dalle altre. È gratis: il modo più rapido per saperlo è aprirla.",
+    "featuresTitle": "Cosa fa Spindro",
+    "limitsTitle": "Cosa non fa Spindro",
+    "usesTitle": "A chi è adatta Spindro",
+    "othersTitle": "Altre app da conoscere",
+    "othersLead": "Altri tre nomi compaiono nelle stesse ricerche. Non li abbiamo confrontati voce per voce.",
+    "faqTitle": "Domande",
+    "faq": [
+      {
+        "q": "Spindro è un'alternativa gratuita a Zwift?",
+        "a": "Per allenarti per conto tuo, sì: comanda il rullo in ERG, ha il cambio virtuale, {workouts} allenamenti strutturati, {plans} piani e {games} giochi, e non costa niente. Non sostituisce il mondo online di Zwift: Spindro non ha multigiocatore, eventi o gare."
+      },
+      {
+        "q": "Che differenza c'è tra Spindro e MyWhoosh?",
+        "a": "Sono gratis tutte e due. MyWhoosh è un'app da installare, con un account, un mondo virtuale, eventi online e gare, e versioni per iPhone, iPad e Apple TV. Spindro gira in Chrome o Edge senza installazione e senza account, funziona offline, è open source, e pedali da solo."
+      },
+      {
+        "q": "Spindro ha i video reali dei percorsi come Rouvy?",
+        "a": "No. Rouvy ha video reali di percorsi ripresi sul posto e regola la resistenza sulla pendenza del percorso. Spindro fa scorrere un video di YouTube o un tuo file alla velocità a cui pedali; quel video non contiene la pendenza. Per la pendenza carichi un percorso GPX: la pendenza segue il tracciato."
+      },
+      {
+        "q": "Spindro gira su un computer vecchio?",
+        "a": "Per il tuo non lo sappiamo. Spindro non ha una configurazione minima dichiarata: servono Chrome o Edge con il Web Bluetooth e il Bluetooth sul computer. Uscite e allenamenti sono normali pagine web; i giochi in 3D sono la parte più pesante e hanno un'impostazione di qualità. Non l'abbiamo misurata su computer vecchi specifici. È gratis: il modo più rapido per saperlo è aprirla."
+      },
+      {
+        "q": "Posso pedalare senza connessione a internet?",
+        "a": "Con Spindro sì, dopo aver caricato l'app una volta: resta salvata sul dispositivo, e lì restano anche le tue uscite. Ogni gioco deve essere stato aperto almeno una volta con la connessione, perché i suoi modelli 3D si scaricano al primo uso. Zwift e Rouvy dicono che la connessione serve. MyWhoosh dice che, se la connessione cade, l'uscita prosegue in una modalità offline."
+      },
+      {
+        "q": "Posso spostare i miei allenamenti da un'app all'altra?",
+        "a": "In parte. Spindro importa file .zwo ed esporta gli allenamenti in .zwo o in .fit per Garmin. Zwift importa file .zwo. Rouvy importa file .mrc, .erg e .zwo. MyWhoosh ha un editor web che importa allenamenti da altre app, senza elencare i formati. Le uscite registrate con Spindro si esportano in .fit."
+      },
+      {
+        "q": "Posso usare Spindro insieme a una di queste app?",
+        "a": "Sì, ma non nello stesso momento: un rullo accetta una sola connessione Bluetooth per volta, quindi prima chiudi l'altra app. Niente ti impedisce di gareggiare su Zwift o MyWhoosh un giorno e di fare un allenamento in ERG con Spindro il giorno dopo."
+      }
+    ],
+    "compatBtn": "Controlla il tuo rullo",
+    "names": "Zwift, MyWhoosh, Rouvy, TrainerDay, BreakAway e QZ sono nomi di prodotti che appartengono ai rispettivi titolari. Qui sono usati solo per descrivere e confrontare. Spindro non è affiliata a nessuno di loro.",
+    "fix": "Hai trovato qualcosa che non è più aggiornato?",
+    "fixLink": "Apri una segnalazione e lo correggiamo."
+  },
   "legal": {
     "title": "{title} | Spindro",
     "draft": "Bozza: questo testo è ancora in revisione e contiene segnaposto tra parentesi quadre.",
@@ -391,12 +472,13 @@
   "footer": {
     "legal": "Note legali",
     "project": "Progetto",
-    "trademark": "Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google Play, Android e Bluetooth sono marchi dei rispettivi proprietari. Spindro non è affiliato a queste aziende.",
+    "trademark": "Zwift, MyWhoosh, Rouvy, Garmin, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google Play, Android e Bluetooth sono marchi dei rispettivi proprietari. Spindro non è affiliato a queste aziende.",
     "madeBy": "Gratis e open source. Fatto da un ciclista con un rullo economico.",
     "source": "Codice sorgente",
     "issues": "Segnala un problema",
     "blog": "Blog",
     "developers": "Crea un gioco",
+    "compare": "Confronto",
     "rss": "Feed RSS"
   },
   "og": {

@@ -375,6 +375,87 @@
     "connectNote": "The connection flow (suggesting the next device, reconnecting, dropouts, “Test resistance”) has been exercised with simulated Bluetooth devices only.",
     "connectLink": "Read the connection guide on GitHub"
   },
+  "compare": {
+    "title": "Spindro vs Zwift, MyWhoosh and Rouvy: facts with sources | Spindro",
+    "description": "Spindro, Zwift, MyWhoosh and Rouvy compared on price, account, devices, offline use, computer needed, files and source code. Every fact has its source. Where each one is better.",
+    "h1": "Spindro vs Zwift, MyWhoosh and Rouvy",
+    "lead": "Four apps that drive a smart trainer, compared on facts you can check. Spindro is the small one: free, open source, in the browser, and you ride alone. The other three do things Spindro does not.",
+    "checked": "What we say about the other apps was checked on {date} on each maker's own site. Prices and requirements change and differ by country: the links in each cell go to the page we read.",
+    "link": "Spindro compared with Zwift, MyWhoosh and Rouvy",
+    "shortTitle": "The short answer",
+    "short": [
+      "Pick Zwift or MyWhoosh if you want an online world with other riders, events and races. MyWhoosh is free to use; Zwift is a subscription.",
+      "Pick Rouvy if you want to ride real video of routes filmed on location.",
+      "Pick one of those three if you ride with an iPhone, an iPad or an Apple TV. Spindro does not run there.",
+      "Pick Spindro if you want ERG workouts, virtual gears or a short game with no account, no subscription and nothing to install, or if you want to read the code."
+    ],
+    "tableTitle": "Side by side",
+    "tableLabel": "Spindro, Zwift, MyWhoosh and Rouvy side by side",
+    "topic": "Topic",
+    "source": "Source",
+    "sources": "Sources",
+    "tableNote": "The Spindro column cites files in its own repository. The other columns report what each maker's site said on the date above. Where a page did not say something, the cell says so.",
+    "losesTitle": "Where the others are better",
+    "loses": [
+      "Other riders. Zwift and MyWhoosh are online worlds with events and races, and Rouvy has group rides and races. In Spindro you ride alone.",
+      "Apple devices. All three have apps for iPhone, iPad and Apple TV. Spindro has none.",
+      "Real roads. Rouvy shows real video of the route and sets the resistance from its gradient. Spindro plays a YouTube video or a file of yours at your speed and, separately, follows the slope of a GPX track: the video carries no gradient.",
+      "Number of workouts. Zwift lists over 1,000. Spindro has {workouts}.",
+      "Connected services. Rouvy connects to Strava, Garmin Connect and TrainingPeaks. Spindro has an optional Strava upload and exports .fit files.",
+      "Hardware tested. So far Spindro has been verified on real hardware with these trainers only: {verified}. The rest of its compatibility list is expected to work, not verified."
+    ],
+    "winsTitle": "Where Spindro is better",
+    "wins": [
+      "Cost and sign-up. Spindro is free and has no account. MyWhoosh is free to use too, but needs an account. Zwift and Rouvy are subscriptions.",
+      "Nothing to install. Spindro runs in Chrome or Edge, also on Linux and ChromeOS. Zwift says Chrome OS is not supported and Rouvy says Chromebooks are not supported.",
+      "Offline. Once loaded, Spindro works without a connection. Zwift and Rouvy say they need one.",
+      "Disk space. The first visit to Spindro stores about {precacheMB} MB. The others ask for 4 to 10 GB of free space on a computer.",
+      "Open source. The code is on GitHub under AGPL-3.0: you can read it, change it and host it yourself.",
+      "Your data. With no account, your rides are not stored on a server of ours: they stay on your device."
+    ],
+    "unknownTitle": "What we have not measured",
+    "unknownNote": "So we do not say that it runs on a computer below the minimums the others publish. It is free: the quickest way to find out is to open it.",
+    "featuresTitle": "What Spindro does",
+    "limitsTitle": "What Spindro does not do",
+    "usesTitle": "Who Spindro suits",
+    "othersTitle": "Other apps worth knowing",
+    "othersLead": "Three more names come up in the same searches. We have not compared them line by line.",
+    "faqTitle": "Questions",
+    "faq": [
+      {
+        "q": "Is Spindro a free alternative to Zwift?",
+        "a": "For training on your own, yes: it controls the trainer in ERG, has virtual gears, {workouts} structured workouts, {plans} plans and {games} games, and costs nothing. It does not replace the online world of Zwift: Spindro has no multiplayer, no events and no races."
+      },
+      {
+        "q": "What is the difference between Spindro and MyWhoosh?",
+        "a": "Both are free. MyWhoosh is an app you install, with an account, a virtual world, online events and races, and versions for iPhone, iPad and Apple TV. Spindro runs in Chrome or Edge with no install and no account, works offline, is open source, and you ride alone."
+      },
+      {
+        "q": "Does Spindro have real video routes like Rouvy?",
+        "a": "No. Rouvy has real video of routes filmed on location and sets the resistance from the gradient of the route. Spindro plays a YouTube video or a file of yours at the speed you ride; that video carries no gradient. For gradient you load a GPX route: the slope follows the track."
+      },
+      {
+        "q": "Will Spindro run on an old computer?",
+        "a": "For yours, we do not know. Spindro has no published minimum: it needs Chrome or Edge with Web Bluetooth, and Bluetooth on the computer. Rides and workouts are ordinary web pages; the 3D games are the heaviest part and have a quality setting. We have not measured it on specific old computers. It is free: the quickest way to find out is to open it."
+      },
+      {
+        "q": "Can I ride without an internet connection?",
+        "a": "With Spindro, yes, once the app has been loaded: it stays stored on the device, and so do your rides. Each game must have been opened once while online, because its 3D models are fetched on first use. Zwift and Rouvy say they need a connection. MyWhoosh says that if the connection drops, the ride goes on in an offline mode."
+      },
+      {
+        "q": "Can I move my workouts from one app to another?",
+        "a": "Partly. Spindro imports .zwo files and exports workouts as .zwo or as a Garmin .fit. Zwift imports .zwo files. Rouvy imports .mrc, .erg and .zwo files. MyWhoosh has a web builder that imports workouts from other apps, without listing the formats. Rides recorded with Spindro export as .fit."
+      },
+      {
+        "q": "Can I use Spindro together with one of these apps?",
+        "a": "Yes, but not at the same moment: a trainer accepts one Bluetooth connection at a time, so close the other app first. Nothing stops you from racing on Zwift or MyWhoosh one day and doing an ERG workout in Spindro the next."
+      }
+    ],
+    "compatBtn": "Check your trainer",
+    "names": "Zwift, MyWhoosh, Rouvy, TrainerDay, BreakAway and QZ are the names of products that belong to their owners. They are used here only to describe and compare. Spindro is not affiliated with any of them.",
+    "fix": "Found something out of date?",
+    "fixLink": "Open an issue and we will correct it."
+  },
   "legal": {
     "title": "{title} | Spindro",
     "draft": "Draft: this text is still being reviewed and has placeholders in square brackets.",
@@ -391,12 +472,13 @@
   "footer": {
     "legal": "Legal",
     "project": "Project",
-    "trademark": "Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google Play, Android and Bluetooth are trademarks of their respective owners. Spindro is not affiliated with these companies.",
+    "trademark": "Zwift, MyWhoosh, Rouvy, Garmin, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google Play, Android and Bluetooth are trademarks of their respective owners. Spindro is not affiliated with these companies.",
     "madeBy": "Free and open source. Made by a cyclist with a cheap trainer.",
     "source": "Source code",
     "issues": "Report an issue",
     "blog": "Blog",
     "developers": "Build a game",
+    "compare": "Comparison",
     "rss": "RSS feed"
   },
   "og": {

@@ -39,7 +39,7 @@ Il codice è pubblico con licenza AGPL-3.0, il che significa che resta pubblico,
 
 ## A proposito di abbonamenti
 
-Le piattaforme di indoor cycling più note sono abbonamenti a pagamento. È un modo legittimo di finanziare un grande servizio con mondi dal vivo e server. Ma non è ciò che tutti vogliono pagare quando il rullo ce l'hanno già e vogliono solo seguire un allenamento. Spindro è uno scambio diverso: meno spettacolo, nessuna bolletta ricorrente. Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel e gli altri nomi citati sono marchi dei rispettivi proprietari e non siamo affiliati a nessuno di loro.
+Le piattaforme di indoor cycling più note sono abbonamenti a pagamento. È un modo legittimo di finanziare un grande servizio con mondi dal vivo e server. Ma non è ciò che tutti vogliono pagare quando il rullo ce l'hanno già e vogliono solo seguire un allenamento. Spindro è uno scambio diverso: meno spettacolo, nessuna bolletta ricorrente. [Il confronto con Zwift, MyWhoosh e Rouvy](/it/compare/) mette i dati fianco a fianco, con le fonti. Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel e gli altri nomi citati sono marchi dei rispettivi proprietari e non siamo affiliati a nessuno di loro.
 
 ## Aiutaci a rendere la tabella onesta
 

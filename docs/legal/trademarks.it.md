@@ -1,8 +1,8 @@
 # Nota sui marchi
 
-*Ultimo aggiornamento: 15 novembre 2026*
+*Ultimo aggiornamento: 3 dicembre 2026*
 
-**Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, Garmin, ANT+, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth e Meshy sono marchi dei rispettivi titolari.** Il marchio denominativo Bluetooth® è di proprietà di Bluetooth SIG, Inc.
+**Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, MyWhoosh, Rouvy, TrainerDay, BreakAway, Garmin, ANT+, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth e Meshy sono marchi dei rispettivi titolari.** Il marchio denominativo Bluetooth® è di proprietà di Bluetooth SIG, Inc.
 
 Spindro non è affiliata, associata, sponsorizzata né approvata da nessuno di questi marchi o dalle aziende che li possiedono.
 
@@ -17,6 +17,7 @@ Nome, icone e giochi di Spindro sono originali. Non copiano loghi, personaggi o 
 - **Strava:** Spindro usa l'API pubblica di Strava per caricare le uscite che scegli di caricare. Dice "Funziona con Strava" in testo semplice, con una nota di non affiliazione, solo per dire che funziona con Strava, e non usa loghi né grafica dei pulsanti di Strava. Non è un'app ufficiale di Strava.
 - **YouTube:** i video sono riprodotti dal lettore incorporato di YouTube, non modificato e interamente visibile, secondo i termini di YouTube. Spindro non scarica né separa l'audio.
 - **Tacx, Wahoo, Van Rysel, Decathlon:** nomi di prodotto usati solo per dire quali rulli Spindro può controllare. Un rullo è segnato "verificato" solo dopo una prova su hardware reale (vedi la [pagina di compatibilità](https://spindro.fit/it/compatibility/)).
+- **MyWhoosh, Rouvy, TrainerDay, BreakAway, QZ (e ancora Zwift):** citati nella [pagina di confronto](https://spindro.fit/it/compare/) solo per confrontare dati letti sui loro siti, ciascuno con la sua fonte e la data del controllo. Spindro non usa loro software, immagini o loghi.
 - **Google Play e Android** sono marchi di Google LLC.
 
 ## Il nome e il logo di Spindro

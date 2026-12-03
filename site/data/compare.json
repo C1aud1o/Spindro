@@ -1,0 +1,775 @@
+{
+  "_doc": "Tabella della pagina di confronto (/compare/). Ogni cella ha il testo nelle lingue del sito, almeno una fonte (sources: url e, se serve, label) e la data del controllo (checked, AAAA-MM-GG). Per i prodotti degli altri la fonte è una pagina del loro sito (prezzi, requisiti, FAQ, termini) aperta in quella data; per Spindro è un file del repository. Regole: niente a memoria, niente stime; se una cosa non si riesce a verificare sul sito del produttore si scrive che va vista sul loro sito oppure si toglie la riga. I prezzi si riportano nella valuta e per il mercato che la fonte indica. {workouts}, {plans}, {games}, {precacheMB}, {modelsMB} vengono da facts.json. Quando si ricontrolla una cella si aggiorna la sua data; la pagina mostra la più vecchia.",
+  "products": [
+    {
+      "id": "spindro",
+      "name": "Spindro",
+      "url": "https://spindro.fit/"
+    },
+    {
+      "id": "zwift",
+      "name": "Zwift",
+      "url": "https://www.zwift.com/"
+    },
+    {
+      "id": "mywhoosh",
+      "name": "MyWhoosh",
+      "url": "https://www.mywhoosh.com/"
+    },
+    {
+      "id": "rouvy",
+      "name": "Rouvy",
+      "url": "https://rouvy.com/"
+    }
+  ],
+  "rows": [
+    {
+      "id": "price",
+      "label": {
+        "en": "Price",
+        "it": "Prezzo"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "Free. No subscription, no ads, no in-app purchases.",
+            "it": "Gratis. Nessun abbonamento, nessuna pubblicità, nessun acquisto nell'app."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/README.md",
+              "label": "README.md"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "19.99 EUR a month or 199.99 EUR a year in the European Union; 19.99 USD or 199.99 USD in the United States. 14-day free trial on the monthly plan. The Zwift Plus membership costs more.",
+            "it": "19,99 EUR al mese o 199,99 EUR all'anno nell'Unione Europea; 19,99 USD o 199,99 USD negli Stati Uniti. Prova gratuita di 14 giorni sul piano mensile. L'abbonamento Zwift Plus costa di più."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/pricing-faq-HygeG0ybH7"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Free to use, their site says. An optional subscription adds slots for custom workouts and training plans.",
+            "it": "Gratis, dice il loro sito. Un abbonamento facoltativo aggiunge spazi per allenamenti e piani di allenamento personalizzati."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/getting-started-mywhoosh-cycling-app/"
+            },
+            {
+              "url": "https://mywhoosh.com/docs/what-do-i-get-with-a-subscription/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "19.99 USD a month or 179.99 USD a year for one rider (their site showed US dollars when we checked). 7-day free trial; after it, limited free riding without a subscription.",
+            "it": "19,99 USD al mese o 179,99 USD all'anno per un ciclista (quando abbiamo controllato il loro sito mostrava i prezzi in dollari USA). Prova gratuita di 7 giorni; dopo, senza abbonamento, si pedala gratis con dei limiti."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/pricing"
+            },
+            {
+              "url": "https://rouvy.com/faq"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "account",
+      "label": {
+        "en": "Account",
+        "it": "Account"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "None. Rides and settings stay on your device.",
+            "it": "Nessuno. Uscite e impostazioni restano sul tuo dispositivo."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/config.js",
+              "label": "js/config.js"
+            },
+            {
+              "url": "https://spindro.fit/privacy/",
+              "label": "spindro.fit/privacy"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Needed: their getting-started guide begins with creating a Zwift account.",
+            "it": "Serve: la loro guida per cominciare parte dalla creazione di un account Zwift."
+          },
+          "sources": [
+            {
+              "url": "https://www.zwift.com/news/33338-new-to-zwift-learn-how-to-set-up-your-indoor-bike-create-an-account-and-start-your-first-virtual-ride"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Needed: their help has you create an account in the app, then connect the trainer and ride.",
+            "it": "Serve: la loro guida fa creare un account nell'app, poi collegare il rullo e pedalare."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/docs/how-do-i-create-an-account-on-mywhoosh/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Needed: their FAQ says you need an account to use it.",
+            "it": "Serve: le loro FAQ dicono che per usarla ci vuole un account."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/faq"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "browser",
+      "label": {
+        "en": "Runs in the browser",
+        "it": "Gira nel browser"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "Yes: Chrome or Edge with Web Bluetooth, nothing to install. There is also an Android app.",
+            "it": "Sì: Chrome o Edge con il Web Bluetooth, senza installare niente. C'è anche un'app Android."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/docs/connecting-devices.md",
+              "label": "docs/connecting-devices.md"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "No. It is an app for Mac, iOS, Windows, Android and Apple TV. Chrome OS is not supported.",
+            "it": "No. È un'app per Mac, iOS, Windows, Android e Apple TV. Chrome OS non è supportato."
+          },
+          "sources": [
+            {
+              "url": "https://www.zwift.com/pricing"
+            },
+            {
+              "url": "https://support.zwift.com/en_us/supported-devices-to-run-zwift-H1Cj9QbeB"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "No. It is an app for iOS, Android, Windows, macOS and Apple TV. Its workout builder is a web page.",
+            "it": "No. È un'app per iOS, Android, Windows, macOS e Apple TV. Il suo editor di allenamenti è una pagina web."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/getting-started-mywhoosh-cycling-app/"
+            },
+            {
+              "url": "https://mywhoosh.com/everything-you-need-to-know-about-the-new-mywhoosh-workout-builder/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "No. It is an app for Windows, Mac, iOS, Android and Apple TV. Chromebooks are not supported.",
+            "it": "No. È un'app per Windows, Mac, iOS, Android e Apple TV. I Chromebook non sono supportati."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/how-rouvy-works"
+            },
+            {
+              "url": "https://support.rouvy.com/hc/en-us/articles/360018756118-ROUVY-System-Requirements"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "apple",
+      "label": {
+        "en": "iPhone, iPad, Apple TV",
+        "it": "iPhone, iPad, Apple TV"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "No. Their browsers have no Web Bluetooth and there is no iOS app.",
+            "it": "No. I loro browser non hanno il Web Bluetooth e non esiste un'app iOS."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/docs/connecting-devices.md",
+              "label": "docs/connecting-devices.md"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Yes.",
+            "it": "Sì."
+          },
+          "sources": [
+            {
+              "url": "https://www.zwift.com/pricing"
+            },
+            {
+              "url": "https://support.zwift.com/en_us/supported-devices-to-run-zwift-H1Cj9QbeB"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Yes.",
+            "it": "Sì."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/getting-started-mywhoosh-cycling-app/"
+            },
+            {
+              "url": "https://mywhoosh.com/docs/which-devices-work-with-mywhoosh/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Yes.",
+            "it": "Sì."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/how-rouvy-works"
+            },
+            {
+              "url": "https://support.rouvy.com/hc/en-us/articles/360018756118-ROUVY-System-Requirements"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "offline",
+      "label": {
+        "en": "Works offline",
+        "it": "Funziona offline"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "Yes, after the first load. A game must have been opened once while online. YouTube videos and Strava uploads need a connection.",
+            "it": "Sì, dopo il primo caricamento. Un gioco deve essere stato aperto almeno una volta con la connessione. I video di YouTube e il caricamento su Strava richiedono la connessione."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/sw.js",
+              "label": "sw.js"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "No: their FAQ says you need an internet connection to ride.",
+            "it": "No: le loro FAQ dicono che per pedalare serve la connessione a internet."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/general-cycling-faq-BJHWBJaGH"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "It is an online app. Their site says that if the connection drops, the ride goes on in an offline mode.",
+            "it": "È un'app online. Il loro sito dice che, se la connessione cade, l'uscita prosegue in una modalità offline."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/how-it-works/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "No: their FAQ says you need an internet connection to run the app.",
+            "it": "No: le loro FAQ dicono che per usare l'app serve la connessione a internet."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/faq"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "hardware",
+      "label": {
+        "en": "Computer needed",
+        "it": "Computer richiesto"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "No published minimum: a browser with Web Bluetooth. We have not measured it on old computers; the 3D games are the heaviest part.",
+            "it": "Nessun minimo dichiarato: un browser con il Web Bluetooth. Non l'abbiamo misurata su computer vecchi; i giochi in 3D sono la parte più pesante."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/docs/connecting-devices.md",
+              "label": "docs/connecting-devices.md"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Minimum on Windows: Windows 10 64-bit, Intel Core i3 or AMD Athlon, 8 GB of RAM, a 1 GB graphics card or Intel HD 4000.",
+            "it": "Minimo su Windows: Windows 10 a 64 bit, Intel Core i3 o AMD Athlon, 8 GB di RAM, scheda grafica da 1 GB o Intel HD 4000."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/supported-devices-to-run-zwift-H1Cj9QbeB"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Minimum on Windows: Windows 10 64-bit, Intel Core i3 6th generation or AMD Ryzen 3 3xxx, 8 GB of RAM, Intel UHD 630 or Nvidia GT 710 graphics.",
+            "it": "Minimo su Windows: Windows 10 a 64 bit, Intel Core i3 di sesta generazione o AMD Ryzen 3 3xxx, 8 GB di RAM, grafica Intel UHD 630 o Nvidia GT 710."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/docs/which-devices-work-with-mywhoosh/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Minimum on Windows: Windows 10 version 21H1, 11th generation Intel Core i3 or Ryzen 5 3500U, 8 GB of RAM, Intel UHD graphics of the 11th generation.",
+            "it": "Minimo su Windows: Windows 10 versione 21H1, Intel Core i3 di undicesima generazione o Ryzen 5 3500U, 8 GB di RAM, grafica Intel UHD di undicesima generazione."
+          },
+          "sources": [
+            {
+              "url": "https://support.rouvy.com/hc/en-us/articles/360018756118-ROUVY-System-Requirements"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "download",
+      "label": {
+        "en": "Download and disk space",
+        "it": "Download e spazio su disco"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "Nothing to install. The first visit stores about {precacheMB} MB. A game fetches its 3D models the first time you open it; all the models together are about {modelsMB} MB.",
+            "it": "Niente da installare. La prima visita salva circa {precacheMB} MB. Un gioco scarica i suoi modelli 3D la prima volta che lo apri; tutti i modelli insieme sono circa {modelsMB} MB."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/sw.js",
+              "label": "sw.js"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "5 GB of free disk space on a computer, 4 GB on a phone or tablet.",
+            "it": "5 GB di spazio libero su un computer, 4 GB su telefono o tablet."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/supported-devices-to-run-zwift-H1Cj9QbeB"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "8 GB of free space on Windows, at least 10 GB on macOS, 2 GB on Android.",
+            "it": "8 GB di spazio libero su Windows, almeno 10 GB su macOS, 2 GB su Android."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/docs/which-devices-work-with-mywhoosh/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "4 GB of free disk space on Windows.",
+            "it": "4 GB di spazio libero su Windows."
+          },
+          "sources": [
+            {
+              "url": "https://support.rouvy.com/hc/en-us/articles/360018756118-ROUVY-System-Requirements"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "source",
+      "label": {
+        "en": "Source code",
+        "it": "Codice sorgente"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "Open source, AGPL-3.0.",
+            "it": "Open source, AGPL-3.0."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/LICENSE",
+              "label": "LICENSE"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Not open source: the terms of service forbid reverse engineering.",
+            "it": "Non open source: i termini di servizio vietano il reverse engineering."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/terms-of-service-HJt7VBYyH"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Not open source: the terms reserve all rights.",
+            "it": "Non open source: i termini riservano tutti i diritti."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/terms-and-conditions/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Not open source: the terms of use forbid reverse engineering and access to the source code.",
+            "it": "Non open source: i termini d'uso vietano il reverse engineering e l'accesso al codice sorgente."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/terms-of-use"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "files",
+      "label": {
+        "en": "Workout and ride files",
+        "it": "File di allenamenti e uscite"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "Imports .zwo workouts. Exports workouts as .zwo or Garmin .fit and rides as .fit. Loads GPX routes.",
+            "it": "Importa allenamenti .zwo. Esporta gli allenamenti in .zwo o .fit per Garmin e le uscite in .fit. Carica percorsi GPX."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/workouts.js",
+              "label": "js/workouts.js"
+            },
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/fit.js",
+              "label": "js/fit.js"
+            },
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/route.js",
+              "label": "js/route.js"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Imports .zwo workouts. Rides can be downloaded as .fit.",
+            "it": "Importa allenamenti .zwo. Le uscite si possono scaricare in .fit."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/custom-workouts-ryGOTVEPs"
+            },
+            {
+              "url": "https://support.zwift.com/en_us/locating-your-activity-log-and-workout-files-BykKO63fr"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Its web builder imports workouts from other apps; the page does not list the formats. Rides can be downloaded as .fit.",
+            "it": "Il suo editor web importa allenamenti da altre app; la pagina non elenca i formati. Le uscite si possono scaricare in .fit."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/everything-you-need-to-know-about-the-new-mywhoosh-workout-builder/"
+            },
+            {
+              "url": "https://mywhoosh.com/docs/how-do-i-view-my-past-rides-on-mywhoosh/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Imports .mrc, .erg and .zwo workouts. Connects to Strava, Garmin Connect and TrainingPeaks.",
+            "it": "Importa allenamenti .mrc, .erg e .zwo. Si collega a Strava, Garmin Connect e TrainingPeaks."
+          },
+          "sources": [
+            {
+              "url": "https://support.rouvy.com/hc/en-us/articles/33398875835921-Workouts-in-ROUVY"
+            },
+            {
+              "url": "https://rouvy.com/faq"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "workouts",
+      "label": {
+        "en": "Workouts and plans",
+        "it": "Allenamenti e piani"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "{workouts} workouts and {plans} multi-week plans, plus an editor.",
+            "it": "{workouts} allenamenti e {plans} piani di più settimane, più un editor."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/workouts.js",
+              "label": "js/workouts.js"
+            },
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/plans.js",
+              "label": "js/plans.js"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Over 1,000 workouts, their site says.",
+            "it": "Oltre 1.000 allenamenti, dice il loro sito."
+          },
+          "sources": [
+            {
+              "url": "https://www.zwift.com/pricing"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "A workout library, custom workouts and training plans.",
+            "it": "Una libreria di allenamenti, allenamenti personalizzati e piani di allenamento."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/docs/does-using-workouts-from-the-mywhoosh-library-cost-anything/"
+            },
+            {
+              "url": "https://mywhoosh.com/docs/what-do-i-get-with-a-subscription/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Workouts and multi-week training plans designed by coaches, their FAQ says.",
+            "it": "Allenamenti e piani di più settimane preparati da allenatori, dicono le loro FAQ."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/faq"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    },
+    {
+      "id": "world",
+      "label": {
+        "en": "Other riders, worlds, video",
+        "it": "Altri ciclisti, mondi, video"
+      },
+      "cells": {
+        "spindro": {
+          "value": {
+            "en": "You ride alone. {games} single-player games in 3D, GPX routes, and YouTube or your own videos at your speed.",
+            "it": "Pedali da solo. {games} giochi in 3D per un giocatore, percorsi GPX e video di YouTube o tuoi alla tua velocità."
+          },
+          "sources": [
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/games/registry.js",
+              "label": "js/games/registry.js"
+            },
+            {
+              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/videoride.js",
+              "label": "js/videoride.js"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "zwift": {
+          "value": {
+            "en": "Yes: a multiplayer online game where you ride, race and train across 12 virtual worlds.",
+            "it": "Sì: un gioco online multigiocatore in cui pedali, gareggi e ti alleni in 12 mondi virtuali."
+          },
+          "sources": [
+            {
+              "url": "https://support.zwift.com/en_us/general-cycling-faq-BJHWBJaGH"
+            },
+            {
+              "url": "https://www.zwift.com/pricing"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "mywhoosh": {
+          "value": {
+            "en": "Yes: a virtual world with online events and free-to-enter races.",
+            "it": "Sì: un mondo virtuale con eventi online e gare a iscrizione gratuita."
+          },
+          "sources": [
+            {
+              "url": "https://mywhoosh.com/docs/what-is-mywhoosh/"
+            }
+          ],
+          "checked": "2026-12-03"
+        },
+        "rouvy": {
+          "value": {
+            "en": "Yes: real video of routes filmed on location, with the resistance following the gradient of the route, plus group rides and races.",
+            "it": "Sì: video reali di percorsi ripresi sul posto, con la resistenza che segue la pendenza del percorso, più uscite di gruppo e gare."
+          },
+          "sources": [
+            {
+              "url": "https://rouvy.com/how-rouvy-works"
+            },
+            {
+              "url": "https://rouvy.com/faq"
+            }
+          ],
+          "checked": "2026-12-03"
+        }
+      }
+    }
+  ],
+  "others": [
+    {
+      "name": "TrainerDay",
+      "url": "https://trainerday.com/",
+      "text": {
+        "en": "A workout and training plan app. Its Google Play page speaks of more than 20,000 cycling workouts. We could not open its pricing page when we checked, so for plans and prices see their site.",
+        "it": "Un'app di allenamenti e piani di allenamento. La sua pagina su Google Play parla di oltre 20.000 allenamenti per il ciclismo. Quando abbiamo controllato non siamo riusciti ad aprire la pagina dei prezzi: per piani e prezzi guarda il loro sito."
+      },
+      "sources": [
+        {
+          "url": "https://play.google.com/store/apps/details?id=trainerday.turbo"
+        }
+      ],
+      "checked": "2026-12-03"
+    },
+    {
+      "name": "BreakAway: Indoor Training",
+      "url": "https://apps.apple.com/us/app/id1541280053",
+      "text": {
+        "en": "An app for iPhone, iPad, Apple Watch and Macs with Apple silicon. Its App Store page says it is free with in-app purchases and needs no account and no signup.",
+        "it": "Un'app per iPhone, iPad, Apple Watch e Mac con chip Apple. La sua pagina sull'App Store dice che è gratuita con acquisti in-app e che non richiede account né registrazione."
+      },
+      "sources": [
+        {
+          "url": "https://apps.apple.com/us/app/id1541280053"
+        }
+      ],
+      "checked": "2026-12-03"
+    },
+    {
+      "name": "QZ (qdomyos-zwift)",
+      "url": "https://www.qzfitness.com/",
+      "text": {
+        "en": "An open-source app (GPL-3.0) that connects bikes, treadmills, rowers and ellipticals to training apps such as Zwift and Peloton.",
+        "it": "Un'app open source (GPL-3.0) che collega bici, tapis roulant, vogatori ed ellittiche ad app di allenamento come Zwift e Peloton."
+      },
+      "sources": [
+        {
+          "url": "https://www.qzfitness.com/"
+        },
+        {
+          "url": "https://github.com/cagnulein/qdomyos-zwift/blob/master/LICENSE",
+          "label": "github.com: LICENSE"
+        }
+      ],
+      "checked": "2026-12-03"
+    }
+  ]
+}

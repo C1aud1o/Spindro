@@ -8,7 +8,7 @@ image: home
 ---
 Hai un rullo smart e cerchi un'app gratis per usarlo, senza abbonamento e senza account? Ecco cosa fa Spindro e dove si ferma. Si collega al rullo via Bluetooth, ne controlla la resistenza e registra l'uscita. Funziona nel browser (Chrome o Edge) e come app Android, e non costa nulla: niente canone mensile, niente pubblicità, niente acquisti nell'app. Il codice è aperto su GitHub con licenza AGPL-3.0.
 
-Molti cercano una «alternativa a Zwift gratis». Mettiamo in chiaro cosa significa qui: Spindro fa la metà che riguarda il rullo. Non ha un mondo virtuale pieno di altri ciclisti.
+Molti cercano una «alternativa a Zwift gratis». Mettiamo in chiaro cosa significa qui: Spindro fa la metà che riguarda il rullo. Non ha un mondo virtuale pieno di altri ciclisti. [Il confronto con Zwift, MyWhoosh e Rouvy](/it/compare/) mette i dati fianco a fianco, ciascuno con la sua fonte.
 
 ![La home: un'uscita libera in ERG con obiettivo 130 W.](shot:home)
 
