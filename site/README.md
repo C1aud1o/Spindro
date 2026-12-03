@@ -13,7 +13,7 @@ node site/make-og.mjs            # immagine social site/assets/og.png (1200x630)
 |---|---|
 | Dominio, link GitHub / APK / Play Store, lingue attive | `config.json` (`siteUrl`, `apk`, `playStore`, `playStoreLive`, `langs`) |
 | Testi di ogni lingua (home, compatibilità, footer, SEO) | `i18n/<lingua>.json` |
-| Tabella rulli, controller e orologi | `data/compatibility.json` (stati: `verified`, `expected`, `reported`) |
+| Tabella rulli, controller e orologi | `data/compatibility.json` (stati: `verified`, `partial`, `expected`, `reported`). `name` e `protocol` sono una stringa quando sono nomi di prodotto o di protocollo, uguali in ogni lingua, oppure `{ "en": …, "it": … }` quando sono una descrizione da tradurre (una lingua mancante ripiega sull'inglese) |
 | Layout | `templates/*.html`, `assets/style.css` |
 | Pagine legali | generate da `docs/legal/*.md`; se contengono segnaposto `[...]` o la dicitura bozza escono con `noindex` e fuori dalla sitemap |
 

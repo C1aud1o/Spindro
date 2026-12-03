@@ -23,7 +23,8 @@ test.beforeAll(() => {
 });
 test.afterAll(() => { if (dist) rmSync(dist, { recursive: true, force: true }); });
 
-const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].slice(1).map((m) => [m[1], m[2] ?? '']));
+// `tag` is the attribute part of a tag (what follows its name): every attribute counts, the first one included
+const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map((m) => [m[1], m[2] ?? '']));
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map((m) => attrs(m[1]));
 const exists = (p) => { const f = join(dist, decodeURIComponent(p)); return existsSync(f) && (statSync(f).isFile() || existsSync(join(f, 'index.html'))); };
 
@@ -37,6 +38,7 @@ test('every page has one h1, a title, a description and a correct canonical', ()
     expect(html).toMatch(/<html lang="(en|it)"/);
     if (url === '/404.html') continue;
     expect(html, url).toContain(`<link rel="canonical" href="${SITE}${url}">`);
+    expect([...html.matchAll(/<link rel="canonical"/g)].length, `${url}: one canonical`).toBe(1); expect(SITE, 'canonical URLs are absolute and HTTPS').toMatch(/^https:\/\/[^/]+$/);
     expect(seen.has(title), `${url}: duplicate title with ${seen.get(title)}`).toBe(false); seen.set(title, url);
   }
   expect(Object.keys(pages)).toEqual(expect.arrayContaining(['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/404.html']));
@@ -45,6 +47,10 @@ test('every page has one h1, a title, a description and a correct canonical', ()
 test('hreflang alternates exist and point back', () => {
   for (const [url, html] of Object.entries(pages)) {
     if (/noindex/.test(html)) continue;
+    // every indexable page names itself, and x-default is the English version
+    const alts = Object.fromEntries(tags(html, 'link').filter((l) => l.rel === 'alternate' && l.hreflang).map((l) => [l.hreflang, l.href]));
+    expect(Object.values(alts), `${url}: lists itself`).toContain(SITE + url);
+    expect(alts['x-default'], `${url}: x-default is the English page`).toBe(alts.en);
     for (const a of tags(html, 'link').filter((l) => l.rel === 'alternate' && l.hreflang)) {
       expect(a.href.startsWith(SITE), `${url}: ${a.href}`).toBe(true);
       const path = a.href.slice(SITE.length); expect(pages[path], `${url}: hreflang target ${path}`).toBeTruthy();
@@ -88,6 +94,13 @@ test('sitemap, robots, feeds', () => {
   for (const l of locs) expect(pages[l.slice(SITE.length)], `sitemap ${l}`).toBeTruthy();
   for (const p of ['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/blog/why-we-built-spindro/', '/it/blog/games-that-are-workouts/']) expect(locs, p).toContain(SITE + p);
   expect(locs.some((l) => l.includes('/404'))).toBe(false);
+  // each entry lists its language versions and x-default (the English one), like the <link> tags of the page
+  for (const [, loc, rest] of sm.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)) {
+    const alt = Object.fromEntries([...rest.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    expect(Object.values(alt), loc).toContain(loc);
+    if (alt.en) expect(alt['x-default'], `${loc}: x-default`).toBe(alt.en);
+    for (const [l, href] of Object.entries(alt)) expect(pages[loc.slice(SITE.length)], `${loc}: ${l}`).toContain(`<link rel="alternate" hreflang="${l}" href="${href}">`);
+  }
   const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
   expect(robots).toContain('Disallow: /beta/'); expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
   for (const f of ['/blog/feed.xml', '/it/blog/feed.xml']) {
@@ -192,11 +205,41 @@ test('guides: both languages, internal links to other guides, home and compatibi
   for (const url of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/blog/', '/it/blog/']) for (const g of GUIDES) expect(pages[url], `${url} links ${g}`).toContain(`/blog/${g}/"`);
 });
 
+// A field of compatibility.json is a plain string (a product or protocol name, the same everywhere) or { en, it } (a description).
+const nameOf = (r, lang, field = 'name') => (typeof r[field] === 'string' ? r[field] : r[field][lang] ?? r[field].en);
+const escHtml = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+test('compatibility: descriptions are translated, product names stay as they are, every row is on the page', () => {
+  const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
+  const rows = [...data.trainers, ...data.controllers, ...data.watches];
+  const localized = [];
+  for (const r of rows) for (const field of ['name', 'protocol']) {
+    if (typeof r[field] === 'string') continue;
+    for (const l of cfg.langs) expect(r[field][l], `${JSON.stringify(r[field])}: missing ${l}`).toBeTruthy();
+    expect(r[field].it, 'the Italian text is a translation, not a copy').not.toBe(r[field].en);
+    localized.push(r[field]);
+  }
+  // the strings the owner found in English on /it/compatibility/ are among them
+  for (const en of ['Other FTMS trainers (Magene, Thinkrider, JetBlack…)', 'Trainers with a power meter or speed/cadence sensor', 'KICKR (recent firmware)', 'KICKR, SNAP, CORE (older firmware)']) expect(localized.map((v) => v.en)).toContain(en);
+  for (const [lang, url] of [['en', '/compatibility/'], ['it', '/it/compatibility/']]) {
+    const html = pages[url];
+    for (const r of rows) {
+      expect(html, `${url}: ${nameOf(r, lang)}`).toContain(`<strong>${escHtml(nameOf(r, lang))}</strong>`);
+      expect(html, `${url}: ${nameOf(r, lang, 'protocol')}`).toContain(`>${escHtml(nameOf(r, lang, 'protocol'))}</td>`);
+    }
+    const other = lang === 'en' ? 'it' : 'en';
+    for (const v of localized) expect(html, `${url} must not show the ${other} text "${v[other]}"`).not.toContain(escHtml(v[other]));
+  }
+  for (const w of ['recent firmware', 'older firmware', 'Other FTMS', 'Trainers with']) expect(pages['/it/compatibility/'], w).not.toContain(w);
+  expect(pages['/it/'], 'main navigation label').toContain('<nav class="nav" aria-label="Principale">');
+});
+
 test('the trainers guide is generated from compatibility.json and says what is verified', () => {
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
-  for (const url of ['/blog/which-smart-trainers-work-with-spindro/', '/it/blog/which-smart-trainers-work-with-spindro/']) {
-    const html = pages[url]; const esc = (x) => x.replace(/&/g, '&amp;');
-    for (const r of data.trainers) expect(html, `${url}: ${r.name}`).toContain(`<strong>${esc(r.name)}</strong>`);
+  for (const [lang, url] of [['en', '/blog/which-smart-trainers-work-with-spindro/'], ['it', '/it/blog/which-smart-trainers-work-with-spindro/']]) {
+    const html = pages[url];
+    // every trainer of the data file is listed, under the name of the page's language
+    for (const r of data.trainers) expect(html, `${url}: ${nameOf(r, lang)}`).toContain(`<strong>${escHtml(nameOf(r, lang))}</strong>`);
     const verified = data.trainers.filter((r) => r.status === 'verified');
     expect(verified.map((r) => r.name)).toEqual(['Van Rysel D100', 'KICKR CORE']);
     expect(html).toMatch(/<li><strong>Van Rysel D100<\/strong>[^]*?class="badge verified"/);

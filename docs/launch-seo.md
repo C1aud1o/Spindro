@@ -4,6 +4,16 @@ What the owner has to do by hand. The site already has titles, descriptions, can
 
 The tags below are public: they only prove that you control the site. They contain no personal data.
 
+## HTTPS and the `www` address (already working, nothing in the repository)
+
+The site is on GitHub Pages, which ignores redirect files such as `_redirects`, `vercel.json` or `netlify.toml`. The two redirects come from settings outside the code:
+
+- `CNAME` at the root of `main` holds `spindro.fit`, the one official address. The deploy copies it into the published folder.
+- In the repository, **Settings → Pages**: custom domain `spindro.fit`, and **Enforce HTTPS** ticked. GitHub then answers `http://` with a 301 to `https://`.
+- At the DNS provider, `www.spindro.fit` points to GitHub Pages too. GitHub answers it with a 301 to `https://spindro.fit/`, keeping the path.
+
+Measured on 3 December 2026 with `curl -sI`: `http://spindro.fit/`, `http://www.spindro.fit/` and `https://www.spindro.fit/` each answer `301` with `Location: https://spindro.fit/` in one step, and inner pages keep their path. If one of them ever stops redirecting, look at those two settings, not at the code. Every page also carries an absolute `https://spindro.fit/...` canonical link, so a copy reached through another address still points to the right one.
+
 ## Google Search Console
 
 1. Open <https://search.google.com/search-console> and sign in with the Google account that should own the site.

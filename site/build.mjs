@@ -87,11 +87,13 @@ function shotHtml(s, t) {
 }
 
 // ---------- elenchi generati da data/compatibility.json (usati negli articoli) ----------
+/** Un campo di compatibility.json è una stringa (nome di prodotto, uguale ovunque) oppure { en, it, … } (descrizione da tradurre); una lingua mancante ripiega sull'inglese. */
+const loc = (v, lang) => (v && typeof v === 'object' ? v[lang] ?? v[cfg.defaultLang] ?? v.en : v);
 function compatList(protocol, lang) {
-  const rows = compat.trainers.filter((r) => r.protocol === protocol);
+  const rows = compat.trainers.filter((r) => loc(r.protocol, cfg.defaultLang) === protocol);
   if (!rows.length) throw new Error(`:::compat ${protocol}: nessun rullo con questo protocollo`);
   const st = T[lang].compat.status;
-  return `<ul class="compat-list">${rows.map((r) => `<li><strong>${esc(r.name)}</strong>${r.brand ? ` <span class="brand">${esc(r.brand)}</span>` : ''} <span class="badge ${r.status}">${esc(st[r.status])}</span><span class="note">${esc(r.note[lang] || r.note.en)}</span></li>`).join('')}</ul>`;
+  return `<ul class="compat-list">${rows.map((r) => `<li><strong>${esc(loc(r.name, lang))}</strong>${r.brand ? ` <span class="brand">${esc(r.brand)}</span>` : ''} <span class="badge ${r.status}">${esc(st[r.status])}</span><span class="note">${esc(r.note[lang] || r.note.en)}</span></li>`).join('')}</ul>`;
 }
 function compatCount(lang) {
   const n = (k) => compat.trainers.filter((r) => r.status === k).length;
@@ -333,7 +335,7 @@ for (const lang of cfg.langs) {
   const c = t.compat;
   const table = (rows) => `<div class="tablewrap" tabindex="0"><table class="ctable"><thead><tr><th scope="col">${esc(c.cols.device)}</th><th scope="col">${esc(c.cols.protocol)}</th><th scope="col">${esc(c.cols.status)}</th><th scope="col">${esc(c.cols.note)}</th></tr></thead><tbody>${rows.map((r) => {
     const reports = r.reports ? ` (${r.reports})` : '';
-    return `<tr><td data-l="${esc(c.cols.device)}"><strong>${esc(r.name)}</strong>${r.brand ? `<span class="brand">${esc(r.brand)}</span>` : ''}</td><td data-l="${esc(c.cols.protocol)}">${esc(r.protocol)}</td><td data-l="${esc(c.cols.status)}"><span class="badge ${r.status}">${esc(c.status[r.status])}${reports}</span></td><td data-l="${esc(c.cols.note)}">${esc(r.note[lang] || r.note.en)}</td></tr>`;
+    return `<tr><td data-l="${esc(c.cols.device)}"><strong>${esc(loc(r.name, lang))}</strong>${r.brand ? `<span class="brand">${esc(r.brand)}</span>` : ''}</td><td data-l="${esc(c.cols.protocol)}">${esc(loc(r.protocol, lang))}</td><td data-l="${esc(c.cols.status)}"><span class="badge ${r.status}">${esc(c.status[r.status])}${reports}</span></td><td data-l="${esc(c.cols.note)}">${esc(r.note[lang] || r.note.en)}</td></tr>`;
   }).join('')}</tbody></table></div>`;
   writePage({
     lang, slug: 'compatibility', tplName: 'compat', title: c.title, description: c.description,
@@ -431,7 +433,7 @@ for (const lang of cfg.langs) {
 
 // sitemap, robots
 const urls = written.filter((w) => w.index);
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map((w) => `  <url>\n    <loc>${abs(w.path)}</loc>\n${w.lastmod ? `    <lastmod>${w.lastmod}</lastmod>\n` : ''}${w.alternates.map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(p)}"/>`).join('\n')}\n  </url>`).join('\n')}\n</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map((w) => `  <url>\n    <loc>${abs(w.path)}</loc>\n${w.lastmod ? `    <lastmod>${w.lastmod}</lastmod>\n` : ''}${[...w.alternates, ...w.alternates.filter(([l]) => l === cfg.defaultLang).map(([, p]) => ['x-default', p])].map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(p)}"/>`).join('\n')}\n  </url>`).join('\n')}\n</urlset>\n`;
 writeFileSync(join(out, 'sitemap.xml'), sitemap);
 // robots: tutti i motori e gli assistenti AI possono leggere il sito (tranne la beta); i crawler AI sono nominati esplicitamente
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'PerplexityBot', 'Bingbot'];

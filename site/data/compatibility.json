@@ -1,5 +1,5 @@
 {
-  "_doc": "Stati: verified = provato su hardware vero; expected = dovrebbe funzionare (protocollo supportato dal codice, mai provato su quel modello); reported = segnalato dagli utenti. Verificati: Van Rysel D100 (dall'autore) e Wahoo KICKR CORE (confermato da un utente sul rullo vero, issue #1). Per aggiungere un modello segnalato: status 'reported' e 'reports' con il numero di segnalazioni.",
+  "_doc": "Stati: verified = provato su hardware vero; expected = dovrebbe funzionare (protocollo supportato dal codice, mai provato su quel modello); reported = segnalato dagli utenti. Verificati: Van Rysel D100 (dall'autore) e Wahoo KICKR CORE (confermato da un utente sul rullo vero, issue #1). Per aggiungere un modello segnalato: status 'reported' e 'reports' con il numero di segnalazioni. I campi name e protocol sono una stringa (nomi di prodotto o di protocollo, uguali in ogni lingua) oppure un oggetto { en, it } quando sono una descrizione da tradurre; una lingua mancante ripiega su en.",
   "trainers": [
     {
       "name": "Van Rysel D100",
@@ -32,7 +32,10 @@
       }
     },
     {
-      "name": "KICKR (recent firmware)",
+      "name": {
+        "en": "KICKR (recent firmware)",
+        "it": "KICKR (firmware recente)"
+      },
       "brand": "Wahoo",
       "protocol": "FTMS",
       "status": "expected",
@@ -72,7 +75,10 @@
       }
     },
     {
-      "name": "Other FTMS trainers (Magene, Thinkrider, JetBlack…)",
+      "name": {
+        "en": "Other FTMS trainers (Magene, Thinkrider, JetBlack…)",
+        "it": "Altri rulli FTMS (Magene, Thinkrider, JetBlack…)"
+      },
       "brand": "",
       "protocol": "FTMS",
       "status": "expected",
@@ -92,7 +98,10 @@
       }
     },
     {
-      "name": "KICKR, SNAP, CORE (older firmware)",
+      "name": {
+        "en": "KICKR, SNAP, CORE (older firmware)",
+        "it": "KICKR, SNAP, CORE (firmware meno recente)"
+      },
       "brand": "Wahoo",
       "protocol": "Wahoo legacy",
       "status": "expected",
@@ -102,7 +111,10 @@
       }
     },
     {
-      "name": "Trainers with a power meter or speed/cadence sensor",
+      "name": {
+        "en": "Trainers with a power meter or speed/cadence sensor",
+        "it": "Rulli con misuratore di potenza o sensore di velocità/cadenza"
+      },
       "brand": "",
       "protocol": "Cycling Power / Speed & Cadence",
       "status": "expected",
@@ -134,9 +146,15 @@
       }
     },
     {
-      "name": "Heart rate straps and watches in “broadcast heart rate” mode",
+      "name": {
+        "en": "Heart rate straps and watches in “broadcast heart rate” mode",
+        "it": "Fasce cardio e orologi in modalità «trasmetti frequenza cardiaca»"
+      },
       "brand": "",
-      "protocol": "Heart Rate (BLE)",
+      "protocol": {
+        "en": "Heart Rate (BLE)",
+        "it": "Frequenza cardiaca (BLE)"
+      },
       "status": "expected",
       "note": {
         "en": "Standard Bluetooth heart rate service.",
@@ -148,7 +166,10 @@
     {
       "name": "Garmin (Forerunner, Fenix, Edge, Venu…)",
       "brand": "Garmin",
-      "protocol": "BLE sensor bridge (Android app)",
+      "protocol": {
+        "en": "BLE sensor bridge (Android app)",
+        "it": "Ponte sensori BLE (app Android)"
+      },
       "status": "expected",
       "note": {
         "en": "The phone appears as a power, cadence and speed sensor. Built for Garmin watches, but not tested by us on real hardware, so it is listed as should-work. If the watch is already linked to the phone it may need the steps in the app's help. Android app only.",
@@ -158,7 +179,10 @@
     {
       "name": "Wahoo ELEMNT, Coros, Suunto, Polar",
       "brand": "",
-      "protocol": "BLE sensor bridge (Android app)",
+      "protocol": {
+        "en": "BLE sensor bridge (Android app)",
+        "it": "Ponte sensori BLE (app Android)"
+      },
       "status": "expected",
       "note": {
         "en": "In theory any device that accepts Bluetooth power sensors. Not tested yet. Android app only.",

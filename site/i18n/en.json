@@ -12,7 +12,8 @@
     "lang": "Language",
     "open": "Open app",
     "blog": "Blog",
-    "developers": "Build a game"
+    "developers": "Build a game",
+    "main": "Main"
   },
   "cta": {
     "app": "Open web app",
