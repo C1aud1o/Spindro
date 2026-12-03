@@ -1,7 +1,7 @@
 // Accessibilità: axe-core sulle schermate principali dell'app e sulle pagine del sito (WCAG 2.1 A/AA).
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -70,6 +70,19 @@ test('contrasto: il lime #d9ff3d sullo scuro #0f0f0d supera 4,5:1', async () => 
   expect((a + 0.05) / (b + 0.05)).toBeGreaterThan(4.5);
 });
 
+// Le lingue del sito: quelle di config.json che hanno il loro site/i18n/<lingua>.json. Ogni lingua porta le sue pagine nei controlli qui sotto.
+const SITE_CFG = JSON.parse(readFileSync(join(ROOT, 'site/config.json'), 'utf8'));
+const SITE_LANGS = SITE_CFG.langs.filter((l) => existsSync(join(ROOT, `site/i18n/${l}.json`)));
+const sitePre = (l) => (l === SITE_CFG.defaultLang ? '' : `/${l}`);
+const siteLang = (path) => SITE_LANGS.find((l) => l !== SITE_CFG.defaultLang && path.startsWith(`/${l}/`)) || SITE_CFG.defaultLang;
+const BLOG_FILES = readdirSync(join(ROOT, 'site/blog'));
+// per ogni lingua: home, compatibilità, confronto, l'indice del blog e due guide, dove esistono in quella lingua; più le pagine legali
+const SITE_PATHS = [
+  ...SITE_LANGS.flatMap((l) => [`${sitePre(l)}/`, `${sitePre(l)}/compatibility/`, `${sitePre(l)}/compare/`,
+    ...(BLOG_FILES.some((x) => x.endsWith(`.${l}.md`)) ? [`${sitePre(l)}/blog/`] : []),
+    ...['van-rysel-d100-without-zwift', 'which-smart-trainers-work-with-spindro'].filter((x) => BLOG_FILES.includes(`${x}.${l}.md`)).map((x) => `${sitePre(l)}/blog/${x}/`)]),
+  '/privacy/', '/it/terms/', '/licenses/', '/trademarks/'];
+
 test.describe('sito', () => {
   let server; let base;
   test.beforeAll(async () => {
@@ -87,20 +100,29 @@ test.describe('sito', () => {
   });
   test.afterAll(() => server.close());
 
-  for (const path of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/compare/', '/it/compare/', '/blog/van-rysel-d100-without-zwift/', '/blog/which-smart-trainers-work-with-spindro/', '/it/blog/which-smart-trainers-work-with-spindro/', '/privacy/', '/it/terms/', '/licenses/', '/trademarks/']) {
+  for (const path of SITE_PATHS) {
     test(`axe ${path}`, async ({ page }) => {
       await page.route(/goatcounter|zgo\.at/, (r) => r.abort());
       // the page's own Content-Security-Policy must refuse nothing the page ships: the JSON-LD blocks are data, not script, and need no exception
       const refused = []; page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text()); });
       await page.goto(base + path);
       const ld = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']));
-      if (['/', '/it/', '/compatibility/', '/it/compatibility/'].includes(path)) expect(ld).toContain('SoftwareApplication');
-      if (path.includes('/blog/')) expect(ld).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'HowTo']));
+      if (/^(\/[a-z]{2})?\/(compatibility\/)?$/.test(path)) expect(ld).toContain('SoftwareApplication');
+      if (/\/blog\/./.test(path)) expect(ld).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'HowTo']));
       if (path.endsWith('/compare/')) { expect(ld).toEqual(expect.arrayContaining(['WebPage', 'SoftwareApplication', 'FAQPage'])); await expect(page.locator('table.vs tbody tr')).toHaveCount(11); await expect(page.locator('table.vs small.src a').first()).toBeVisible(); }
       expect(refused, 'blocked by the Content-Security-Policy').toEqual([]);
       const lang = await page.evaluate(() => document.documentElement.lang);
-      expect(lang).toBe(path.startsWith('/it') ? 'it' : 'en');
+      expect(lang).toBe(siteLang(path));
       await axe(page, path);
+      // il menu delle lingue si usa da tastiera e senza JavaScript: Invio sul pulsante lo apre, le voci sono link con il nome della lingua
+      const menu = page.locator('header details.langs'); await expect(menu).toHaveCount(1);
+      await menu.locator('summary').focus(); await page.keyboard.press('Enter');
+      await expect(menu).toHaveAttribute('open', ''); await expect(menu.locator('a')).toHaveCount(SITE_LANGS.length);
+      await expect(menu.locator('a[aria-current="true"]')).toHaveAttribute('hreflang', siteLang(path));
+      for (const a of await menu.locator('a').all()) { await expect(a).toBeVisible(); const box = await a.boundingBox(); expect(box.height, 'voce del menu alta almeno 24 px').toBeGreaterThanOrEqual(24); expect(box.x, 'il menu resta nello schermo').toBeGreaterThanOrEqual(0); }
+      await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement.closest('details.langs') !== null && document.activeElement.tagName), 'Tab entra nelle voci del menu').toBe('A');
+      await axe(page, `${path} (menu delle lingue aperto)`);
+      await menu.locator('summary').click(); await expect(menu).not.toHaveAttribute('open', '');
       // ogni pagina porta ai testi legali, al codice sorgente e a un contatto
       for (const slug of ['privacy', 'terms', 'licenses', 'trademarks']) await expect(page.locator(`footer a[href$="/${slug}/"]`)).toHaveCount(1);
       await expect(page.locator('footer a[href*="github.com/C1aud1o/Spindro"]').first()).toBeVisible();

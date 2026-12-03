@@ -22,6 +22,9 @@
     "apk": "Direct APK from GitHub Releases",
     "soon": "Google Play: coming soon"
   },
+  "x": {
+    "inEnglish": "in English"
+  },
   "app": {
     "disambiguation": "Spindro is indoor cycling software for smart trainers: a web app and an Android app, published at spindro.fit, with its source code at github.com/C1aud1o/Spindro.",
     "features": [
@@ -507,7 +510,9 @@
     "more": "Keep reading",
     "rss": "RSS feed",
     "guidesTitle": "Guides: start here",
-    "allTitle": "All articles"
+    "allTitle": "All articles",
+    "faqHeading": "Questions",
+    "onlyEnTitle": "More guides and articles, in English"
   },
   "dev": {
     "title": "Build a game for Spindro | Spindro",

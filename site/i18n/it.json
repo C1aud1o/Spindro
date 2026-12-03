@@ -22,6 +22,9 @@
     "apk": "APK diretto da GitHub Releases",
     "soon": "Google Play: in arrivo"
   },
+  "x": {
+    "inEnglish": "in inglese"
+  },
   "app": {
     "disambiguation": "Spindro è un software di ciclismo indoor per rulli smart: una web app e un'app Android, pubblicate su spindro.fit, con il codice sorgente su github.com/C1aud1o/Spindro.",
     "features": [
@@ -507,7 +510,9 @@
     "more": "Continua a leggere",
     "rss": "Feed RSS",
     "guidesTitle": "Guide: da dove cominciare",
-    "allTitle": "Tutti gli articoli"
+    "allTitle": "Tutti gli articoli",
+    "faqHeading": "Domande",
+    "onlyEnTitle": "Altre guide e articoli, in inglese"
   },
   "dev": {
     "title": "Crea un gioco per Spindro | Spindro",
@@ -573,5 +578,151 @@
       "Un genere o una meccanica vanno bene; un clone di un gioco commerciale esistente no.",
       "Apri una pull request sul ramo beta, con la lista di controllo delle regole di design e la tabella del bot."
     ]
+  },
+  "data": {
+    "compat": {
+      "van-rysel-d100": {
+        "note": "Provato dall'autore sul rullo vero: connessione, cambio virtuale, ERG e modalità pendenza. Non trasmette la cadenza, quindi Spindro la stima dalla velocità del volano; calibrala nelle Impostazioni."
+      },
+      "van-rysel-d500": {
+        "note": "Stesso protocollo del D100. Non ancora provato."
+      },
+      "elite-ftms": {
+        "note": "Rulli FTMS standard. Non ancora provati."
+      },
+      "wahoo-kickr-ftms": {
+        "name": "KICKR (firmware recente)",
+        "note": "Con firmware recente parla FTMS. Non ancora provato."
+      },
+      "wahoo-kickr-core": {
+        "note": "Funziona nell'app Android: potenza, cadenza e modalità ERG. Confermato sul KICKR CORE venduto con Zwift Ride."
+      },
+      "zwift-hub": {
+        "note": "FTMS via Bluetooth. Non ancora provato."
+      },
+      "saris-h3-h4": {
+        "note": "Rulli FTMS standard. Non ancora provati."
+      },
+      "ftms-other": {
+        "name": "Altri rulli FTMS (Magene, Thinkrider, JetBlack…)",
+        "note": "Qualsiasi rullo che espone il servizio Bluetooth FTMS dovrebbe collegarsi. Le segnalazioni sono benvenute."
+      },
+      "tacx-fec": {
+        "note": "Funziona anche sui modelli senza FTMS. Scritto e provato solo con un rullo simulato, non ancora su un Tacx vero."
+      },
+      "wahoo-legacy": {
+        "name": "KICKR, SNAP, CORE (firmware meno recente)",
+        "note": "Il vecchio protocollo di controllo Wahoo. Provato solo con un rullo simulato, non ancora su un Wahoo vero."
+      },
+      "read-only-sensors": {
+        "name": "Rulli con misuratore di potenza o sensore di velocità/cadenza",
+        "note": "Sola lettura: Spindro mostra potenza, velocità e cadenza ma non può cambiare la resistenza."
+      },
+      "zwift-click": {
+        "note": "Solo i tasti + e − sono stati usati su hardware vero (un Click arrivato con un Van Rysel D100). Frecce e A/B/Y/Z seguono tabelle open source e non sono confermati: la verifica tasti dell'app permette di controllarli e associarli."
+      },
+      "zwift-play-ride": {
+        "note": "Sperimentale. Scritto a partire da progetti open source e provato solo con dispositivi simulati. Alcune versioni del firmware cifrano i tasti, cosa non ancora realizzata; se non succede nulla usa i tasti a schermo."
+      },
+      "heart-rate": {
+        "name": "Fasce cardio e orologi in modalità «trasmetti frequenza cardiaca»",
+        "protocol": "Frequenza cardiaca (BLE)",
+        "note": "Servizio Bluetooth standard per la frequenza cardiaca."
+      },
+      "garmin": {
+        "protocol": "Ponte sensori BLE (app Android)",
+        "note": "Il telefono compare come sensore di potenza, cadenza e velocità. Pensato per gli orologi Garmin, ma non provato da noi su hardware vero, quindi è indicato come «dovrebbe funzionare». Se l'orologio è già associato al telefono possono servire i passi della guida nell'app. Solo app Android."
+      },
+      "other-watches": {
+        "protocol": "Ponte sensori BLE (app Android)",
+        "note": "In teoria qualsiasi dispositivo che accetta sensori di potenza Bluetooth. Non ancora provati. Solo app Android."
+      }
+    },
+    "compare": {
+      "rows": {
+        "price": {
+          "label": "Prezzo",
+          "spindro": "Gratis. Nessun abbonamento, nessuna pubblicità, nessun acquisto nell'app.",
+          "zwift": "19,99 EUR al mese o 199,99 EUR all'anno nell'Unione Europea; 19,99 USD o 199,99 USD negli Stati Uniti. Prova gratuita di 14 giorni sul piano mensile. L'abbonamento Zwift Plus costa di più.",
+          "mywhoosh": "Gratis, dice il loro sito. Un abbonamento facoltativo aggiunge spazi per allenamenti e piani di allenamento personalizzati.",
+          "rouvy": "19,99 USD al mese o 179,99 USD all'anno per un ciclista (quando abbiamo controllato il loro sito mostrava i prezzi in dollari USA). Prova gratuita di 7 giorni; dopo, senza abbonamento, si pedala gratis con dei limiti."
+        },
+        "account": {
+          "label": "Account",
+          "spindro": "Nessuno. Uscite e impostazioni restano sul tuo dispositivo.",
+          "zwift": "Serve: la loro guida per cominciare parte dalla creazione di un account Zwift.",
+          "mywhoosh": "Serve: la loro guida fa creare un account nell'app, poi collegare il rullo e pedalare.",
+          "rouvy": "Serve: le loro FAQ dicono che per usarla ci vuole un account."
+        },
+        "browser": {
+          "label": "Gira nel browser",
+          "spindro": "Sì: Chrome o Edge con il Web Bluetooth, senza installare niente. C'è anche un'app Android.",
+          "zwift": "No. È un'app per Mac, iOS, Windows, Android e Apple TV. Chrome OS non è supportato.",
+          "mywhoosh": "No. È un'app per iOS, Android, Windows, macOS e Apple TV. Il suo editor di allenamenti è una pagina web.",
+          "rouvy": "No. È un'app per Windows, Mac, iOS, Android e Apple TV. I Chromebook non sono supportati."
+        },
+        "apple": {
+          "label": "iPhone, iPad, Apple TV",
+          "spindro": "No. I loro browser non hanno il Web Bluetooth e non esiste un'app iOS.",
+          "zwift": "Sì.",
+          "mywhoosh": "Sì.",
+          "rouvy": "Sì."
+        },
+        "offline": {
+          "label": "Funziona offline",
+          "spindro": "Sì, dopo il primo caricamento. Un gioco deve essere stato aperto almeno una volta con la connessione. I video di YouTube e il caricamento su Strava richiedono la connessione.",
+          "zwift": "No: le loro FAQ dicono che per pedalare serve la connessione a internet.",
+          "mywhoosh": "È un'app online. Il loro sito dice che, se la connessione cade, l'uscita prosegue in una modalità offline.",
+          "rouvy": "No: le loro FAQ dicono che per usare l'app serve la connessione a internet."
+        },
+        "hardware": {
+          "label": "Computer richiesto",
+          "spindro": "Un computer con Chrome o Edge e il Bluetooth. Nessuna configurazione minima; i giochi in 3D hanno un'impostazione di qualità.",
+          "zwift": "Minimo su Windows: Windows 10 a 64 bit, Intel Core i3 o AMD Athlon, 8 GB di RAM, scheda grafica da 1 GB o Intel HD 4000.",
+          "mywhoosh": "Minimo su Windows: Windows 10 a 64 bit, Intel Core i3 di sesta generazione o AMD Ryzen 3 3xxx, 8 GB di RAM, grafica Intel UHD 630 o Nvidia GT 710.",
+          "rouvy": "Minimo su Windows: Windows 10 versione 21H1, Intel Core i3 di undicesima generazione o Ryzen 5 3500U, 8 GB di RAM, grafica Intel UHD di undicesima generazione."
+        },
+        "download": {
+          "label": "Download e spazio su disco",
+          "spindro": "Niente da installare. La prima visita salva circa {precacheMB} MB. Un gioco scarica i suoi modelli 3D la prima volta che lo apri; tutti i modelli insieme sono circa {modelsMB} MB.",
+          "zwift": "5 GB di spazio libero su un computer, 4 GB su telefono o tablet.",
+          "mywhoosh": "8 GB di spazio libero su Windows, almeno 10 GB su macOS, 2 GB su Android.",
+          "rouvy": "4 GB di spazio libero su Windows."
+        },
+        "source": {
+          "label": "Codice sorgente",
+          "spindro": "Open source, AGPL-3.0.",
+          "zwift": "Non open source: i termini di servizio vietano il reverse engineering.",
+          "mywhoosh": "Non open source: i termini riservano tutti i diritti.",
+          "rouvy": "Non open source: i termini d'uso vietano il reverse engineering e l'accesso al codice sorgente."
+        },
+        "files": {
+          "label": "File di allenamenti e uscite",
+          "spindro": "Importa allenamenti .zwo. Esporta gli allenamenti in .zwo o .fit per Garmin e le uscite in .fit. Carica percorsi GPX.",
+          "zwift": "Importa allenamenti .zwo. Le uscite si possono scaricare in .fit.",
+          "mywhoosh": "Il suo editor web importa allenamenti da altre app; la pagina non elenca i formati. Le uscite si possono scaricare in .fit.",
+          "rouvy": "Importa allenamenti .mrc, .erg e .zwo. Si collega a Strava, Garmin Connect e TrainingPeaks."
+        },
+        "workouts": {
+          "label": "Allenamenti e piani",
+          "spindro": "{workouts} allenamenti e {plans} piani di più settimane, più un editor.",
+          "zwift": "Oltre 1.000 allenamenti, dice il loro sito.",
+          "mywhoosh": "Una libreria di allenamenti, allenamenti personalizzati e piani di allenamento.",
+          "rouvy": "Allenamenti e piani di più settimane preparati da allenatori, dicono le loro FAQ."
+        },
+        "world": {
+          "label": "Altri ciclisti, mondi, video",
+          "spindro": "Pedali da solo. {games} giochi in 3D per un giocatore, percorsi GPX e video di YouTube o tuoi alla tua velocità.",
+          "zwift": "Sì: un gioco online multigiocatore in cui pedali, gareggi e ti alleni in 12 mondi virtuali.",
+          "mywhoosh": "Sì: un mondo virtuale con eventi online e gare a iscrizione gratuita.",
+          "rouvy": "Sì: video reali di percorsi ripresi sul posto, con la resistenza che segue la pendenza del percorso, più uscite di gruppo e gare."
+        }
+      },
+      "others": {
+        "trainerday": "Un'app di allenamenti e piani di allenamento. La sua pagina su Google Play parla di oltre 20.000 allenamenti per il ciclismo. Quando abbiamo controllato non siamo riusciti ad aprire la pagina dei prezzi: per piani e prezzi guarda il loro sito.",
+        "breakaway": "Un'app per iPhone, iPad, Apple Watch e Mac con chip Apple. La sua pagina sull'App Store dice che è gratuita con acquisti in-app e che non richiede account né registrazione.",
+        "qz": "Un'app open source (GPL-3.0) che collega bici, tapis roulant, vogatori ed ellittiche ad app di allenamento come Zwift e Peloton."
+      }
+    }
   }
 }

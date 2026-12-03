@@ -3,7 +3,8 @@
 //   node site/build.mjs            costruisce site/dist/
 //   node site/build.mjs --out dir  scrive altrove (per i test)
 //   node site/build.mjs --config f usa un'altra configurazione (per i test)
-// Per aggiungere una lingua: copia site/i18n/en.json in fr.json, traduci e aggiungi "fr" a "langs" in site/config.json.
+// Per aggiungere una lingua: site/i18n/<lingua>.json (i testi di en.json più "data" con le traduzioni dei file in site/data/), gli articoli
+// site/blog/<slug>.<lingua>.md che si vogliono tradurre e la sigla in "langs" di site/config.json. La ricetta completa è in site/README.md.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -32,10 +33,44 @@ const facts = json(join(here, 'data/facts.json'));
 const REPORT_TEMPLATE = read(join(repo, 'js/report.js')).match(/export const TEMPLATE = '([^']+)'/)[1];
 if (!existsSync(join(repo, '.github/ISSUE_TEMPLATE', REPORT_TEMPLATE))) throw new Error(`manca .github/ISSUE_TEMPLATE/${REPORT_TEMPLATE}`);
 const trainerReportUrl = `${cfg.github}/issues/new?template=${encodeURIComponent(REPORT_TEMPLATE)}`;
-const fill = (s) => String(s).replace(/\{(\w+)\}/g, (m, k) => (typeof facts[k] === 'number' ? String(facts[k]) : m));
 // Le lingue dell'app (non del sito): i file in locales/
 const APP_LANGS = readdirSync(join(repo, 'locales')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).sort();
-const T = Object.fromEntries(cfg.langs.map((l) => [l, json(join(here, `i18n/${l}.json`))]));
+
+// ---------- lingue del sito ----------
+// "langs" in config.json elenca le lingue previste, nell'ordine del menu. Una lingua si costruisce quando esiste site/i18n/<lingua>.json:
+// finché il file manca non compare da nessuna parte (né pagine, né hreflang, né menu) e la build lo dice in fondo.
+const DEF = cfg.defaultLang;
+const LANGS = cfg.langs.filter((l) => existsSync(join(here, `i18n/${l}.json`)));
+const PLANNED = cfg.langs.filter((l) => !LANGS.includes(l));
+if (!LANGS.includes(DEF)) throw new Error(`manca site/i18n/${DEF}.json, la lingua di riferimento`);
+/** Tipografia per lingua, applicata dalla build ai testi (i18n e articoli): chi traduce scrive spazi normali.
+ *  Francese: spazio non separabile prima di : ; ? ! », dopo «, fra le migliaia e fra un numero e la sua unità. */
+const NBSP = '\u00a0';
+const TYPO = {
+  fr: (s) => s.replace(/ (?=[:;?!»])/g, NBSP).replace(/« /g, `«${NBSP}`).replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NBSP}`)
+    .replace(/(\d) (?=(?:%|€|W|kJ|Go|Mo|GB|MB|EUR|USD|min|km\/h|tr\/min)(?![\wÀ-ÿ]))/g, `$1${NBSP}`),
+};
+const typo = (lang, s) => (TYPO[lang] ? TYPO[lang](s) : s);
+/** Ritocchi alle date che Intl non fa: in francese il primo del mese si scrive «1er». */
+const DATE_FIX = { fr: (d) => d.replace(/^1 /, '1er ') };
+const mapStrings = (o, fn) => (typeof o === 'string' ? fn(o) : Array.isArray(o) ? o.map((x) => mapStrings(x, fn)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, mapStrings(v, fn)])) : o);
+/** Sezioni di en.json che una lingua può non avere: senza "dev" la pagina /developers/ non esiste in quella lingua e i link vanno a quella inglese. */
+const OPTIONAL = ['dev'];
+/** Un testo che manca in una lingua ripiega sull'inglese (gli elenchi si prendono interi). Ogni ripiego è annotato in FALLBACKS:
+ *  la build li elenca in fondo e tests/site.spec.mjs fallisce, così non restano nascosti. */
+const FALLBACKS = Object.fromEntries(LANGS.map((l) => [l, []]));
+function withFallback(ref, own, lang, path = '') {
+  if (own === undefined) { FALLBACKS[lang].push(path); return ref; }
+  if (!ref || typeof ref !== 'object' || Array.isArray(ref)) return own;
+  const o = { ...own };
+  for (const k of Object.keys(ref)) if (!(path === '' && OPTIONAL.includes(k) && own[k] === undefined)) o[k] = withFallback(ref[k], own?.[k], lang, path ? `${path}.${k}` : k);
+  return o;
+}
+const T = {};
+T[DEF] = mapStrings(json(join(here, `i18n/${DEF}.json`)), (s) => typo(DEF, s));
+for (const l of LANGS) if (l !== DEF) T[l] = withFallback(T[DEF], mapStrings(json(join(here, `i18n/${l}.json`)), (s) => typo(l, s)), l);
+/** I numeri di facts.json nei testi, scritti come li scrive la lingua della pagina. */
+const fill = (s, lang = DEF) => String(s).replace(/\{(\w+)\}/g, (m, k) => (typeof facts[k] === 'number' ? facts[k].toLocaleString(T[lang].htmlLang) : m));
 const tpl = Object.fromEntries(['base', 'home', 'compat', 'compare', 'legal', 'notfound', 'dev', 'blogindex', 'post'].map((n) => [n, read(join(here, `templates/${n}.html`))]));
 const cssVersion = createHash('sha1').update(read(join(here, 'assets/style.css'))).digest('hex').slice(0, 8);
 
@@ -48,7 +83,7 @@ function render(template, ctx) {
     .replace(/\{\{\{\s*([\w.]+)\s*\}\}\}/g, (_, k) => { const v = get(ctx, k); if (v == null) throw new Error(`manca ${k}`); return v; })
     .replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, k) => { const v = get(ctx, k); if (v == null) throw new Error(`manca ${k}`); return esc(v); });
 }
-const langPrefix = (l) => (l === cfg.defaultLang ? '' : `/${l}`);
+const langPrefix = (l) => (l === DEF ? '' : `/${l}`);
 const pageUrl = (l, slug = '') => `${langPrefix(l)}/${slug ? `${slug}/` : ''}`;
 const abs = (path) => SITE_URL + path;
 
@@ -97,9 +132,22 @@ function shotHtml(s, t) {
   return `<figure>${fig}<figcaption>${esc(s.c)}</figcaption></figure>`;
 }
 
-/** Un campo di compatibility.json è una stringa (nome di prodotto, uguale ovunque) oppure { en, it, … } (descrizione da tradurre); una lingua mancante ripiega sull'inglese.
+/** Testi dei file in site/data/: una stringa è un nome di prodotto o di protocollo, uguale in ogni lingua; { "en": … } è un testo da tradurre.
+ *  L'inglese sta nel file di dati, le altre lingue nel proprio site/i18n/<lingua>.json sotto data.<path> (path = id stabili, es. compat.tacx-fec.note,
+ *  compare.rows.price.zwift). Una traduzione mancante ripiega sull'inglese e finisce in FALLBACKS.
  *  L'elenco dei dispositivi e il loro stato si leggono solo in /compatibility/: gli articoli lo collegano, non lo ripetono. */
-const loc = (v, lang) => (v && typeof v === 'object' ? v[lang] ?? v[cfg.defaultLang] ?? v.en : v);
+const loc = (v, lang, path) => {
+  if (!v || typeof v !== 'object') return v;
+  if (lang === DEF) return v[DEF];
+  const own = get(T[lang].data || {}, path);
+  if (typeof own === 'string' && own) return own;
+  if (!FALLBACKS[lang].includes(`data.${path}`)) FALLBACKS[lang].push(`data.${path}`);
+  return v[DEF];
+};
+const compatRows = [...compat.trainers, ...compat.controllers, ...compat.watches];
+const cName = (r, lang) => loc(r.name, lang, `compat.${r.id}.name`);
+const cProtocol = (r, lang) => loc(r.protocol, lang, `compat.${r.id}.protocol`);
+const cNote = (r, lang) => loc(r.note, lang, `compat.${r.id}.note`);
 
 // ---------- markdown -> html (solo quello che usano i testi legali) ----------
 function inline(s, lang) {
@@ -108,9 +156,17 @@ function inline(s, lang) {
     if (i % 2) return `<code>${esc(p.slice(1, -1))}</code>`;
     let h = esc(p);
     h = h.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => {
-      const m = href.match(/^(privacy|terms|account-deletion|licenses|trademarks)\.(?:en|it)\.md$/);
+      const m = href.match(/^(privacy|terms|account-deletion|licenses|trademarks)\.\w+\.md$/);
       if (m && !cfg.legalPages.includes(m[1])) return text; // pagina non pubblicata (account spenti): resta il testo, senza collegamento
       if (m) return `<a href="${pageUrl(lang, m[1])}">${text}</a>`;
+      // Un link interno scritto per la lingua dell'articolo (/fr/blog/…/) a una pagina che in quella lingua non esiste va alla versione inglese,
+      // con hreflang e la dicitura «(in inglese)» dopo il link: chi traduce scrive sempre il link nella propria lingua, e quando la pagina
+      // viene tradotta il link si aggiorna da solo.
+      const int = href.match(/^\/(?:([a-z]{2})\/)?((?:[\w-]+\/)*)(#.*)?$/);
+      if (int && cfg.langs.includes(int[1]) && int[1] !== DEF) {
+        const pslug = int[2].replace(/\/$/, '');
+        if (!PAGES[int[1]]?.has(pslug) && PAGES[DEF].has(pslug)) return `<a href="${pageUrl(DEF, pslug)}${int[3] || ''}" hreflang="${DEF}">${text}</a> (${esc(T[lang].x.inEnglish)})`;
+      }
       return `<a href="${href}"${/^https?:/.test(href) ? ' rel="noopener"' : ''}>${text}</a>`;
     });
     return h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*]+)\*/g, '$1<em>$2</em>');
@@ -166,27 +222,60 @@ function parsePost(file) {
   const meta = Object.fromEntries(m[1].split('\n').map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
   return { meta, body: m[2] };
 }
+/** La tipografia della lingua su titolo, descrizione e testo di un articolo; il codice fra apici inversi resta com'è. */
+const typoPost = (lang, p) => ({ ...p, meta: { ...p.meta, title: typo(lang, p.meta.title), description: typo(lang, p.meta.description) }, body: p.body.split(/(`[^`\n]+`)/g).map((x, i) => (i % 2 ? x : typo(lang, x))).join('') });
 const blogDir = join(here, 'blog');
 const POSTS = {}; // lang -> [{ slug, meta, body }] dal più recente
-for (const lang of cfg.langs) {
-  POSTS[lang] = existsSync(blogDir) ? readdirSync(blogDir).filter((f) => f.endsWith(`.${lang}.md`)).map((f) => ({ slug: f.replace(`.${lang}.md`, ''), ...parsePost(join(blogDir, f)) })) : [];
+for (const lang of LANGS) {
+  POSTS[lang] = existsSync(blogDir) ? readdirSync(blogDir).filter((f) => f.endsWith(`.${lang}.md`)).map((f) => ({ slug: f.replace(`.${lang}.md`, ''), ...typoPost(lang, parsePost(join(blogDir, f))) })) : [];
   POSTS[lang].sort((a, b) => b.meta.date.localeCompare(a.meta.date) || Number(a.meta.order || 99) - Number(b.meta.order || 99));
+}
+// Un articolo esiste in una lingua solo se c'è il suo file: niente pagine segnaposto e niente testo inglese sotto /fr/.
+for (const f of existsSync(blogDir) ? readdirSync(blogDir).filter((x) => x.endsWith('.md')) : []) {
+  const l = f.match(/\.([a-z]{2})\.md$/)?.[1];
+  if (!cfg.langs.includes(l)) throw new Error(`site/blog/${f}: "${l}" non è fra le lingue di config.json`);
+}
+
+// ---------- quali pagine esistono in quale lingua ----------
+// Home, compatibilità e confronto esistono in ogni lingua. /developers/ dove i testi hanno "dev", il blog dove c'è almeno un articolo,
+// ogni articolo dove c'è il suo file, le pagine legali dove c'è docs/legal/<pagina>.<lingua>.md.
+// Da qui vengono hreflang, sitemap, menu delle lingue e la destinazione di ogni link interno.
+const hasLegal = (p, l) => existsSync(join(repo, `docs/legal/${p}.${l}.md`));
+const PAGES = Object.fromEntries(LANGS.map((l) => [l, new Set(['', 'compatibility', 'compare',
+  ...(T[l].dev ? ['developers'] : []),
+  ...(POSTS[l].length ? ['blog', ...POSTS[l].map((p) => `blog/${p.slug}`)] : []),
+  ...cfg.legalPages.filter((p) => hasLegal(p, l))])]));
+const langsOf = (pslug) => LANGS.filter((l) => PAGES[l].has(pslug));
+/** Dove porta un link a una pagina da una pagina in `lang`: alla propria lingua se esiste, altrimenti alla versione inglese.
+ *  attrs e mark servono a dirlo: hreflang sul link e l'etichetta «EN» (con il testo per i lettori di schermo). */
+function linkTo(lang, pslug) {
+  const own = PAGES[lang].has(pslug); const l = own ? lang : DEF;
+  if (!PAGES[l].has(pslug)) throw new Error(`${lang}: la pagina "${pslug}" non esiste né in ${lang} né in ${DEF}`);
+  return { href: pageUrl(l, pslug), lang: l, attrs: own ? '' : ` hreflang="${DEF}"`, mark: own ? '' : ` <span class="xl"><span aria-hidden="true">${DEF.toUpperCase()}</span><span class="sr"> (${esc(T[lang].x.inEnglish)})</span></span>` };
 }
 const isGuide = (p) => p.meta.kind === 'guide';
 const lastmodOf = (p) => p.meta.updated || p.meta.date;
-/** «## Questions» / «## Domande» seguito da «### domanda» + risposta = una vera sezione FAQ: ne escono i dati strutturati FAQPage. */
-function faqFrom(body) {
-  const m = body.match(/^## (?:Questions|Domande)\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
+/** Il titolo «## Questions» / «## Domande»… (blog.faqHeading nei testi della lingua) seguito da «### domanda» + risposta è una vera sezione FAQ:
+ *  ne escono i dati strutturati FAQPage. Si parte dall'HTML dell'articolo, così domande e risposte sono parola per parola quelle in pagina. */
+function faqFrom(html, lang) {
+  const m = html.match(new RegExp(`<h2 id="${slug(T[lang].blog.faqHeading)}">[\\s\\S]*?(?=<h2 |$)`));
   if (!m) return [];
-  const plain = (t) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
-  return m[1].split(/^### /m).slice(1).map((b) => { const [q, ...a] = b.split('\n'); return { q: plain(q), a: plain(a.join(' ')) }; }).filter((f) => f.q && f.a);
+  return [...m[0].matchAll(/<h3 id="[^"]*">([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3 |$)/g)].map(([, q, a]) => ({ q: textOf(q), a: textOf(a) })).filter((x) => x.q && x.a);
 }
 function guideLinks(lang, except = '') {
   const items = POSTS[lang].filter((p) => isGuide(p) && p.slug !== except).map((p) => [pageUrl(lang, `blog/${p.slug}`), p.meta.title]);
   if (except !== 'compare') items.push([pageUrl(lang, 'compare'), T[lang].compare.link]); // la pagina di confronto chiude l'elenco
   return items.length ? `<ul class="guide-links">${items.map(([href, text]) => `<li><a href="${href}">${esc(text)}</a></li>`).join('')}</ul>` : '';
 }
-const fmtDate = (iso, lang) => new Date(iso + 'T12:00:00Z').toLocaleDateString(T[lang].htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** Gli articoli che in questa lingua non ci sono: l'indice del blog li elenca con il titolo inglese, il link alla versione inglese e la dicitura. */
+function untranslated(lang) {
+  if (lang === DEF) return '';
+  const rest = POSTS[DEF].filter((p) => !PAGES[lang].has(`blog/${p.slug}`));
+  if (!rest.length) return '';
+  return `<h2>${esc(T[lang].blog.onlyEnTitle)}</h2>\n<ul class="guide-links">${rest.map((p) => `<li><a href="${pageUrl(DEF, `blog/${p.slug}`)}" hreflang="${DEF}" lang="${T[DEF].htmlLang}">${esc(p.meta.title)}</a></li>`).join('')}</ul>`;
+}
+/** Date scritte come le scrive la lingua («3 décembre 2026», «3. Dezember 2026»); in francese il primo del mese è «1er». */
+const fmtDate = (iso, lang) => { const d = new Date(iso + 'T12:00:00Z').toLocaleDateString(T[lang].htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); return DATE_FIX[lang] ? DATE_FIX[lang](d) : d; };
 function blogCards(lang, n = 99) {
   return POSTS[lang].slice(0, n).map((p) => `<li><a class="card" href="${pageUrl(lang, `blog/${p.slug}`)}"><time datetime="${p.meta.date}">${esc(fmtDate(p.meta.date, lang))}</time><h3>${esc(p.meta.title)}</h3><p>${esc(p.meta.description)}</p><span class="more">${esc(T[lang].blog.read)} · ${readTime(p.body)} ${esc(T[lang].blog.minutes)}</span></a></li>`).join('');
 }
@@ -204,7 +293,13 @@ function ctxFor(lang, extra) {
     analytics: cfg.goatcounter ? `<script data-goatcounter="${cfg.goatcounter}" async src="https://gc.zgo.at/count.js"></script>` : '',
     verification: [['google-site-verification', cfg.searchVerification?.google], ['msvalidate.01', cfg.searchVerification?.bing]]
       .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n'),
-    homeUrl: pageUrl(lang), compatUrl: pageUrl(lang, 'compatibility'), compareUrl: pageUrl(lang, 'compare'), blogUrl: pageUrl(lang, 'blog'), devUrl: pageUrl(lang, 'developers'), feedUrl: `${pageUrl(lang, 'blog')}feed.xml`, appUrl: cfg.appPath,
+    homeUrl: pageUrl(lang), compatUrl: pageUrl(lang, 'compatibility'), compareUrl: pageUrl(lang, 'compare'), appUrl: cfg.appPath,
+    // blog e /developers/ possono non esistere in questa lingua: il link va alla versione inglese, con hreflang e l'etichetta «EN»
+    blogUrl: linkTo(lang, 'blog').href, blogLang: linkTo(lang, 'blog').attrs, blogMark: linkTo(lang, 'blog').mark,
+    devUrl: linkTo(lang, 'developers').href, devLang: linkTo(lang, 'developers').attrs, devMark: linkTo(lang, 'developers').mark,
+    // il feed RSS c'è solo dove c'è un blog in questa lingua
+    feedUrl: `${pageUrl(lang, 'blog')}feed.xml`,
+    footRss: PAGES[lang].has('blog') ? `<li><a href="${pageUrl(lang, 'blog')}feed.xml">${esc(t.footer.rss)}</a></li>` : '',
     github: cfg.github, issues: cfg.contactIssues,
     androidUrl: androidLive ? cfg.playStore : cfg.apk,
     androidNote: androidLive
@@ -212,7 +307,7 @@ function ctxFor(lang, extra) {
       : `${esc(t.cta.soon)} · <a href="${esc(releases)}" rel="noopener">${esc(t.cta.apk)}</a>`,
     ogImage: abs('/assets/og.png'), ogAlt: t.og.alt,
     icon: Object.fromEntries(['app', 'download', 'code'].map((n) => [n, svg(n)])),
-    legalLinks: cfg.legalPages.map((p) => `<li><a href="${pageUrl(lang, p)}">${esc(t.legalNames[p])}</a></li>`).join(''),
+    legalLinks: cfg.legalPages.map((p) => { const to = linkTo(lang, p); return `<li><a href="${to.href}"${to.attrs}>${esc(t.legalNames[p])}${to.mark}</a></li>`; }).join(''),
   };
 }
 
@@ -233,12 +328,24 @@ function withCsp(html) {
   return html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${policy}">`);
 }
 
-function writePage({ lang, slug: pslug = '', tplName, extra, title, description, jsonld = '', index = true, langsAvailable = cfg.langs, file, ogType = 'website', lastmod = '', headExtra = '' }) {
+/** Il menu delle lingue: un <details> (si apre con tastiera, tocco e mouse, senza JavaScript) con tutte le lingue del sito.
+ *  Ogni voce porta alla stessa pagina in quella lingua se esiste, altrimenti alla home di quella lingua; la lingua corrente ha aria-current. */
+function langMenu(lang, pslug, langsAvailable) {
+  const t = T[lang];
+  const items = LANGS.map((l) => `<li><a href="${pageUrl(l, langsAvailable.includes(l) ? pslug : '')}" hreflang="${l}" lang="${T[l].htmlLang}"${l === lang ? ' aria-current="true"' : ''}>${esc(T[l].langName)}</a></li>`).join('');
+  // il nome del pulsante contiene la sigla che si vede (chi usa i comandi vocali dice quello che legge) e il nome per esteso della lingua
+  return `<details class="langs"><summary aria-label="${esc(t.nav.lang)} ${lang.toUpperCase()} – ${esc(t.langName)}">${lang.toUpperCase()}</summary><ul>${items}</ul></details>`;
+}
+
+/** Una pagina. langsAvailable = le lingue in cui questa pagina esiste davvero (da PAGES): solo quelle finiscono in hreflang, og:locale:alternate e sitemap,
+ *  più x-default verso l'inglese. La canonical è sempre l'indirizzo della pagina stessa. */
+function writePage({ lang, slug: pslug = '', tplName, extra, title, description, jsonld = '', index = true, langsAvailable = langsOf(pslug), file, ogType = 'website', lastmod = '', headExtra = '' }) {
   const t = T[lang];
   const path = pageUrl(lang, pslug);
+  if (!file && !langsAvailable.includes(lang)) throw new Error(`${path}: la pagina non è fra quelle previste per ${lang}`);
   const alternates = langsAvailable.map((l) => `<link rel="alternate" hreflang="${l}" href="${abs(pageUrl(l, pslug))}">`);
-  if (langsAvailable.includes(cfg.defaultLang)) alternates.push(`<link rel="alternate" hreflang="x-default" href="${abs(pageUrl(cfg.defaultLang, pslug))}">`);
-  const langLinks = langsAvailable.filter((l) => l !== lang).map((l) => `<a class="lang" href="${pageUrl(l, pslug)}" hreflang="${l}" lang="${l}" aria-label="${l.toUpperCase()} – ${esc(T[l].langName)}" title="${esc(T[l].langName)}">${l.toUpperCase()}</a>`).join('');
+  if (langsAvailable.includes(DEF)) alternates.push(`<link rel="alternate" hreflang="x-default" href="${abs(pageUrl(DEF, pslug))}">`);
+  const langLinks = langMenu(lang, pslug, file ? [] : langsAvailable);
   const body = render(tpl[tplName], { ...ctxFor(lang, extra) });
   const ctx = {
     ...ctxFor(lang, extra), title, description, content: body,
@@ -252,7 +359,7 @@ function writePage({ lang, slug: pslug = '', tplName, extra, title, description,
   const outFile = file || join(out, path, 'index.html');
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, withCsp(render(tpl.base, ctx)));
-  if (!file) written.push({ path, alternates: langsAvailable.map((l) => [l, pageUrl(l, pslug)]), index, lastmod });
+  if (!file) written.push({ path, lang, alternates: langsAvailable.map((l) => [l, pageUrl(l, pslug)]), index, lastmod });
 }
 
 // Data dell'ultima modifica dai commit (per lastmod della sitemap); senza git resta vuota e il campo si omette.
@@ -276,9 +383,14 @@ const routeSvg = (() => {
   return `<svg viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="hatch"/></pattern></defs><path d="${line} L1200 150 L0 150 Z" fill="url(#hatch)"/><path d="${line}" class="line" pathLength="1"/>${flags}</svg>`;
 })();
 const pad2 = (n) => String(n).padStart(2, '0');
-function shotImg(key, lang, alt, { eager = false } = {}) {
-  const file = [`${key}-${lang}.webp`, `${key}-en.webp`, `${key}.webp`].find((f) => existsSync(join(here, 'assets/shots', f)));
+/** Lo screenshot di una schermata nella lingua della pagina; se non c'è, quello inglese (il testo alternativo e la didascalia restano nella lingua della pagina). */
+function shotFile(key, lang) {
+  const file = [`${key}-${lang}.webp`, `${key}-${DEF}.webp`, `${key}.webp`].find((f) => existsSync(join(here, 'assets/shots', f)));
   if (!file) throw new Error(`manca lo screenshot ${key}`);
+  return file;
+}
+function shotImg(key, lang, alt, { eager = false } = {}) {
+  const file = shotFile(key, lang);
   const [w, h] = imageSize(join(here, 'assets/shots', file));
   return `<img src="/assets/shots/${file}" width="${w}" height="${h}" alt="${esc(alt)}" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
 }
@@ -286,11 +398,11 @@ function shotImg(key, lang, alt, { eager = false } = {}) {
 /** SoftwareApplication: gratis, web + Android, categoria, licenza, elenco delle funzioni. Una sola definizione per home, compatibilità, confronto e guide.
  *  Il nome è «Spindro» e basta: altri prodotti e account si chiamano così, quindi categoria, descrizione breve, licenza e repository dicono di quale si parla.
  *  featureList viene da app.features dei testi (gli stessi elenchi che si leggono nella pagina di confronto e in llms-full.txt). */
-const appFeatures = (lang) => T[lang].app.features.map(fill);
+const appFeatures = (lang) => T[lang].app.features.map((x) => fill(x, lang));
 /** Limiti, usi adatti e nota sull'hardware: gli stessi testi per la pagina di confronto e per llms-full.txt. I rulli verificati vengono da compatibility.json. */
-const verifiedNames = (lang) => compat.trainers.filter((r) => r.status === 'verified').map((r) => `${loc(r.name, lang)}${r.brand ? ` (${r.brand})` : ''}`).join(', ');
-const appLimits = (lang) => [...T[lang].app.limits.map((x) => fill(x).replace('{verified}', verifiedNames(lang))), ...(cfg.playStoreLive ? [] : [T[lang].app.limitNoPlay])];
-const appUses = (lang) => T[lang].app.uses.map(fill);
+const verifiedNames = (lang) => compat.trainers.filter((r) => r.status === 'verified').map((r) => `${cName(r, lang)}${r.brand ? ` (${r.brand})` : ''}`).join(', ');
+const appLimits = (lang) => [...T[lang].app.limits.map((x) => fill(x, lang).replace('{verified}', verifiedNames(lang))), ...(cfg.playStoreLive ? [] : [T[lang].app.limitNoPlay])];
+const appUses = (lang) => T[lang].app.uses.map((x) => fill(x, lang));
 const orgRef = () => ({ '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/` });
 const appLd = (lang, description) => ({
   '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#app`, name: 'Spindro', alternateName: ['Spindro: Smart Trainer Cycling', 'Spindro.fit'],
@@ -315,11 +427,11 @@ const howToLd = (h, lang, url, title) => ({ '@context': 'https://schema.org', '@
   step: h.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })) });
 /** Pagina di confronto: testi di compare.json e di compare.* nella lingua chiesta, con i numeri di facts.json e i rulli verificati di compatibility.json.
  *  Gli stessi valori vanno nella pagina, nei dati strutturati e in llms-full.txt. La data mostrata è la più vecchia fra quelle delle celle. */
-const cfill = (s, lang) => fill(s).replace('{verified}', verifiedNames(lang));
+const cfill = (s, lang) => fill(s, lang).replace('{verified}', verifiedNames(lang));
 const compareFor = (lang) => ({
   checked: [...compare.rows.flatMap((r) => Object.values(r.cells)), ...compare.others].map((c) => c.checked).sort()[0],
-  rows: compare.rows.map((r) => ({ id: r.id, label: loc(r.label, lang), cells: compare.products.map((p) => ({ product: p.name, value: cfill(loc(r.cells[p.id].value, lang), lang), sources: r.cells[p.id].sources })) })),
-  others: compare.others.map((o) => ({ name: o.name, url: o.url, text: cfill(loc(o.text, lang), lang), sources: o.sources })),
+  rows: compare.rows.map((r) => ({ id: r.id, label: loc(r.label, lang, `compare.rows.${r.id}.label`), cells: compare.products.map((p) => ({ product: p.name, value: cfill(loc(r.cells[p.id].value, lang, `compare.rows.${r.id}.${p.id}`), lang), sources: r.cells[p.id].sources })) })),
+  others: compare.others.map((o) => ({ name: o.name, url: o.url, text: cfill(loc(o.text, lang, `compare.others.${o.id}`), lang), sources: o.sources })),
   short: T[lang].compare.short.map((x) => cfill(x, lang)), loses: T[lang].compare.loses.map((x) => cfill(x, lang)), wins: T[lang].compare.wins.map((x) => cfill(x, lang)),
   faq: T[lang].compare.faq.map((f) => ({ q: cfill(f.q, lang), a: cfill(f.a, lang) })),
 });
@@ -330,7 +442,7 @@ const sourceLabels = (sources) => {
 };
 const faqLd = (faq, lang) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 
-for (const lang of cfg.langs) {
+for (const lang of LANGS) {
   const t = T[lang]; const h = t.home;
   const ld = appLd(lang, h.description);
   writePage({
@@ -354,7 +466,6 @@ for (const lang of cfg.langs) {
         games: h.games.map(([name, text], i) => `<li><figure><div class="phone">${shotImg(gameShots[i], lang, h.gamesAlt[i])}</div><figcaption><b>${esc(name)}</b><span>${esc(text)}</span></figcaption></figure></li>`).join(''),
         gamesFollow: HAS_WORKOUT_PLAN ? ` ${h.gamesFollow}` : '',
         devPoints: h.devPoints.map((p) => `<li>${esc(p)}</li>`).join(''),
-        devUrl: pageUrl(lang, 'developers'), blogUrl: pageUrl(lang, 'blog'),
         blogCards: blogCards(lang, 3),
         ownPoints: h.ownPoints.map((p) => `<li>${esc(p)}</li>`).join(''),
         compatRows: h.compatRows.map(([name, what, st, label]) => `<tr><th scope="row">${esc(name)}<small>${esc(what)}</small></th><td><span class="chip ${st}">${esc(label)}</span></td></tr>`).join(''),
@@ -368,7 +479,7 @@ for (const lang of cfg.langs) {
   const c = t.compat;
   const table = (rows) => `<div class="tablewrap" tabindex="0"><table class="ctable"><thead><tr><th scope="col">${esc(c.cols.device)}</th><th scope="col">${esc(c.cols.protocol)}</th><th scope="col">${esc(c.cols.status)}</th><th scope="col">${esc(c.cols.note)}</th></tr></thead><tbody>${rows.map((r) => {
     const reports = r.reports ? ` (${r.reports})` : '';
-    return `<tr><td data-l="${esc(c.cols.device)}"><strong>${esc(loc(r.name, lang))}</strong>${r.brand ? `<span class="brand">${esc(r.brand)}</span>` : ''}</td><td data-l="${esc(c.cols.protocol)}">${esc(loc(r.protocol, lang))}</td><td data-l="${esc(c.cols.status)}"><span class="badge ${r.status}">${esc(c.status[r.status])}${reports}</span></td><td data-l="${esc(c.cols.note)}">${esc(r.note[lang] || r.note.en)}</td></tr>`;
+    return `<tr><td data-l="${esc(c.cols.device)}"><strong>${esc(cName(r, lang))}</strong>${r.brand ? `<span class="brand">${esc(r.brand)}</span>` : ''}</td><td data-l="${esc(c.cols.protocol)}">${esc(cProtocol(r, lang))}</td><td data-l="${esc(c.cols.status)}"><span class="badge ${r.status}">${esc(c.status[r.status])}${reports}</span></td><td data-l="${esc(c.cols.note)}">${esc(cNote(r, lang))}</td></tr>`;
   }).join('')}</tbody></table></div>`;
   writePage({
     lang, slug: 'compatibility', tplName: 'compat', title: c.title, description: c.description,
@@ -400,7 +511,7 @@ for (const lang of cfg.langs) {
       checkedLine: esc(v.checked).replace('{date}', `<time datetime="${cmp.checked}">${esc(fmtDate(cmp.checked, lang))}</time>`),
       short: li(cmp.short), loses: li(cmp.loses), wins: li(cmp.wins),
       table: `<div class="tablewrap" tabindex="0" role="region" aria-label="${esc(v.tableLabel)}"><table class="vs"><thead><tr><th scope="col">${esc(v.topic)}</th>${compare.products.map((p) => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${cmp.rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c) => `<td>${esc(c.value)}${srcHtml(c.sources)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
-      hardware: fill(t.app.hardware),
+      hardware: fill(t.app.hardware, lang),
       features: li(appFeatures(lang)), limits: li(appLimits(lang)), uses: li(appUses(lang)),
       others: cmp.others.map((o) => `<li><strong><a href="${esc(o.url)}" rel="noopener">${esc(o.name)}</a></strong> ${esc(o.text)}${srcHtml(o.sources)}</li>`).join(''),
       faq: cmp.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join(''),
@@ -409,32 +520,31 @@ for (const lang of cfg.langs) {
   });
 }
 
-// pagine legali da docs/legal/*.md (en e it; le altre lingue ripiegano sull'inglese)
+// pagine legali da docs/legal/*.md: una pagina esiste solo nelle lingue che hanno il documento (oggi en e it).
+// Nelle altre lingue il piè di pagina porta alla versione inglese, con l'etichetta «EN»: nessuna copia del testo inglese sotto /fr/.
 const legalWarnings = [];
-for (const lang of cfg.langs) {
+for (const lang of LANGS) {
   const t = T[lang];
-  for (const p of cfg.legalPages) {
-    const have = (l) => existsSync(join(repo, `docs/legal/${p}.${l}.md`));
-    const contentLang = have(lang) ? lang : 'en';
+  for (const p of cfg.legalPages.filter((x) => PAGES[lang].has(x))) {
+    const contentLang = lang;
     const src = read(join(repo, `docs/legal/${p}.${contentLang}.md`));
     const { html, title } = md(src, lang);
     const placeholders = [...new Set(src.match(/\[[A-ZÀ-Ü][A-ZÀ-Ü0-9 .…\/-]{2,}\](?!\()/g) || [])];
     const draft = placeholders.length > 0 || /DRAFT|BOZZA/.test(src);
-    if (draft && lang === cfg.defaultLang) legalWarnings.push(`${p}: ${placeholders.join(' ') || 'bozza'}`);
+    if (draft && lang === DEF) legalWarnings.push(`${p}: ${placeholders.join(' ') || 'bozza'}`);
     writePage({
       lang, slug: p, tplName: 'legal', title: t.legal.title.replace('{title}', title), description: t.legal.description.replace('{title}', title),
-      index: !draft, langsAvailable: cfg.langs.filter(have), lastmod: gitDate([`docs/legal/${p}.${contentLang}.md`]),
+      index: !draft, lastmod: gitDate([`docs/legal/${p}.${contentLang}.md`]),
       extra: { body: html, contentLang, draftNote: draft ? `<blockquote><p>${esc(t.legal.draft)}</p></blockquote>` : '' },
     });
   }
 }
-// se la lingua non ha il documento, writePage usa comunque `lang` per la scheda; la lista alternates contiene solo le lingue con testo vero.
 
 
 // ---------- sviluppatori ----------
 // Le guide vivono nel repository (docs/games/*.md); i link ci sono solo per i file che esistono davvero.
 const DEV_COMMANDS = ['git clone https://github.com/C1aud1o/Spindro.git && cd Spindro', 'git checkout -b game/mygame beta', 'npm ci', 'npm run dev', '# then open  http://127.0.0.1:5173/index.html?game=tempo&demo=1', '', 'mkdir js/games/mygame', 'cp js/games/template/tempo.js js/games/mygame/index.js', '# add one line to js/games/registry.js, add games.mygame.* to the 5 locale files', '', 'npm run game:check -- mygame'].join('\n');
-for (const lang of cfg.langs) {
+for (const lang of langsOf('developers')) {
   const d = T[lang].dev;
   const ghBlob = (f) => `${cfg.github}/blob/main/${f}`;
   const DOCS = [['CREATE-A-GAME.md', d.docsGuide], ['API.md', d.docsApi], ['DESIGN-RULES.md', d.docsRules]];
@@ -455,19 +565,20 @@ for (const lang of cfg.langs) {
 }
 
 // ---------- blog ----------
-for (const lang of cfg.langs) {
+// Indice, articoli e feed RSS solo nelle lingue che hanno almeno un articolo. Un articolo senza file in una lingua non viene costruito in quella lingua.
+for (const lang of langsOf('blog')) {
   const t = T[lang]; const b = t.blog;
   const feedHref = `${pageUrl(lang, 'blog')}feed.xml`;
   const feedLink = `<link rel="alternate" type="application/rss+xml" title="Spindro: ${esc(b.h1)} (${lang})" href="${feedHref}">`;
-  writePage({ lang, slug: 'blog', tplName: 'blogindex', title: b.title, description: b.description, jsonld: feedLink, lastmod: POSTS[lang].map(lastmodOf).sort().pop() || '', extra: { cards: blogCards(lang), guideLinks: guideLinks(lang) } });
+  writePage({ lang, slug: 'blog', tplName: 'blogindex', title: b.title, description: b.description, jsonld: feedLink, lastmod: POSTS[lang].map(lastmodOf).sort().pop() || '', extra: { cards: blogCards(lang), guideLinks: guideLinks(lang), untranslated: untranslated(lang) } });
   for (const post of POSTS[lang]) {
     const m = post.meta; const url = abs(pageUrl(lang, `blog/${post.slug}`));
     const { html } = md(post.body, lang);
     const others = POSTS[lang].filter((x) => x.slug !== post.slug);
     const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: m.title, description: m.description, datePublished: m.date, dateModified: lastmodOf(post), inLanguage: lang,
       author: { '@type': 'Organization', name: 'Spindro', url: SITE_URL }, publisher: { '@type': 'Organization', name: 'Spindro', url: SITE_URL, logo: { '@type': 'ImageObject', url: abs('/assets/og.png') } },
-      mainEntityOfPage: url, image: abs(`/assets/shots/${m.image}-${lang}.webp`), ...(isGuide(post) ? { about: { '@id': `${SITE_URL}/#app` } } : {}) };
-    const faq = faqFrom(post.body);
+      mainEntityOfPage: url, image: abs(`/assets/shots/${shotFile(m.image, lang)}`), ...(isGuide(post) ? { about: { '@id': `${SITE_URL}/#app` } } : {}) };
+    const faq = faqFrom(html, lang);
     // le guide parlano di un'app: la descrivono anche come SoftwareApplication (gratis, sistemi operativi, categoria); la FAQ solo se la pagina ne ha una vera
     const ldAll = [ld, ...(isGuide(post) ? [appLd(lang, T[lang].home.description)] : []), ...(faq.length ? [faqLd(faq, lang)] : []), ...howToFrom(html).map((h) => howToLd(h, lang, url, m.title))].map(ldTag).join('');
     writePage({
@@ -479,20 +590,20 @@ for (const lang of cfg.langs) {
   }
   // feed RSS 2.0
   const items = POSTS[lang].map((p) => `    <item>\n      <title>${esc(p.meta.title)}</title>\n      <link>${abs(pageUrl(lang, `blog/${p.slug}`))}</link>\n      <guid isPermaLink="true">${abs(pageUrl(lang, `blog/${p.slug}`))}</guid>\n      <pubDate>${new Date(p.meta.date + 'T12:00:00Z').toUTCString()}</pubDate>\n      <description>${esc(p.meta.description)}</description>\n    </item>`).join('\n');
-  const feed = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>Spindro: ${esc(b.h1)}</title>\n    <link>${abs(pageUrl(lang, 'blog'))}</link>\n    <description>${esc(b.description)}</description>\n    <language>${lang}</language>\n    <atom:link href="${abs(feedHref)}" rel="self" type="application/rss+xml"/>\n${items}\n  </channel>\n</rss>\n`;
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>Spindro: ${esc(b.h1)}</title>\n    <link>${abs(pageUrl(lang, 'blog'))}</link>\n    <description>${esc(b.description)}</description>\n    <language>${T[lang].htmlLang}</language>\n    <atom:link href="${abs(feedHref)}" rel="self" type="application/rss+xml"/>\n${items}\n  </channel>\n</rss>\n`;
   mkdirSync(join(out, pageUrl(lang, 'blog')), { recursive: true });
   writeFileSync(join(out, pageUrl(lang, 'blog'), 'feed.xml'), feed);
 }
 
 // 404 (GitHub Pages lo serve per gli URL inesistenti)
 {
-  const t = T[cfg.defaultLang];
-  writePage({ lang: cfg.defaultLang, tplName: 'notfound', title: `${t.notFound.title} | Spindro`, description: t.notFound.text, index: false, file: join(out, '404.html') });
+  const t = T[DEF];
+  writePage({ lang: DEF, tplName: 'notfound', title: `${t.notFound.title} | Spindro`, description: t.notFound.text, index: false, file: join(out, '404.html') });
 }
 
 // sitemap, robots
 const urls = written.filter((w) => w.index);
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map((w) => `  <url>\n    <loc>${abs(w.path)}</loc>\n${w.lastmod ? `    <lastmod>${w.lastmod}</lastmod>\n` : ''}${[...w.alternates, ...w.alternates.filter(([l]) => l === cfg.defaultLang).map(([, p]) => ['x-default', p])].map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(p)}"/>`).join('\n')}\n  </url>`).join('\n')}\n</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map((w) => `  <url>\n    <loc>${abs(w.path)}</loc>\n${w.lastmod ? `    <lastmod>${w.lastmod}</lastmod>\n` : ''}${[...w.alternates, ...w.alternates.filter(([l]) => l === DEF).map(([, p]) => ['x-default', p])].map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(p)}"/>`).join('\n')}\n  </url>`).join('\n')}\n</urlset>\n`;
 writeFileSync(join(out, 'sitemap.xml'), sitemap);
 // robots: tutti i motori e gli assistenti AI possono leggere il sito (tranne la beta); i crawler AI sono nominati esplicitamente
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'PerplexityBot', 'Bingbot'];
@@ -502,11 +613,14 @@ writeFileSync(join(out, 'robots.txt'), `${['*', ...AI_BOTS].map((u) => `User-age
 // llms-full.txt: fatti brevi e citabili (identità, dove gira, protocolli, hardware verificato, funzioni, limiti, a chi serve, confronto con le altre app, domande), poi il testo delle guide.
 // Tutto viene dagli stessi dati e testi delle pagine (i18n, compatibility.json, compare.json, facts.json): niente è riscritto a mano qui sotto, tranne le frasi di raccordo.
 {
-  const en = T.en || T[cfg.defaultLang];
+  const en = T[DEF];
   const page = (l, slug) => abs(pageUrl(l, slug));
   const postLinks = (lang) => POSTS[lang].map((p) => `- [${p.meta.title}](${page(lang, `blog/${p.slug}`)}): ${p.meta.description}`).join('\n');
+  // le altre lingue, una riga ciascuna: home, compatibilità, confronto e gli articoli che in quella lingua esistono davvero
+  const otherLangs = LANGS.filter((l) => l !== DEF);
+  const langLine = (l) => `- [${T[l].langName}](${page(l)}): [${T[l].compat.h1}](${page(l, 'compatibility')}) · [${T[l].compare.link}](${page(l, 'compare')})${POSTS[l].length ? ` · [${T[l].blog.h1}](${page(l, 'blog')}): ${POSTS[l].map((p) => `[${p.meta.title}](${page(l, `blog/${p.slug}`)})`).join(' · ')}` : ''}`;
   const st = en.compat.status;
-  const verified = verifiedNames('en');
+  const verified = verifiedNames(DEF);
   const llms = `# Spindro
 
 > ${en.home.description}
@@ -528,12 +642,10 @@ ${en.app.disambiguation} It is free and open source (AGPL-3.0), with no account 
 
 ## Guides and articles (English)
 ${postLinks('en')}
-${T.it ? `
-## Italiano
-- [Spindro in italiano](${page('it')})
-- [${T.it.compat.h1}](${page('it', 'compatibility')})
-- [${T.it.compare.link}](${page('it', 'compare')})
-${postLinks('it')}
+${otherLangs.length ? `
+## Other languages
+English is the reference. Each line is one translation: its home page, compatibility list, comparison, and the guides and articles that exist in that language (the others are in English only).
+${otherLangs.map(langLine).join('\n')}
 ` : ''}
 ## Optional
 - [Terms](${page('en', 'terms')})
@@ -543,7 +655,7 @@ ${postLinks('it')}
 
   // ---- llms-full.txt ----
   const bullets = (a) => a.map((x) => `- ${x}`).join('\n');
-  const row = (r) => `- ${loc(r.name, 'en')}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${loc(r.protocol, 'en')}. Status: ${st[r.status]}. ${r.note.en}`;
+  const row = (r) => `- ${cName(r, DEF)}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${cProtocol(r, DEF)}. Status: ${st[r.status]}. ${cNote(r, DEF)}`;
   // testo degli articoli: senza immagini, titoli interni scalati di un livello (il titolo dell'articolo è ##), link interni resi assoluti
   const plain = (txt) => txt.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/^(#{2,5}) /gm, '#$1 ').replace(/\]\(\//g, `](${SITE_URL}/`).replace(/\n{3,}/g, '\n\n').trim();
   const cmp = compareFor('en');
@@ -560,7 +672,7 @@ This file is generated with the website from the same texts and data as its page
 - Price: free. No subscription, no ads, no in-app purchases.
 - Account: none. Rides, records and settings stay on your device.
 - Licence: GNU AGPL-3.0. Source code: ${cfg.github}
-- App languages: English, Italian, French, Spanish, German. Website languages: ${cfg.langs.map((l) => T[l].langName).join(', ')}.
+- App languages: English, Italian, French, Spanish, German. Website languages: ${LANGS.map((l) => T[l].langName).join(', ')}.
 - ${en.footer.trademark}
 
 ## Where it runs
@@ -619,11 +731,13 @@ ${POSTS.en.map((p) => `\n## Guide: ${p.meta.title}\n\nSource: ${page('en', `blog
   writeFileSync(join(out, 'llms-full.txt'), full);
 }
 
-console.log(`site: ${written.length} pagine in ${out} (${cfg.langs.join(', ')}), dominio ${SITE_URL}`);
+console.log(`site: ${written.length} pagine in ${out} (${LANGS.map((l) => `${l} ${written.filter((w) => w.lang === l).length}`).join(', ')}), dominio ${SITE_URL}`);
+if (PLANNED.length) console.log(`lingue previste in config.json ma senza site/i18n/<lingua>.json, non costruite: ${PLANNED.join(', ')}`);
+// Testi che una lingua non ha e che la pagina mostra in inglese: la build prosegue (serve per lavorare a una traduzione), ma lo dice; tests/site.spec.mjs fallisce.
+for (const l of LANGS) if (FALLBACKS[l].length) console.log(`${l}: ${FALLBACKS[l].length} testi mancanti, mostrati in inglese:\n  - ${FALLBACKS[l].join('\n  - ')}`);
 // confronto: i dati degli altri prodotti invecchiano (prezzi, requisiti). Dopo sei mesi la build lo ricorda, senza fermarsi.
 {
-  const oldest = compareFor(cfg.defaultLang).checked;
+  const oldest = compareFor(DEF).checked;
   if (Date.now() - new Date(`${oldest}T00:00:00Z`).getTime() > 183 * 864e5) console.log(`confronto: il controllo più vecchio di site/data/compare.json è del ${oldest}. Ricontrolla le fonti e aggiorna "checked".`);
 }
 if (legalWarnings.length) console.log(`pagine legali ancora bozza (noindex, fuori dalla sitemap):\n  - ${legalWarnings.join('\n  - ')}`);
-for (const l of cfg.langs) for (const f of ['home', 'compat']) if (!T[l][f]) throw new Error(`${l}: manca ${f}`);

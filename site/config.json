@@ -4,7 +4,10 @@
   "defaultLang": "en",
   "langs": [
     "en",
-    "it"
+    "it",
+    "fr",
+    "de",
+    "es"
   ],
   "appPath": "/app/",
   "github": "https://github.com/C1aud1o/Spindro",

@@ -12,15 +12,28 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'site/config.json'), 'utf8'));
 const SITE = cfg.siteUrl.replace(/\/$/, '');
-let dist; const pages = {}; // url path -> html
+// Languages. config.langs lists the planned ones in menu order; one is built once site/i18n/<lang>.json exists. Everything below is driven by
+// LANGS, so adding a language adds its pages to every check without touching this file. English (defaultLang) is the reference.
+const DEF = cfg.defaultLang;
+const LANGS = cfg.langs.filter((l) => existsSync(join(root, `site/i18n/${l}.json`)));
+// The build puts non-breaking spaces where a language wants them (French, before : ; ? ! and inside « »). The checks compare words, so both the
+// texts and the built pages are read with ordinary spaces; rawPages keeps the pages as built, for the test on the typography itself.
+const plainSpaces = (x) => x.replace(/\u00a0/g, ' ');
+const TXT = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(plainSpaces(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')))]));
+const pre = (l) => (l === DEF ? '' : `/${l}`);
+const langOf = (url) => LANGS.find((l) => l !== DEF && url.startsWith(`/${l}/`)) || DEF;
+const slugOfUrl = (url) => url.slice(pre(langOf(url)).length + 1).replace(/\/$/, ''); // '/fr/blog/x/' -> 'blog/x', '/it/' -> ''
+const headingId = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); // as slug() in site/build.mjs
+const faqId = (lang) => headingId(TXT[lang].blog.faqHeading);
+let dist; let buildLog = ''; const pages = {}; const rawPages = {}; // url path -> html
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 
 test.beforeAll(() => {
   dist = mkdtempSync(join(tmpdir(), 'spindro-site-'));
-  execFileSync('node', [join(root, 'site/build.mjs'), '--out', dist], { stdio: 'pipe' });
+  buildLog = execFileSync('node', [join(root, 'site/build.mjs'), '--out', dist], { stdio: 'pipe' }).toString();
   for (const f of walk(dist).filter((x) => x.endsWith('.html'))) {
     const rel = '/' + f.slice(dist.length + 1).replace(/index\.html$/, '');
-    pages[rel] = readFileSync(f, 'utf8');
+    rawPages[rel] = readFileSync(f, 'utf8'); pages[rel] = plainSpaces(rawPages[rel]);
   }
 });
 test.afterAll(() => { if (dist) rmSync(dist, { recursive: true, force: true }); });
@@ -37,13 +50,16 @@ test('every page has one h1, a title, a description and a correct canonical', ()
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1]; expect(title, `${url}: title`).toBeTruthy();
     const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1]; expect(desc, `${url}: description`).toBeTruthy();
     if (url !== '/404.html') expect(desc.length, `${url}: description length`).toBeGreaterThan(60); expect(desc.length, `${url}: description length`).toBeLessThan(260);
-    expect(html).toMatch(/<html lang="(en|it)"/);
+    expect(html, `${url}: <html lang>`).toContain(`<html lang="${TXT[langOf(url)].htmlLang}">`);
     if (url === '/404.html') continue;
     expect(html, url).toContain(`<link rel="canonical" href="${SITE}${url}">`);
     expect([...html.matchAll(/<link rel="canonical"/g)].length, `${url}: one canonical`).toBe(1); expect(SITE, 'canonical URLs are absolute and HTTPS').toMatch(/^https:\/\/[^/]+$/);
     expect(seen.has(title), `${url}: duplicate title with ${seen.get(title)}`).toBe(false); seen.set(title, url);
   }
   expect(Object.keys(pages)).toEqual(expect.arrayContaining(['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/compare/', '/it/compare/', '/404.html']));
+  // every language has at least its home, compatibility and comparison pages
+  expect(LANGS.slice(0, 2), 'English and Italian come first').toEqual(['en', 'it']);
+  for (const l of LANGS) for (const p of ['/', '/compatibility/', '/compare/']) expect(pages[pre(l) + p], `${pre(l)}${p}`).toBeTruthy();
 });
 
 test('hreflang alternates exist and point back', () => {
@@ -59,6 +75,168 @@ test('hreflang alternates exist and point back', () => {
       if (a.hreflang !== 'x-default') expect(pages[path], `${path} must link back to ${url}`).toContain(`href="${SITE}${url}"`);
     }
   }
+});
+
+// The contract of a multilingual site: a page lists exactly the languages in which that same page exists, plus x-default (the English one),
+// and names itself as canonical. Slugs are the same in every language, so the versions of a page are <prefix>/<slug>/.
+test('hreflang lists exactly the languages in which the page exists, og:locale follows, and the sitemap says the same', () => {
+  const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
+  const inSitemap = new Map([...sm.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)].map((m) => [m[1], [...m[2].matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((x) => [x[1], x[2]])]));
+  for (const [url, html] of Object.entries(pages)) {
+    if (url === '/404.html') continue;
+    const lang = langOf(url); const s = slugOfUrl(url); const at = (l) => `${pre(l)}/${s ? `${s}/` : ''}`;
+    const exist = LANGS.filter((l) => pages[at(l)]);
+    expect(exist, `${url}: its own language`).toContain(lang);
+    const expected = [...exist.map((l) => [l, SITE + at(l)]), ...(exist.includes(DEF) ? [['x-default', SITE + at(DEF)]] : [])];
+    const alts = tags(html, 'link').filter((l) => l.rel === 'alternate' && l.hreflang).map((l) => [l.hreflang, l.href]);
+    expect(alts, `${url}: hreflang`).toEqual(expected);
+    expect(html, `${url}: canonical is the page itself`).toContain(`<link rel="canonical" href="${SITE}${url}">`);
+    // Open Graph: the locale of the page, and as alternates the locales of the other existing versions
+    expect(html, url).toContain(`<meta property="og:locale" content="${TXT[lang].ogLocale}">`);
+    expect(tags(html, 'meta').filter((m) => m.property === 'og:locale:alternate').map((m) => m.content), `${url}: og:locale:alternate`).toEqual(exist.filter((l) => l !== lang).map((l) => TXT[l].ogLocale));
+    // sitemap: every indexable page, with the same alternates
+    if (/noindex/.test(html)) expect(inSitemap.has(SITE + url), `${url}: noindex pages stay out of the sitemap`).toBe(false);
+    else expect(inSitemap.get(SITE + url), `${url}: sitemap alternates`).toEqual(expected);
+  }
+  expect(new Set(LANGS.map((l) => TXT[l].ogLocale)).size, 'one og:locale per language').toBe(LANGS.length);
+});
+
+// A page exists in a language only if its text exists in that language: no stub pages, no English text under /fr/.
+test('no page in a language without its translation: articles need their .md file, legal pages their document, /developers/ its texts', () => {
+  const blogFiles = readdirSync(join(root, 'site/blog')).filter((x) => x.endsWith('.md'));
+  for (const f of blogFiles) expect(cfg.langs, `${f}: language of the file`).toContain(f.match(/\.([a-z]{2})\.md$/)?.[1]);
+  for (const url of Object.keys(pages)) {
+    if (url === '/404.html') continue;
+    const lang = langOf(url); const s = slugOfUrl(url);
+    if (['', 'compatibility', 'compare'].includes(s)) continue;
+    if (s === 'developers') expect(TXT[lang].dev, `${url}: needs "dev" in site/i18n/${lang}.json`).toBeTruthy();
+    else if (s === 'blog') expect(blogFiles.some((f) => f.endsWith(`.${lang}.md`)), `${url}: a blog index needs at least one article in ${lang}`).toBe(true);
+    else if (s.startsWith('blog/')) expect(existsSync(join(root, 'site/blog', `${s.slice(5)}.${lang}.md`)), `${url}: needs site/blog/${s.slice(5)}.${lang}.md`).toBe(true);
+    else if (cfg.legalPages.includes(s)) expect(existsSync(join(root, 'docs/legal', `${s}.${lang}.md`)), `${url}: needs docs/legal/${s}.${lang}.md`).toBe(true);
+    else throw new Error(`${url}: a page this test does not know`);
+  }
+  // and the other way round: every article file of a built language is a page, every language with articles has an index and a feed
+  for (const f of blogFiles) { const [, s, l] = f.match(/^(.*)\.([a-z]{2})\.md$/); if (LANGS.includes(l)) expect(pages[`${pre(l)}/blog/${s}/`], f).toBeTruthy(); }
+  for (const l of LANGS) {
+    const has = blogFiles.some((f) => f.endsWith(`.${l}.md`));
+    expect(!!pages[`${pre(l)}/blog/`], `${l}: blog index`).toBe(has); expect(existsSync(join(dist, pre(l).slice(1), 'blog/feed.xml')), `${l}: RSS feed only where there is a blog`).toBe(has);
+    expect(!!pages[`${pre(l)}/developers/`], `${l}: developers page`).toBe(!!TXT[l].dev);
+  }
+});
+
+// Translations are complete or the test fails: the build falls back to English for a missing text (so a translation in progress can be
+// previewed), and this is where the fallback stops being silent. A language is "declared complete" as soon as its file is in site/i18n/.
+test('every language has every text: same keys as en.json, and a translation for every text of the data files', () => {
+  const shape = (ref, own, path, bad) => {
+    if (Array.isArray(ref)) { if (!Array.isArray(own) || own.length !== ref.length) { bad.push(`${path}: a list of ${ref.length}`); return; } ref.forEach((x, i) => shape(x, own[i], `${path}[${i}]`, bad)); return; }
+    if (ref && typeof ref === 'object') {
+      if (!own || typeof own !== 'object') { bad.push(`${path}: missing`); return; }
+      for (const k of Object.keys(ref)) shape(ref[k], own[k], path ? `${path}.${k}` : k, bad);
+      for (const k of Object.keys(own)) if (!(k in ref)) bad.push(`${path ? `${path}.` : ''}${k}: not in en.json`);
+      return;
+    }
+    if (typeof own !== 'string' || (ref !== '' && !own.trim())) bad.push(`${path}: missing`);
+    else if ((own.match(/\{\w+\}/g) || []).sort().join() !== (String(ref).match(/\{\w+\}/g) || []).sort().join()) bad.push(`${path}: placeholders differ from English (${ref.match(/\{\w+\}/g) || 'none'})`);
+  };
+  const compat = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8')); const compare = JSON.parse(readFileSync(join(root, 'site/data/compare.json'), 'utf8'));
+  // what a language must translate of the data files: every { "en": … } text, by the id of its row
+  const isText = (v) => v && typeof v === 'object';
+  const need = { compat: {}, compare: { rows: {}, others: {} } };
+  const rows = [...compat.trainers, ...compat.controllers, ...compat.watches];
+  expect(new Set(rows.map((r) => r.id)).size, 'compatibility.json: every row has its own id').toBe(rows.length);
+  for (const r of rows) { expect(r.id, JSON.stringify(r.name)).toMatch(/^[a-z0-9-]+$/); expect(isText(r.note), `${r.id}: note is { en }`).toBe(true); need.compat[r.id] = Object.fromEntries(['name', 'protocol', 'note'].filter((k) => isText(r[k])).map((k) => [k, r[k].en])); }
+  for (const r of compare.rows) need.compare.rows[r.id] = { label: r.label.en, ...Object.fromEntries(compare.products.map((p) => [p.id, r.cells[p.id].value.en])) };
+  expect(new Set(compare.others.map((o) => o.id)).size).toBe(compare.others.length);
+  for (const o of compare.others) { expect(o.id, o.name).toMatch(/^[a-z0-9-]+$/); need.compare.others[o.id] = o.text.en; }
+  // the data files hold English only: a second language there would be edited by everybody at once
+  for (const v of [...rows.flatMap((r) => [r.name, r.protocol, r.note]), ...compare.rows.flatMap((r) => [r.label, ...Object.values(r.cells).map((c) => c.value)]), ...compare.others.map((o) => o.text)]) if (isText(v)) expect(Object.keys(v), JSON.stringify(v).slice(0, 60)).toEqual(['en']);
+  const { dev: devRef, ...ref } = TXT[DEF];
+  expect(TXT[DEF].data, 'en.json has no "data": English lives in the data files').toBeUndefined();
+  for (const l of LANGS.filter((x) => x !== DEF)) {
+    const { data, dev, ...own } = TXT[l]; const bad = [];
+    shape(ref, own, '', bad);
+    if (dev !== undefined) shape(devRef, dev, 'dev', bad); // "dev" is the one optional section: without it there is no /developers/ in that language
+    shape(need, data, 'data', bad);
+    expect(bad, `site/i18n/${l}.json`).toEqual([]);
+    expect(TXT[l].htmlLang, l).toBe(l); expect(TXT[l].ogLocale, l).toMatch(new RegExp(`^${l}_[A-Z]{2}$`)); expect(TXT[l].langName, l).not.toBe(TXT[DEF].langName);
+  }
+  // the build agrees: it reports no text shown in English for lack of a translation
+  expect(buildLog, 'the build falls back to English somewhere').not.toMatch(/testi mancanti/);
+  expect(buildLog).toContain(`(${LANGS.map((l) => `${l} ${Object.keys(pages).filter((u) => u !== '/404.html' && langOf(u) === l).length}`).join(', ')})`);
+});
+
+// The language menu in the header: a <details> (no script), one entry per language of the site, each with its own name.
+// An entry goes to the same page in that language when it exists there, otherwise to that language's home; the current one is marked.
+test('language menu: every language on every page, same page when it exists, home otherwise, current language marked', () => {
+  for (const [url, html] of Object.entries(pages)) {
+    const lang = langOf(url); const s = slugOfUrl(url);
+    const menus = [...html.matchAll(/<details class="langs">([\s\S]*?)<\/details>/g)]; expect(menus.length, `${url}: one language menu`).toBe(1);
+    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>')); expect(header, `${url}: in the header`).toContain('<details class="langs">');
+    const menu = menus[0][1];
+    // the button names the control and the current language, and its name contains the code one sees
+    expect(menu, url).toContain(`<summary aria-label="${escHtml(TXT[lang].nav.lang)} ${lang.toUpperCase()} – ${escHtml(TXT[lang].langName)}">${lang.toUpperCase()}</summary>`);
+    const links = [...menu.matchAll(/<li><a ([^>]*)>([^<]*)<\/a><\/li>/g)].map((m) => ({ ...attrs(m[1]), text: m[2] }));
+    expect(links.map((a) => a.hreflang), `${url}: one entry per language, in the order of config.json`).toEqual(LANGS);
+    links.forEach((a, i) => {
+      const l = LANGS[i]; const same = `${pre(l)}/${s ? `${s}/` : ''}`;
+      expect(a.text, url).toBe(TXT[l].langName); expect(a.lang, url).toBe(TXT[l].htmlLang);
+      expect(a.href, `${url}: ${l}`).toBe(url !== '/404.html' && pages[same] ? same : `${pre(l)}/`);
+      expect(pages[a.href], `${url}: ${a.href} exists`).toBeTruthy();
+      expect(a['aria-current'], `${url}: ${l}`).toBe(l === lang ? 'true' : undefined);
+    });
+    expect(html, `${url}: the menu needs no script`).not.toMatch(/<script[^>]*>[^<]*langs/);
+  }
+});
+
+// A link from a page to a page that does not exist in its language goes to the English version and says so (hreflang and a visible mark);
+// a link to an English page is never used when the page exists in the language of the reader.
+test('links from a translated page to an English-only page are marked, and are used only when there is no translation', () => {
+  let marked = 0;
+  for (const [url, html] of Object.entries(pages)) {
+    const lang = langOf(url); if (lang === DEF || url === '/404.html') continue;
+    const body = html.slice(html.indexOf('<body')).replace(/<details class="langs">[\s\S]*?<\/details>/, '');
+    for (const m of body.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>([^<]{0,40})/g)) {
+      const a = attrs(m[1]); const href = (a.href || '').split('#')[0];
+      if (!href.startsWith('/') || !href.endsWith('/') || href.startsWith('/app/') || href.startsWith('/beta/')) continue; // pages of the site only
+      if (langOf(href) !== DEF) { expect(langOf(href), `${url} -> ${href}`).toBe(lang); expect(a.hreflang, `${url} -> ${href}`).toBeUndefined(); continue; }
+      const own = `${pre(lang)}${href}`;
+      expect(pages[own], `${url} links the English ${href} although ${own} exists`).toBeFalsy();
+      expect(a.hreflang, `${url} -> ${href}: hreflang`).toBe(DEF);
+      // the reader is told: the "EN" mark inside the link (with the words for screen readers), or the words right after it in running text
+      const words = TXT[lang].x.inEnglish;
+      expect(m[2].includes(`<span class="sr"> (${words})</span>`) || m[3].startsWith(` (${words})`) || a.lang === TXT[DEF].htmlLang, `${url} -> ${href}: marked as English`).toBe(true);
+      marked++;
+    }
+  }
+  // English and Italian have every page: nothing to mark there
+  for (const [url, html] of Object.entries(pages)) if (['en', 'it'].includes(langOf(url))) expect(html, url).not.toContain('class="xl"');
+  expect(marked > 0, 'languages without legal pages link the English ones').toBe(LANGS.some((l) => !pages[`${pre(l)}/privacy/`]));
+});
+
+// Dates and typography follow the language of the page. The translators write ordinary spaces; the build (TYPO in site/build.mjs) puts the
+// non-breaking ones French wants, and Intl writes the dates.
+test('each language writes dates its own way, and French pages have non-breaking spaces before : ; ? ! and inside « »', () => {
+  const data = JSON.parse(readFileSync(join(root, 'site/data/compare.json'), 'utf8'));
+  const oldest = [...data.rows.flatMap((r) => Object.values(r.cells)), ...data.others].map((c) => c.checked).sort()[0];
+  const long = (iso, l) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(TXT[l].htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  for (const l of LANGS) {
+    const said = pages[`${pre(l)}/compare/`].match(new RegExp(`<time datetime="${oldest}">([^<]+)</time>`))?.[1];
+    expect(said, `${l}: date of the check`).toBe(l === 'fr' ? long(oldest, l).replace(/^1 /, '1er ') : long(oldest, l));
+    if (l !== DEF) expect(said, `${l}: the date is not written the English way`).not.toBe(long(oldest, DEF));
+  }
+  if (!LANGS.includes('fr')) return;
+  let checked = 0;
+  for (const [url, html] of Object.entries(rawPages)) {
+    if (langOf(url) !== 'fr') continue;
+    // what is read: title, description, alternative texts and the text of the page, without code and without the titles quoted in English
+    const text = [html.match(/<title>([^<]*)<\/title>/)[1], html.match(/<meta name="description" content="([^"]*)"/)[1], ...tags(html, 'img').map((i) => i.alt),
+      html.slice(html.indexOf('<body')).replace(/<(script|code|pre)\b[\s\S]*?<\/\1>/g, '').replace(/<a [^>]*lang="en"[^>]*>[\s\S]*?<\/a>/g, '').replace(/<[^>]+>/g, '\n')].join('\n').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    for (const [re, what] of [[/[^\n]{0,25} [:;?!»]/, 'an ordinary space before : ; ? ! or »'], [/« [^\n]{0,25}/, 'an ordinary space after «'], [/[^\n]{0,25}\u2014[^\n]{0,25}/, 'an em dash'], [/\d \d{3}(?!\d)/, 'an ordinary space in a number'], [/"[^"\n]{2,40}"/, 'straight double quotes instead of « »']]) {
+      expect(text.match(re)?.[0], `${url}: ${what}`).toBeUndefined();
+    }
+    expect(text, `${url}: non-breaking spaces are there`).toMatch(/\u00a0[:?!]/); checked++;
+  }
+  expect(checked).toBeGreaterThanOrEqual(4);
 });
 
 test('internal links, images, scripts and anchors all resolve', () => {
@@ -105,9 +283,14 @@ test('sitemap, robots, feeds', () => {
   }
   const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
   expect(robots).toContain('Disallow: /beta/'); expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
-  for (const f of ['/blog/feed.xml', '/it/blog/feed.xml']) {
-    const x = readFileSync(join(dist, f), 'utf8'); expect(x).toContain('<rss'); expect((x.match(/<item>/g) || []).length).toBeGreaterThanOrEqual(3);
+  for (const l of LANGS.filter((x) => pages[`${pre(x)}/blog/`])) {
+    const x = readFileSync(join(dist, `${pre(l)}/blog/feed.xml`), 'utf8'); expect(x).toContain('<rss'); expect((x.match(/<item>/g) || []).length, `${l}: one item per article of the language`).toBe(posts().filter((p) => p.lang === l).length);
+    expect(x, `${l}: feed language`).toContain(`<language>${TXT[l].htmlLang}</language>`); expect(x, l).toContain(`<atom:link href="${SITE}${pre(l)}/blog/feed.xml" rel="self"`);
+    // the feed is announced by the blog pages of its language and linked from the footer of every page of that language
+    expect(pages[`${pre(l)}/blog/`], l).toContain(`type="application/rss+xml"`);
+    for (const [u, h] of Object.entries(pages)) if (u !== '/404.html' && langOf(u) === l) expect(h.slice(h.indexOf('<footer')), `${u}: feed link in the footer`).toContain(`href="${pre(l)}/blog/feed.xml"`);
   }
+  for (const [u, h] of Object.entries(pages)) if (!pages[`${pre(langOf(u))}/blog/`]) expect(h, `${u}: no feed in this language`).not.toContain('feed.xml');
   const post = pages['/blog/why-we-built-spindro/'];
   expect(post).toContain('"@type":"Article"'); expect(post).toContain('application/rss+xml');
 });
@@ -124,9 +307,11 @@ test('no account-deletion page while accounts are switched off', () => {
 const posts = () => readdirSync(join(root, 'site/blog')).filter((x) => x.endsWith('.md')).map((f) => {
   const raw = readFileSync(join(root, 'site/blog', f), 'utf8'); const [, head, body] = raw.split(/^---$/m);
   const meta = Object.fromEntries(head.trim().split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
-  const [, slug, lang] = f.match(/^(.*)\.(en|it)\.md$/);
-  return { f, slug, lang, meta, body, words: body.replace(/!\[[^\]]*\]\(shot:[^)]*\)/g, '').split(/\s+/).filter(Boolean).length };
-});
+  const [, slug, lang] = f.match(/^(.*)\.([a-z]{2})\.md$/);
+  return { f, slug, lang, meta, body, words: body.replace(/!\[[^\]]*\]\(shot:[^)]*\)/g, '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length };
+}).filter((p) => LANGS.includes(p.lang));
+// the guides of a language: the articles marked "kind: guide" that have a file in that language
+const guidesOf = (lang) => posts().filter((p) => p.lang === lang && p.meta.kind === 'guide').map((p) => p.slug);
 test('blog articles are 700 to 1000 words, guides 500 to 900', () => {
   for (const p of posts()) {
     const [lo, hi] = p.meta.kind === 'guide' ? [500, 900] : [700, 1000];
@@ -156,7 +341,8 @@ test('structured data is valid JSON on every page; applications are free with op
   for (const [url, html] of Object.entries(pages)) {
     for (const b of ldBlocks(html)) { let o; expect(() => { o = JSON.parse(b); }, `${url}: JSON-LD`).not.toThrow(); expect(o['@context'], url).toBe('https://schema.org'); expect(o['@type'], url).toBeTruthy(); }
   }
-  for (const url of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/compare/', '/it/compare/', ...GUIDES.flatMap((g) => [`/blog/${g}/`, `/it/blog/${g}/`])]) {
+  for (const g of GUIDES) for (const l of ['en', 'it']) expect(guidesOf(l), `${g} is a guide in ${l}`).toContain(g);
+  for (const url of LANGS.flatMap((l) => [`${pre(l)}/`, `${pre(l)}/compatibility/`, `${pre(l)}/compare/`, ...guidesOf(l).map((g) => `${pre(l)}/blog/${g}/`)])) {
     const app = ldOf(pages[url], 'SoftwareApplication'); expect(app, `${url}: SoftwareApplication`).toBeTruthy();
     expect(app.offers.price, url).toBe('0'); expect(app.isAccessibleForFree, url).toBe(true);
     expect(app.operatingSystem, url).toMatch(/Android/); expect(app.operatingSystem, url).toMatch(/Web/); expect(app.applicationCategory, url).toBeTruthy();
@@ -176,40 +362,47 @@ test('structured data is valid JSON on every page; applications are free with op
     for (const f of app.featureList) expect(f, `${url}: placeholder left in "${f}"`).not.toMatch(/[{}]/);
   }
   // the feature list is the one written in the texts of that language, with the numbers of facts.json
-  for (const [lang, url] of [['en', '/'], ['it', '/it/']]) {
-    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+  for (const lang of LANGS) {
+    const t = TXT[lang]; const url = `${pre(lang)}/`;
     expect(ldOf(pages[url], 'SoftwareApplication').featureList, url).toEqual(t.app.features.map((f) => f.replace(/\{(\w+)\}/g, (m, k) => facts[k])));
     expect(ldOf(pages[url], 'Organization').disambiguatingDescription, url).toBe(t.app.disambiguation);
+    expect(t.app.disambiguation, `${lang}: says which Spindro this is`).toContain('spindro.fit'); expect(t.app.disambiguation, lang).toContain('github.com/C1aud1o/Spindro');
+    expect(t.app.features.length, `${lang}: as many features as in English`).toBe(TXT[DEF].app.features.length);
+    // the language of each block is the language of the page
+    for (const o of ldBlocks(pages[url]).map((b) => JSON.parse(b))) if (typeof o.inLanguage === 'string') expect(o.inLanguage, `${url}: ${o['@type']}`).toBe(lang);
   }
-  expect(JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8')).app.features.length).toBe(JSON.parse(readFileSync(join(root, 'site/i18n/it.json'), 'utf8')).app.features.length);
   // nobody's name: authors and publishers are the project, never a person
   for (const [url, html] of Object.entries(pages)) for (const b of ldBlocks(html)) { expect(b, `${url}: a person in the structured data`).not.toMatch(/"@type":"Person"|"founder"|"givenName"|"familyName"/); }
   for (const p of posts()) {
-    const url = `${p.lang === 'en' ? '' : '/it'}/blog/${p.slug}/`; const art = ldOf(pages[url], 'Article');
+    const url = `${pre(p.lang)}/blog/${p.slug}/`; const art = ldOf(pages[url], 'Article');
     expect(art.author, url).toEqual({ '@type': 'Organization', name: 'Spindro', url: SITE }); expect(art.publisher.name, url).toBe('Spindro');
     expect(art, `${url}: Article`).toBeTruthy(); expect(art.datePublished, url).toBe(p.meta.date); expect(art.headline, url).toBe(p.meta.title); expect(art.inLanguage, url).toBe(p.lang);
     expect(pages[url], url).toContain('<meta property="og:type" content="article">');
+    expect(art.image.startsWith(`${SITE}/assets/shots/`) && existsSync(join(dist, art.image.slice(SITE.length))), `${url}: the image of the article exists (${art.image})`).toBe(true);
   }
 });
 
 test('FAQ structured data only where the page has a real FAQ, and it matches the visible questions', () => {
   for (const [url, html] of Object.entries(pages)) {
     const faq = ldOf(html, 'FAQPage');
-    const visible = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1]).concat(/<h2 id="(questions|domande)">/.test(html) ? [...html.matchAll(/<h3 id="[^"]*">([^<]+)<\/h3>/g)].map((m) => m[1]) : []);
-    if (!faq) { expect(/<h2 id="(questions|domande)">/.test(html) || /<details>/.test(html), `${url}: has a FAQ but no FAQPage data`).toBe(false); continue; }
+    const faqH2 = `<h2 id="${faqId(langOf(url))}">`; // the heading that opens the questions of an article, in the language of the page
+    const visible = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1]).concat(html.includes(faqH2) ? [...html.matchAll(/<h3 id="[^"]*">([^<]+)<\/h3>/g)].map((m) => m[1]) : []);
+    if (!faq) { expect(html.includes(faqH2) || /<details>/.test(html), `${url}: has a FAQ but no FAQPage data`).toBe(false); continue; }
     expect(visible.length, `${url}: FAQPage without a visible FAQ`).toBeGreaterThan(0);
     const names = faq.mainEntity.map((q) => q.name);
     for (const q of names) expect(visible.map((v) => v.replace(/&amp;|&quot;|&#39;/g, '')), `${url}: ${q}`).toContain(q.replace(/&amp;|&quot;|&#39;/g, ''));
     for (const q of faq.mainEntity) expect(q.acceptedAnswer.text.length, `${url}: ${q.name}`).toBeGreaterThan(20);
     // the answers too are word for word what the page shows: <details><summary>question</summary>answer</details>, or <h3>question</h3> + what follows it
     const shown = new Map([...html.matchAll(/<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [visibleText(m[1]), visibleText(m[2])]));
-    const section = html.match(/<h2 id="(?:questions|domande)">[\s\S]*?(?=<h2|<aside|<\/article>)/);
+    const section = html.includes(faqH2) ? html.slice(html.indexOf(faqH2)).match(/^<h2[\s\S]*?(?=<h2|<aside|<\/article>)/) : null;
     if (section) for (const m of section[0].matchAll(/<h3 id="[^"]*">([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3|$)/g)) shown.set(visibleText(m[1]), visibleText(m[2]));
     expect(faq.mainEntity.length, `${url}: as many questions in the data as on the page`).toBe(shown.size);
     for (const q of faq.mainEntity) expect(q.acceptedAnswer.text, `${url}: answer to "${q.name}"`).toBe(shown.get(q.name));
   }
-  for (const url of ['/', '/it/']) expect(ldOf(pages[url], 'FAQPage').mainEntity.length, url).toBeGreaterThanOrEqual(5);
-  for (const g of GUIDES) for (const u of [`/blog/${g}/`, `/it/blog/${g}/`]) expect(ldOf(pages[u], 'FAQPage'), u).toBeTruthy();
+  for (const l of LANGS) {
+    expect(ldOf(pages[`${pre(l)}/`], 'FAQPage').mainEntity.length, `${pre(l)}/`).toBe(TXT[DEF].home.faq.length);
+    for (const g of guidesOf(l)) { const u = `${pre(l)}/blog/${g}/`; expect(ldOf(pages[u], 'FAQPage'), u).toBeTruthy(); expect(ldOf(pages[u], 'FAQPage').inLanguage, u).toBe(l); }
+  }
 });
 
 test('HowTo structured data comes from the numbered steps on the page, and only where there are some', () => {
@@ -223,7 +416,7 @@ test('HowTo structured data comes from the numbered steps on the page, and only 
     data.forEach((d, i) => {
       count++;
       expect(d.name, url).toBe(`${h1} – ${shown[i].name}`); expect(d.url, url).toBe(`${SITE}${url}#${shown[i].id}`);
-      expect(d.inLanguage, url).toBe(url.startsWith('/it/') ? 'it' : 'en');
+      expect(d.inLanguage, url).toBe(langOf(url));
       expect(d.step.map((x) => x.text), `${url}: steps`).toEqual(shown[i].steps);
       expect(d.step.map((x) => x.position), url).toEqual(shown[i].steps.map((_, n) => n + 1));
       for (const x of d.step) { expect(x['@type']).toBe('HowToStep'); expect(x.text, url).not.toMatch(/[<>*`\]\[]|\]\(/); }
@@ -234,7 +427,12 @@ test('HowTo structured data comes from the numbered steps on the page, and only 
     ['/blog/which-smart-trainers-work-with-spindro/', 'how-to-find-out-which-protocol-your-trainer-uses'], ['/it/blog/which-smart-trainers-work-with-spindro/', 'come-scoprire-quale-protocollo-usa-il-tuo-rullo']]) {
     const d = ldOf(pages[url], 'HowTo'); expect(d, `${url}: HowTo`).toBeTruthy(); expect(d.url, url).toBe(`${SITE}${url}#${id}`); expect(d.step.length, url).toBe(4);
   }
-  expect(count).toBe(6);
+  // a translation keeps the procedures of the original: as many HowTo blocks, with as many steps, as the English article
+  for (const p of posts().filter((x) => x.lang !== DEF)) {
+    const [own, en] = [`${pre(p.lang)}/blog/${p.slug}/`, `/blog/${p.slug}/`].map((u) => ldAll(pages[u] || '', 'HowTo').map((d) => d.step.length));
+    if (pages[`/blog/${p.slug}/`]) expect(own, `${p.f}: numbered procedures as in English`).toEqual(en);
+  }
+  expect(count).toBeGreaterThanOrEqual(6);
 });
 
 // The numbers the site quotes about the app live in site/data/facts.json; here they are counted again from the app's own code.
@@ -253,13 +451,15 @@ test('the numbers quoted about the app match the code', () => {
   expect(real.appLanguages, 'one locale file per language').toEqual(readdirSync(join(root, 'locales')).map((f) => f.replace('.json', '')).sort());
   expect(real.appLanguages).toEqual(['de', 'en', 'es', 'fr', 'it']); // the feature list names these five
   // the home page writes the same numbers in words and digits: "34, from 24 to 90 minutes", "4, three to eight weeks"
-  const home = JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8')).home;
+  const home = TXT.en.home;
   expect(home.stages[1].rows[0][1]).toBe(`${real.workouts}, from ${Math.round(real.shortest)} to ${Math.round(real.longest)} minutes`);
   expect(home.stages[1].rows[1][1]).toMatch(new RegExp(`^${real.plans},`)); expect([Math.min(...real.weeks), Math.max(...real.weeks)]).toEqual([3, 8]);
   // Android: minSdkVersion in android/variables.gradle; the texts say "Android 6.0", which is API level 23
   expect(facts.androidMinSdk, 'minSdkVersion').toBe(Number(readFileSync(join(root, 'android/variables.gradle'), 'utf8').match(/minSdkVersion\s*=\s*(\d+)/)[1]));
   expect(facts.androidMinSdk, 'the texts name Android 6.0: change them together with the API level').toBe(23);
-  for (const l of cfg.langs) expect(JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).app.hardware, l).toMatch(/Android 6\.0 .*\{androidMinSdk\}/);
+  for (const l of LANGS) expect(TXT[l].app.hardware, l).toMatch(/Android 6\.0 .*\{androidMinSdk\}/);
+  // every language writes the numbers of the code the same way in the two rows of the home page that repeat them
+  for (const l of LANGS) { const rows = TXT[l].home.stages[1].rows; expect(rows[0][1], `${l}: workouts row`).toMatch(new RegExp(`^${real.workouts}\\b.*\\b${Math.round(real.shortest)}\\b.*\\b${Math.round(real.longest)}\\b`)); expect(rows[1][1], `${l}: plans row`).toMatch(new RegExp(`^${real.plans}\\b`)); }
   // "about N MB": what the service worker stores at the first visit (ASSETS in sw.js) and the 3D models fetched on first use (assets/3d)
   const assets = [...readFileSync(join(root, 'sw.js'), 'utf8').match(/const ASSETS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => (m[1] === './' ? 'index.html' : m[1]));
   const mb = (files) => files.reduce((n, f) => n + statSync(f).size, 0) / 1e6;
@@ -273,54 +473,71 @@ test('every article is in the sitemap (with lastmod) and in the RSS feed of its 
   const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const entries = new Map([...sm.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)].map((m) => [m[1], m[2]]));
   for (const p of posts()) {
-    const loc = `${SITE}${p.lang === 'en' ? '' : '/it'}/blog/${p.slug}/`;
+    const loc = `${SITE}${pre(p.lang)}/blog/${p.slug}/`;
     expect(entries.has(loc), `sitemap: ${loc}`).toBe(true);
     expect(entries.get(loc), `lastmod: ${loc}`).toContain(`<lastmod>${p.meta.updated || p.meta.date}</lastmod>`);
-    const feed = readFileSync(join(dist, p.lang === 'en' ? '' : 'it', 'blog/feed.xml'), 'utf8');
+    const feed = readFileSync(join(dist, pre(p.lang).slice(1), 'blog/feed.xml'), 'utf8');
     expect(feed, `feed: ${loc}`).toContain(`<link>${loc}</link>`);
   }
-  for (const loc of [`${SITE}/blog/`, `${SITE}/it/blog/`]) expect(entries.get(loc), `lastmod ${loc}`).toMatch(/<lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
-  for (const g of GUIDES) for (const loc of [`${SITE}/blog/${g}/`, `${SITE}/it/blog/${g}/`]) expect(entries.has(loc), loc).toBe(true);
+  for (const l of LANGS.filter((x) => pages[`${pre(x)}/blog/`])) expect(entries.get(`${SITE}${pre(l)}/blog/`), `lastmod ${l}`).toMatch(/<lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
+  for (const l of LANGS) for (const g of guidesOf(l)) expect(entries.has(`${SITE}${pre(l)}/blog/${g}/`), `${l}: ${g}`).toBe(true);
 });
 
-test('guides: both languages, internal links to other guides, home and compatibility, a way to open the app and download for Android', () => {
-  for (const g of GUIDES) for (const lang of ['en', 'it']) {
-    const url = `${lang === 'en' ? '' : '/it'}/blog/${g}/`; const html = pages[url]; expect(html, url).toBeTruthy();
+test('guides: in every language that has them, internal links to other guides, home and compatibility, a way to open the app and download for Android', () => {
+  for (const lang of LANGS) for (const g of guidesOf(lang)) {
+    const url = `${pre(lang)}/blog/${g}/`; const html = pages[url]; expect(html, url).toBeTruthy();
     const main = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
     const hrefs = tags(main, 'a').map((a) => a.href).filter(Boolean);
-    expect(hrefs.some((h) => h.startsWith(`${lang === 'en' ? '' : '/it'}/blog/`) && !h.includes(g)), `${url}: link to another article`).toBe(true);
+    expect(hrefs.some((h) => h.startsWith(`${pre(lang)}/blog/`) && !h.includes(g)), `${url}: link to another article in its language`).toBe(true);
     expect(hrefs, url).toContain('/app/'); expect(hrefs.some((h) => h.endsWith('.apk')), `${url}: Android download`).toBe(true);
-    expect(hrefs.some((h) => h.endsWith('/compatibility/')), `${url}: compatibility link`).toBe(true);
+    expect(hrefs, `${url}: compatibility link`).toContain(`${pre(lang)}/compatibility/`);
     expect(main, url).toMatch(/<figure class="post-shot">/);
-    expect([...html.matchAll(/<link rel="alternate" hreflang="(en|it|x-default)"/g)].length, url).toBe(3);
+    // a guide translated from English keeps its title image and its place among the guides
+    const en = posts().find((x) => x.slug === g && x.lang === DEF), own = posts().find((x) => x.slug === g && x.lang === lang);
+    if (en) for (const k of ['date', 'order', 'kind', 'image']) expect(own.meta[k], `${own.f}: ${k} as in the English file`).toBe(en.meta[k]);
   }
-  for (const url of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/blog/', '/it/blog/']) for (const g of GUIDES) expect(pages[url], `${url} links ${g}`).toContain(`/blog/${g}/"`);
+  for (const l of LANGS) for (const p of ['/', '/compatibility/', '/blog/']) for (const g of guidesOf(l)) expect(pages[pre(l) + p], `${pre(l)}${p} links ${g}`).toContain(`"${pre(l)}/blog/${g}/"`);
+  // the blog index of a language lists what exists in it, then the English-only articles under their own heading, each marked as English
+  for (const l of LANGS) {
+    const html = pages[`${pre(l)}/blog/`]; if (!html) continue;
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    const rest = posts().filter((x) => x.lang === DEF && !posts().some((y) => y.lang === l && y.slug === x.slug));
+    expect(main.includes(`<h2>${escHtml(TXT[l].blog.onlyEnTitle)}</h2>`), `${pre(l)}/blog/: heading for the English-only articles`).toBe(l !== DEF && rest.length > 0);
+    if (l !== DEF) for (const x of rest) expect(main, `${pre(l)}/blog/: ${x.slug}`).toContain(`<a href="/blog/${x.slug}/" hreflang="${DEF}" lang="${TXT[DEF].htmlLang}">${escHtml(x.meta.title)}</a>`);
+    for (const x of posts().filter((y) => y.lang === l)) expect(main, `${pre(l)}/blog/: ${x.slug}`).toContain(`href="${pre(l)}/blog/${x.slug}/"`);
+  }
 });
 
-// A field of compatibility.json is a plain string (a product or protocol name, the same everywhere) or { en, it } (a description).
-const nameOf = (r, lang, field = 'name') => (typeof r[field] === 'string' ? r[field] : r[field][lang] ?? r[field].en);
+// Texts of the data files. A plain string is a product or protocol name, the same everywhere. { "en": … } is a text to translate: English is in
+// the data file, every other language has it in its own site/i18n/<lang>.json under data.<path>, by the stable id of the row.
+const dataText = (v, lang, path) => (typeof v === 'string' ? v : lang === DEF ? v.en : path.split('.').reduce((a, k) => a?.[k], TXT[lang].data) || v.en); // missing: English, as the build does (the completeness test reports it)
+const nameOf = (r, lang, field = 'name') => dataText(r[field], lang, `compat.${r.id}.${field}`);
 const escHtml = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 test('compatibility: descriptions are translated, product names stay as they are, every row is on the page', () => {
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
   const rows = [...data.trainers, ...data.controllers, ...data.watches];
-  const localized = [];
+  const localized = []; // [row, field] of the names and protocols that are descriptions
   for (const r of rows) for (const field of ['name', 'protocol']) {
     if (typeof r[field] === 'string') continue;
-    for (const l of cfg.langs) expect(r[field][l], `${JSON.stringify(r[field])}: missing ${l}`).toBeTruthy();
-    expect(r[field].it, 'the Italian text is a translation, not a copy').not.toBe(r[field].en);
-    localized.push(r[field]);
+    for (const l of LANGS) expect(nameOf(r, l, field), `${r.id}.${field}: missing ${l}`).toBeTruthy();
+    for (const l of LANGS.filter((x) => x !== DEF)) expect(nameOf(r, l, field), `${r.id}.${field}: the ${l} text is a translation, not a copy`).not.toBe(r[field].en);
+    localized.push([r, field]);
   }
   // the strings the owner found in English on /it/compatibility/ are among them
-  for (const en of ['Other FTMS trainers (Magene, Thinkrider, JetBlack…)', 'Trainers with a power meter or speed/cadence sensor', 'KICKR (recent firmware)', 'KICKR, SNAP, CORE (older firmware)']) expect(localized.map((v) => v.en)).toContain(en);
-  for (const [lang, url] of [['en', '/compatibility/'], ['it', '/it/compatibility/']]) {
-    const html = pages[url];
+  for (const en of ['Other FTMS trainers (Magene, Thinkrider, JetBlack…)', 'Trainers with a power meter or speed/cadence sensor', 'KICKR (recent firmware)', 'KICKR, SNAP, CORE (older firmware)']) expect(localized.map(([r, k]) => r[k].en)).toContain(en);
+  for (const lang of LANGS) {
+    const url = `${pre(lang)}/compatibility/`; const html = pages[url];
     for (const r of rows) {
       expect(html, `${url}: ${nameOf(r, lang)}`).toContain(`<strong>${escHtml(nameOf(r, lang))}</strong>`);
       expect(html, `${url}: ${nameOf(r, lang, 'protocol')}`).toContain(`>${escHtml(nameOf(r, lang, 'protocol'))}</td>`);
+      expect(html, `${url}: note of ${r.id}`).toContain(`>${escHtml(dataText(r.note, lang, `compat.${r.id}.note`))}</td></tr>`);
     }
-    const other = lang === 'en' ? 'it' : 'en';
-    for (const v of localized) expect(html, `${url} must not show the ${other} text "${v[other]}"`).not.toContain(escHtml(v[other]));
+    // no text of another language: a translated page shows no English description or note, the English page no translated one
+    for (const other of LANGS.filter((x) => x !== lang && (lang === DEF || x === DEF))) {
+      for (const [r, k] of localized) expect(html, `${url} must not show the ${other} text "${nameOf(r, other, k)}"`).not.toContain(`>${escHtml(nameOf(r, other, k))}<`);
+      for (const r of rows) { const [mine, theirs] = [lang, other].map((l) => dataText(r.note, l, `compat.${r.id}.note`)); if (mine !== theirs) expect(html, `${url}: ${other} note of ${r.id}`).not.toContain(escHtml(theirs)); }
+    }
   }
   for (const w of ['recent firmware', 'older firmware', 'Other FTMS', 'Trainers with']) expect(pages['/it/compatibility/'], w).not.toContain(w);
   expect(pages['/it/'], 'main navigation label').toContain('<nav class="nav" aria-label="Principale">');
@@ -331,8 +548,8 @@ test('compatibility: exactly the trainers verified on real hardware carry the "v
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
   const verified = data.trainers.filter((r) => r.status === 'verified');
   expect(verified.map((r) => r.name)).toEqual(['Van Rysel D100', 'KICKR CORE']);
-  for (const [lang, url] of [['en', '/compatibility/'], ['it', '/it/compatibility/']]) {
-    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+  for (const lang of LANGS) {
+    const url = `${pre(lang)}/compatibility/`; const t = TXT[lang];
     // the first table is the trainers': one row per trainer of the data file, each with the badge of its own status
     const rows = [...pages[url].match(/<table class="ctable">[\s\S]*?<\/table>/)[0].matchAll(/<tr><td[^>]*><strong>([^<]*)<\/strong>[\s\S]*?<span class="badge (\w+)">([^<]*)<\/span>/g)].map((m) => ({ name: m[1], status: m[2], label: m[3] }));
     expect(rows.map((r) => [r.name, r.status]), url).toEqual(data.trainers.map((r) => [escHtml(nameOf(r, lang)), r.status]));
@@ -351,10 +568,12 @@ test('compatibility: "tried it on your trainer?" opens the trainer report form o
   expect(readFileSync(join(root, '.github/ISSUE_TEMPLATE', template), 'utf8'), 'it is the trainer form').toMatch(/^name: Trainer compatibility$/m);
   expect(cfg.github, 'the site and the app name the same repository').toBe(`https://github.com/${repoName}`);
   const href = `https://github.com/${repoName}/issues/new?template=${template}`;
-  const [en, it] = ['en', 'it'].map((l) => JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).compat);
-  expect(Object.keys(it)).toEqual(Object.keys(en));
+  const [en, it] = ['en', 'it'].map((l) => TXT[l].compat);
+  for (const l of LANGS) expect(Object.keys(TXT[l].compat), l).toEqual(Object.keys(en));
   expect(en.reportTitle).toBe('Tried Spindro on your trainer? Confirm it in 30 seconds'); expect(it.reportTitle).toBe('Hai provato Spindro sul tuo rullo? Confermalo in 30 secondi');
-  for (const [t, url] of [[en, '/compatibility/'], [it, '/it/compatibility/']]) {
+  for (const l of LANGS) {
+    const t = TXT[l].compat; const url = `${pre(l)}/compatibility/`;
+    expect(t.reportTitle, `${l}: the call to action is a question with "30"`).toMatch(/Spindro.*\?.*30/);
     const html = pages[url]; const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
     const box = main.match(/<div class="confirm" id="confirm">([\s\S]*?)\n  <\/div>/)?.[1]; expect(box, `${url}: the box`).toBeTruthy();
     // above the tables, with its own heading, one button-style link to the form and the words of the texts
@@ -386,9 +605,10 @@ test('the protocol guide names the protocols with the identifiers of the code, l
   // the order the article gives is the order of the code: FTMS, then FE-C, then Wahoo, then read-only
   expect(src('trainers/index.js')).toMatch(/if \(ftms\) return 'ftms';\s*if \(fec\) return 'fec';\s*if \(wahoo\) return 'wahoo';\s*return 'basic';/);
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
-  for (const [lang, url] of [['en', '/blog/which-smart-trainers-work-with-spindro/'], ['it', '/it/blog/which-smart-trainers-work-with-spindro/']]) {
-    const html = pages[url]; const p = lang === 'en' ? '' : '/it';
-    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+  expect(posts().filter((x) => x.slug === 'which-smart-trainers-work-with-spindro').map((x) => x.lang)).toEqual(expect.arrayContaining(['en', 'it']));
+  for (const lang of posts().filter((x) => x.slug === 'which-smart-trainers-work-with-spindro').map((x) => x.lang)) {
+    const p = pre(lang); const url = `${p}/blog/which-smart-trainers-work-with-spindro/`; const html = pages[url];
+    const t = TXT[lang];
     const post = posts().find((x) => x.slug === 'which-smart-trainers-work-with-spindro' && x.lang === lang);
     const body = html.slice(html.indexOf('<article'), html.indexOf('<aside class="try">')); const text = visibleText(body);
     expect(post.meta.title, url).toMatch(/^FTMS.*Tacx FE-C.*Wahoo.*Bluetooth/);
@@ -401,7 +621,7 @@ test('the protocol guide names the protocols with the identifiers of the code, l
     expect(post.body, post.f).not.toMatch(/^:::/m);
     // the device list is one click away, more than once, and the sections other pages point to are still there
     expect(tags(body, 'a').filter((a) => a.href === `${p}/compatibility/`).length, `${url}: links to compatibility`).toBeGreaterThanOrEqual(2);
-    expect(html, url).toMatch(/id="iphone-(and|e)-ipad"/);
+    expect(html, url).toMatch(/<h2 id="iphone-[a-z]+-ipad">/);
     expect(text, `${url}: em dash`).not.toContain('\u2014');
     // every list of guides names the article by its new title
     for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/blog/`]) expect(pages[u], `${u}: link text`).toContain(`<a href="${url}">${escHtml(post.meta.title)}</a>`);
@@ -437,6 +657,15 @@ test('llms.txt lists only pages that exist, and robots.txt lets AI crawlers in e
     expect(existsSync(join(dist, builtFile(href))), `${href} exists in the built site`).toBe(true);
   }
   for (const p of ['/llms-full.txt', '/compatibility/', '/compare/', '/it/compare/', '/developers/', '/privacy/', '/it/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/it/blog/zwift-click-without-zwift/']) expect(links, p).toContain(SITE + p);
+  // every other language has one line: its home, compatibility and comparison pages and the articles that exist in it
+  for (const l of LANGS.filter((x) => x !== DEF)) {
+    const line = llms.split('\n').filter((x) => x.startsWith(`- [${TXT[l].langName}](${SITE}/${l}/): `)); expect(line.length, `llms.txt: one line for ${l}`).toBe(1);
+    const inLine = [...line[0].matchAll(/\]\((https:[^)]*)\)/g)].map((m) => m[1]);
+    const articles = Object.keys(pages).filter((u) => u.startsWith(`/${l}/blog/`) && u !== `/${l}/blog/`).map((u) => SITE + u);
+    expect(inLine.slice(0, 3), l).toEqual([`${SITE}/${l}/`, `${SITE}/${l}/compatibility/`, `${SITE}/${l}/compare/`]);
+    expect(inLine.slice(3).sort(), `llms.txt: the blog and the articles of ${l}`).toEqual((articles.length ? [`${SITE}/${l}/blog/`, ...articles] : []).sort());
+  }
+  expect(llms.split('\n').filter((x) => /^## /.test(x))).toEqual(['## Use it', '## Facts', '## Guides and articles (English)', ...(LANGS.length > 1 ? ['## Other languages'] : []), '## Optional']);
   expect(llms).toContain(cfg.github); expect(llms).toContain('AGPL-3.0');
   // what is verified is read from compatibility.json, not written by hand (it once said "only the Van Rysel D100" after a second trainer was verified)
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
@@ -448,7 +677,7 @@ test('llms.txt lists only pages that exist, and robots.txt lets AI crawlers in e
 
 test('llms-full.txt states the facts of the site texts and data, with nothing left to fill in', () => {
   const full = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
-  const t = JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8'));
+  const t = TXT.en;
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
   const fill = (x) => x.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? facts[k] : m));
   expect(full.startsWith('# Spindro')).toBe(true);
@@ -463,6 +692,10 @@ test('llms-full.txt states the facts of the site texts and data, with nothing le
   for (const proto of ['FTMS', 'Tacx FE-C over Bluetooth', 'Wahoo legacy']) expect(full).toContain(proto);
   expect(full).toContain('Licence: GNU AGPL-3.0'); expect(full).toContain(cfg.github);
   for (const p of posts().filter((x) => x.lang === 'en')) expect(full, p.slug).toContain(`## Guide: ${p.meta.title}\n\nSource: ${SITE}/blog/${p.slug}/`);
+  // English only: the translations are listed in llms.txt, their text is not repeated here
+  expect((full.match(/^## Guide: /gm) || []).length).toBe(posts().filter((x) => x.lang === 'en').length);
+  for (const l of LANGS.filter((x) => x !== DEF)) expect(full, `llms-full.txt links no ${l} page`).not.toContain(`${SITE}/${l}/`);
+  expect(full).toContain(`Website languages: ${LANGS.map((l) => TXT[l].langName).join(', ')}.`);
   // nothing unfinished: no build directive, no placeholder, no site-relative link, no image syntax
   expect(full).not.toMatch(/^:::/m); expect(full).not.toMatch(/\{\w+\}/); expect(full).not.toMatch(/\]\(\//); expect(full).not.toMatch(/!\[/); expect(full).not.toMatch(/undefined|\[object/);
   for (const [, href] of full.matchAll(/\]\((https:\/\/spindro\.fit\/[^)#]*)(?:#[^)]*)?\)/g)) {
@@ -486,11 +719,12 @@ test('comparison page: every cell has its source and check date, the page shows 
     expect(c.checked, `${what}: check date`).toMatch(/^\d{4}-\d{2}-\d{2}$/); expect(c.checked <= today, `${what}: checked in the future`).toBe(true); dates.push(c.checked);
   };
   for (const r of data.rows) {
-    for (const l of cfg.langs) expect(r.label[l], `${r.id}: label ${l}`).toBeTruthy();
+    for (const l of LANGS) expect(dataText(r.label, l, `compare.rows.${r.id}.label`), `${r.id}: label ${l}`).toBeTruthy();
     expect(Object.keys(r.cells), r.id).toEqual(ids);
     for (const id of ids) {
       const c = r.cells[id]; const what = `${r.id}/${id}`;
-      for (const l of cfg.langs) expect(c.value[l], `${what}: ${l}`).toBeTruthy();
+      const value = (l) => dataText(c.value, l, `compare.rows.${r.id}.${id}`);
+      for (const l of LANGS) expect(value(l), `${what}: ${l}`).toBeTruthy();
       checkSources(c, what);
       for (const x of c.sources) {
         const u = new URL(x.url);
@@ -500,38 +734,41 @@ test('comparison page: every cell has its source and check date, the page shows 
         else { expect(x.url.startsWith(SITE + '/'), what).toBe(true); expect(pages[x.url.slice(SITE.length)], `${what}: ${x.url}`).toBeTruthy(); }
       }
       // a price names its currency, as the source does
-      if (r.id === 'price' && id !== 'spindro' && /\d/.test(c.value.en)) for (const l of cfg.langs) expect(c.value[l], `${what}: currency`).toMatch(/\b(EUR|USD)\b/);
+      if (r.id === 'price' && id !== 'spindro' && /\d/.test(c.value.en)) for (const l of LANGS) expect(value(l), `${what}: currency`).toMatch(/\b(EUR|USD)\b/);
+      // the facts do not change in translation: a price is the same amount in every language (19.99 or 19,99)
+      const amounts = (x) => (x.match(/\d+[.,]\d\d(?!\d)/g) || []).map((n) => n.replace(',', '.')).join(' ');
+      if (r.id === 'price') for (const l of LANGS) expect(amounts(value(l)), `${what}: amounts in ${l}`).toBe(amounts(c.value.en));
     }
   }
-  for (const o of data.others) { for (const l of cfg.langs) expect(o.text[l], `${o.name}: ${l}`).toBeTruthy(); checkSources(o, o.name); }
+  for (const o of data.others) { for (const l of LANGS) expect(dataText(o.text, l, `compare.others.${o.id}`), `${o.name}: ${l}`).toBeTruthy(); checkSources(o, o.name); }
   const oldest = dates.sort()[0];
   const verified = (lang) => data2.trainers.filter((r) => r.status === 'verified').map((r) => `${nameOf(r, lang)} (${r.brand})`).join(', ');
   const fillc = (x, lang) => x.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? facts[k] : k === 'verified' ? verified(lang) : m));
   const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
-  for (const [lang, url] of [['en', '/compare/'], ['it', '/it/compare/']]) {
-    const html = pages[url]; expect(html, url).toBeTruthy();
-    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+  for (const lang of LANGS) {
+    const url = `${pre(lang)}/compare/`; const html = pages[url]; expect(html, url).toBeTruthy();
+    const t = TXT[lang];
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
     // canonical, both languages and x-default, sitemap
     expect(html).toContain(`<link rel="canonical" href="${SITE}${url}">`);
-    for (const [l, href] of [['en', `${SITE}/compare/`], ['it', `${SITE}/it/compare/`], ['x-default', `${SITE}/compare/`]]) expect(html, `${url}: hreflang ${l}`).toContain(`<link rel="alternate" hreflang="${l}" href="${href}">`);
+    for (const [l, href] of [...LANGS.map((x) => [x, `${SITE}${pre(x)}/compare/`]), ['x-default', `${SITE}/compare/`]]) expect(html, `${url}: hreflang ${l}`).toContain(`<link rel="alternate" hreflang="${l}" href="${href}">`);
     expect(sm).toContain(`<loc>${SITE}${url}</loc>`);
     // a real table: one header row with a column per product, one row per topic with a row header, a cell per product with its sources
     const table = main.match(/<table class="vs">[\s\S]*?<\/table>/)[0];
     expect([...table.matchAll(/<th scope="col">([^<]*)<\/th>/g)].map((m) => m[1]), url).toEqual([t.compare.topic, ...data.products.map((p) => p.name)]);
     const rows = [...table.matchAll(/<tr><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/g)];
-    expect(rows.map((m) => visibleText(m[1])), url).toEqual(data.rows.map((r) => r.label[lang]));
+    expect(rows.map((m) => visibleText(m[1])), url).toEqual(data.rows.map((r) => dataText(r.label, lang, `compare.rows.${r.id}.label`)));
     rows.forEach((m, i) => {
       const cells = [...m[2].matchAll(/<td>([\s\S]*?)<small class="src">([\s\S]*?)<\/small><\/td>/g)];
       expect(cells.length, `${url}: ${data.rows[i].id}`).toBe(ids.length);
       cells.forEach((c, j) => {
         const cell = data.rows[i].cells[ids[j]];
-        expect(visibleText(c[1]), `${url}: ${data.rows[i].id}/${ids[j]}`).toBe(fillc(cell.value[lang], lang));
+        expect(visibleText(c[1]), `${url}: ${data.rows[i].id}/${ids[j]}`).toBe(fillc(dataText(cell.value, lang, `compare.rows.${data.rows[i].id}.${ids[j]}`), lang));
         expect(tags(c[2], 'a').map((a) => a.href.replace(/&amp;/g, '&')), `${url}: sources of ${data.rows[i].id}/${ids[j]}`).toEqual(cell.sources.map((x) => x.url));
         expect(visibleText(c[2]).startsWith(`${cell.sources.length > 1 ? t.compare.sources : t.compare.source}: `), url).toBe(true);
       });
     });
-    for (const o of data.others) { expect(visibleText(main), `${url}: ${o.name}`).toContain(fillc(o.text[lang], lang)); for (const x of o.sources) expect(main, `${url}: ${x.url}`).toContain(`href="${escHtml(x.url)}"`); }
+    for (const o of data.others) { expect(visibleText(main), `${url}: ${o.name}`).toContain(fillc(dataText(o.text, lang, `compare.others.${o.id}`), lang)); for (const x of o.sources) expect(main, `${url}: ${x.url}`).toContain(`href="${escHtml(x.url)}"`); }
     // the date of the check, readable and machine-readable; the same date in the structured data
     expect(main, url).toContain(`<time datetime="${oldest}">`);
     const wp = ldOf(html, 'WebPage'); expect(wp.lastReviewed, url).toBe(oldest); expect(wp.url, url).toBe(SITE + url); expect(wp.about, url).toEqual({ '@id': `${SITE}/#app` }); expect(wp.reviewedBy.name, url).toBe('Spindro');
@@ -546,18 +783,19 @@ test('comparison page: every cell has its source and check date, the page shows 
     // nothing left to fill in, no em dash, nobody's name
     expect(text, url).not.toMatch(/\{\w+\}|undefined|\[object/); expect(text, `${url}: em dash`).not.toContain('\u2014');
     // reachable: footer of every page, guide lists of home, compatibility and blog, and the two articles that talk about subscriptions
-    const p = lang === 'en' ? '' : '/it';
-    for (const [u, h] of Object.entries(pages)) if (u !== '/404.html' && h.includes(`<html lang="${lang}"`)) expect(h.slice(h.indexOf('<footer')), `${u}: footer link`).toContain(`href="${url}"`);
-    for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/blog/`, `${p}/blog/free-smart-trainer-app-no-subscription/`, `${p}/blog/why-we-built-spindro/`]) { const h = pages[u]; expect(h.slice(h.indexOf('<main'), h.indexOf('</main>')), `${u} links the comparison`).toContain(`href="${url}"`); }
+    const p = pre(lang);
+    for (const [u, h] of Object.entries(pages)) if (u !== '/404.html' && langOf(u) === lang) expect(h.slice(h.indexOf('<footer')), `${u}: footer link`).toContain(`href="${url}"`);
+    for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/blog/`, `${p}/blog/free-smart-trainer-app-no-subscription/`, `${p}/blog/why-we-built-spindro/`].filter((x) => pages[x] || ['en', 'it'].includes(lang))) { const h = pages[u]; expect(h.slice(h.indexOf('<main'), h.indexOf('</main>')), `${u} links the comparison`).toContain(`href="${url}"`); }
   }
   // same keys and same number of items in both languages
-  const [en, it] = ['en', 'it'].map((l) => JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).compare);
-  expect(Object.keys(it)).toEqual(Object.keys(en)); for (const k of ['short', 'loses', 'wins', 'faq']) expect(it[k].length, k).toBe(en[k].length);
+  const en = TXT.en.compare;
+  for (const l of LANGS) { expect(Object.keys(TXT[l].compare), l).toEqual(Object.keys(en)); for (const k of ['short', 'loses', 'wins', 'faq']) expect(TXT[l].compare[k].length, `${l}: ${k}`).toBe(en[k].length); }
   // llms-full.txt carries the table too, each value with its source links
   const full = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
   for (const r of data.rows) { expect(full, r.id).toContain(`### ${r.label.en}\n`); for (const id of ids) { const c = r.cells[id]; expect(full, `${r.id}/${id}`).toContain(`${fillc(c.value.en, 'en')} (${c.sources.length > 1 ? 'Sources' : 'Source'}: ${c.sources.map((x) => x.url).join(', ')})`); } }
   for (const f of en.faq) expect(full, f.q).toContain(`### ${fillc(f.q, 'en')}\n${fillc(f.a, 'en')}`);
   expect(JSON.stringify(data), 'em dash in compare.json').not.toContain('\u2014');
+  for (const l of LANGS) expect(JSON.stringify(TXT[l].data || {}), `em dash in the data texts of ${l}`).not.toContain('\u2014');
 });
 
 // The comparison table in a real browser. It stays one <table> that scrolls sideways inside its wrapper (no copy of the data for phones);
@@ -601,7 +839,7 @@ for (const [width, height] of [[390, 844], [360, 640]]) {
     const data = JSON.parse(readFileSync(join(root, 'site/data/compare.json'), 'utf8')), ids = data.products.map((p) => p.id);
     const { base, close } = await serveDist();
     try {
-      for (const url of ['/compare/', '/it/compare/']) {
+      for (const url of LANGS.map((l) => `${pre(l)}/compare/`)) {
         const page = await openCompare(browser, base, url, width, height), at = `${url} ${width}px`;
         // still one accessible table: a header row with scope="col", one scope="row" header per row, nothing duplicated for phones
         expect(await page.locator('main table.vs').count(), at).toBe(1);
@@ -651,7 +889,7 @@ for (const [width, height] of [[390, 844], [360, 640]]) {
 test('comparison table on a desktop: all the columns fit, nothing scrolls and nothing is sticky', async ({ browser }) => {
   const { base, close } = await serveDist();
   try {
-    for (const url of ['/compare/', '/it/compare/']) {
+    for (const url of LANGS.map((l) => `${pre(l)}/compare/`)) {
       const page = await openCompare(browser, base, url, 1280, 900), s = await page.evaluate(tableBox);
       expect(s.pageWidth, url).toBeLessThanOrEqual(s.viewport); expect(s.scrollWidth, `${url}: the table fits its wrapper`).toBeLessThanOrEqual(s.clientWidth);
       for (const h of s.heads) expect(h.position, url).toBe('static');

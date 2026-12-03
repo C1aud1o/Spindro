@@ -28,7 +28,7 @@ h1, h2, .wordmark, .bib b, .zero b, .sticker b { font-family: var(--disp); font-
 h2 { font-size: clamp(2.6rem, 6.2vw, 5rem); }
 .lead { font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.45; max-width: 34em; margin: 0; }
 .fine { font-size: .9rem; color: var(--mute); margin: 0; }
-.label, .kicker, dt, .bib span, .route a span, .zero span, .sticker span, .chip, th small, .nav-link, .lang, .site-foot h2 {
+.label, .kicker, dt, .bib span, .route a span, .zero span, .sticker span, .chip, th small, .nav-link, .langs summary, .site-foot h2 {
   font: 500 .74rem/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase;
 }
 mark { background: var(--lime); color: inherit; padding: 0 .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
@@ -48,10 +48,8 @@ mark { background: var(--lime); color: inherit; padding: 0 .1em; box-decoration-
 .wordmark { font-size: 1.9rem; text-decoration: none; }
 .wordmark b { font-weight: inherit; background: var(--lime); padding: 0 .12em 0 .06em; margin-left: .04em; }
 .nav { display: flex; align-items: center; gap: clamp(10px, 2vw, 24px); }
-.nav-link, .lang { text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
-.nav-link:hover, .lang:hover, .nav-link[aria-current] { border-bottom-color: var(--ink); }
-.lang { border: 1.5px solid var(--ink); border-radius: 4px; padding: 3px 6px; }
-.lang:hover { background: var(--ink); color: var(--paper); }
+.nav-link { text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+.nav-link:hover, .nav-link[aria-current] { border-bottom-color: var(--ink); }
 @media (max-width: 720px) { .nav-link { display: none; } }
 
 /* hero */
@@ -301,3 +299,22 @@ details p { margin: 0 0 18px; max-width: 46em; color: #2c2b27; }
 .confirm .btn.primary:hover { background: var(--paper); }
 .confirm .fine { margin: 0; color: var(--ink); }
 .confirm-again { margin-top: 28px; }
+
+/* menu delle lingue nella testata: un <details>, quindi si apre con tastiera, tocco e mouse senza JavaScript. La sigla è la lingua corrente;
+   l'elenco ha tutte le lingue del sito, ciascuna con il proprio nome, e la corrente è segnata (aria-current). Le regole generali di
+   details/summary qui sopra sono quelle delle domande: vanno annullate. */
+details.langs { position: relative; border: 0; }
+.langs summary { display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 5px 8px; border: 1.5px solid var(--ink); border-radius: 4px; }
+.langs summary::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; border-bottom-width: 0; transform: none; transition: none; }
+.langs[open] summary::after { transform: rotate(180deg); }
+.langs summary:hover, .langs[open] summary { background: var(--ink); color: var(--paper); }
+.langs ul { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; gap: 2px; min-width: 10.5em; margin: 0; padding: 6px; list-style: none; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 5px 6px 0 var(--ink); }
+.langs a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 3px; text-decoration: none; font: 500 1rem/1.2 var(--text); }
+.langs a:hover { background: var(--lime); }
+.langs a[aria-current] { font-weight: 700; }
+.langs a[aria-current]::after { content: "\2713"; }
+
+/* un link che porta a una pagina che in questa lingua non esiste (va alla versione inglese): la sigla «EN» accanto al testo,
+   con la dicitura per esteso per i lettori di schermo */
+.xl { display: inline-block; margin-left: .45em; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font: 500 .68em/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; vertical-align: .1em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

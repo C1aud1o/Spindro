@@ -63,7 +63,7 @@
     <div>
       <h2>{{home.devTitle}}</h2>
       <p class="lead">{{home.devLead}}</p>
-      <div class="btns"><a class="btn primary" href="{{devUrl}}">{{home.devBtn}}</a></div>
+      <div class="btns"><a class="btn primary" href="{{devUrl}}"{{{devLang}}}>{{home.devBtn}}{{{devMark}}}</a></div>
     </div>
     <ul class="pledge">{{{devPoints}}}</ul>
   </div>
@@ -82,7 +82,7 @@
 
 <section class="blog-teaser" id="blog">
   <div class="wrap">
-    <div class="blog-head"><h2>{{home.blogTitle}}</h2><p class="lead">{{home.blogLead}} <a href="{{blogUrl}}">{{home.blogAll}}</a></p></div>
+    <div class="blog-head"><h2>{{home.blogTitle}}</h2><p class="lead">{{home.blogLead}} <a href="{{blogUrl}}"{{{blogLang}}}>{{home.blogAll}}{{{blogMark}}}</a></p></div>
     <ul class="cards">{{{blogCards}}}</ul>
   </div>
 </section>

@@ -53,8 +53,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().the
   <a class="wordmark" href="{{homeUrl}}" aria-label="Spindro">Spin<b>dro</b></a>
   <nav class="nav" aria-label="{{nav.main}}">
     <a class="nav-link" href="{{compatUrl}}"{{{compatCurrent}}}>{{nav.compat}}</a>
-    <a class="nav-link" href="{{devUrl}}"{{{devCurrent}}}>{{nav.developers}}</a>
-    <a class="nav-link" href="{{blogUrl}}"{{{blogCurrent}}}>{{nav.blog}}</a>
+    <a class="nav-link" href="{{devUrl}}"{{{devLang}}}{{{devCurrent}}}>{{nav.developers}}{{{devMark}}}</a>
+    <a class="nav-link" href="{{blogUrl}}"{{{blogLang}}}{{{blogCurrent}}}>{{nav.blog}}{{{blogMark}}}</a>
     <a class="nav-link" href="{{homeUrl}}#faq">{{nav.faq}}</a>
     <a class="nav-link" href="{{github}}" rel="noopener">{{cta.github}}</a>
     {{{langLinks}}}
@@ -77,9 +77,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().the
           <li><a href="{{appUrl}}">{{cta.app}}</a></li>
           <li><a href="{{compatUrl}}">{{nav.compat}}</a></li>
           <li><a href="{{compareUrl}}">{{footer.compare}}</a></li>
-          <li><a href="{{devUrl}}">{{footer.developers}}</a></li>
-          <li><a href="{{blogUrl}}">{{footer.blog}}</a></li>
-          <li><a href="{{feedUrl}}">{{footer.rss}}</a></li>
+          <li><a href="{{devUrl}}"{{{devLang}}}>{{footer.developers}}{{{devMark}}}</a></li>
+          <li><a href="{{blogUrl}}"{{{blogLang}}}>{{footer.blog}}{{{blogMark}}}</a></li>
+          {{{footRss}}}
           <li><a href="{{github}}" rel="noopener">{{footer.source}}</a></li>
           <li><a href="{{issues}}" rel="noopener">{{footer.issues}}</a></li>
         </ul>

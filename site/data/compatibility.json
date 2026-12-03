@@ -1,192 +1,184 @@
 {
-  "_doc": "Stati: verified = provato su hardware vero; expected = dovrebbe funzionare (protocollo supportato dal codice, mai provato su quel modello); reported = segnalato dagli utenti. Verificati: Van Rysel D100 (dall'autore) e Wahoo KICKR CORE (confermato da un utente sul rullo vero, issue #1). Per aggiungere un modello segnalato: status 'reported' e 'reports' con il numero di segnalazioni. I campi name e protocol sono una stringa (nomi di prodotto o di protocollo, uguali in ogni lingua) oppure un oggetto { en, it } quando sono una descrizione da tradurre; una lingua mancante ripiega su en.",
+  "_doc": "Stati: verified = provato su hardware vero; expected = dovrebbe funzionare (protocollo supportato dal codice, mai provato su quel modello); reported = segnalato dagli utenti. Verificati: Van Rysel D100 (dall'autore) e Wahoo KICKR CORE (confermato da un utente sul rullo vero, issue #1). Per aggiungere un modello segnalato: status 'reported' e 'reports' con il numero di segnalazioni. Qui c'è solo l'inglese. Ogni riga ha un id stabile. Un campo name o protocol è una stringa (nome di prodotto o di protocollo, uguale in ogni lingua) oppure { \"en\": … } quando è una descrizione da tradurre; note è sempre { \"en\": … }. Le altre lingue mettono le traduzioni nel proprio site/i18n/<lingua>.json, sotto data.compat.<id>.name / protocol / note. Una traduzione mancante ripiega sull'inglese e la build lo scrive; tests/site.spec.mjs fallisce.",
   "trainers": [
     {
+      "id": "van-rysel-d100",
       "name": "Van Rysel D100",
       "brand": "Decathlon",
       "protocol": "FTMS",
       "status": "verified",
       "note": {
-        "en": "Tested by the author on the real trainer: connection, virtual gears, ERG and slope mode. It does not send cadence, so Spindro estimates it from flywheel speed; calibrate it in Settings.",
-        "it": "Provato dall'autore sul rullo vero: connessione, cambio virtuale, ERG e modalità pendenza. Non trasmette la cadenza, quindi Spindro la stima dalla velocità del volano; calibrala nelle Impostazioni."
+        "en": "Tested by the author on the real trainer: connection, virtual gears, ERG and slope mode. It does not send cadence, so Spindro estimates it from flywheel speed; calibrate it in Settings."
       }
     },
     {
+      "id": "van-rysel-d500",
       "name": "Van Rysel D500",
       "brand": "Decathlon",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "Same protocol as the D100. Not tested yet.",
-        "it": "Stesso protocollo del D100. Non ancora provato."
+        "en": "Same protocol as the D100. Not tested yet."
       }
     },
     {
+      "id": "elite-ftms",
       "name": "Suito, Direto, Justo",
       "brand": "Elite",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "Standard FTMS trainers. Not tested yet.",
-        "it": "Rulli FTMS standard. Non ancora provati."
+        "en": "Standard FTMS trainers. Not tested yet."
       }
     },
     {
+      "id": "wahoo-kickr-ftms",
       "name": {
-        "en": "KICKR (recent firmware)",
-        "it": "KICKR (firmware recente)"
+        "en": "KICKR (recent firmware)"
       },
       "brand": "Wahoo",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "With recent firmware it speaks FTMS. Not tested yet.",
-        "it": "Con firmware recente parla FTMS. Non ancora provato."
+        "en": "With recent firmware it speaks FTMS. Not tested yet."
       }
     },
     {
+      "id": "wahoo-kickr-core",
       "name": "KICKR CORE",
       "brand": "Wahoo",
       "protocol": "FTMS",
       "status": "verified",
       "note": {
-        "en": "Works in the Android app: power, cadence and ERG mode. Confirmed on the KICKR CORE sold with Zwift Ride.",
-        "it": "Funziona nell'app Android: potenza, cadenza e modalità ERG. Confermato sul KICKR CORE venduto con Zwift Ride."
+        "en": "Works in the Android app: power, cadence and ERG mode. Confirmed on the KICKR CORE sold with Zwift Ride."
       }
     },
     {
+      "id": "zwift-hub",
       "name": "Zwift Hub",
       "brand": "Zwift",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "Bluetooth FTMS. Not tested yet.",
-        "it": "FTMS via Bluetooth. Non ancora provato."
+        "en": "Bluetooth FTMS. Not tested yet."
       }
     },
     {
+      "id": "saris-h3-h4",
       "name": "H3, H4",
       "brand": "Saris",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "Standard FTMS trainers. Not tested yet.",
-        "it": "Rulli FTMS standard. Non ancora provati."
+        "en": "Standard FTMS trainers. Not tested yet."
       }
     },
     {
+      "id": "ftms-other",
       "name": {
-        "en": "Other FTMS trainers (Magene, Thinkrider, JetBlack…)",
-        "it": "Altri rulli FTMS (Magene, Thinkrider, JetBlack…)"
+        "en": "Other FTMS trainers (Magene, Thinkrider, JetBlack…)"
       },
       "brand": "",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "Any trainer that advertises the Bluetooth FTMS service should connect. Reports welcome.",
-        "it": "Qualsiasi rullo che espone il servizio Bluetooth FTMS dovrebbe collegarsi. Le segnalazioni sono benvenute."
+        "en": "Any trainer that advertises the Bluetooth FTMS service should connect. Reports welcome."
       }
     },
     {
+      "id": "tacx-fec",
       "name": "Flux, Vortex, Bushido, Genius, Neo, Flow smart",
       "brand": "Tacx",
       "protocol": "Tacx FE-C over BLE",
       "status": "expected",
       "note": {
-        "en": "Also works on models without FTMS. Written and tested only against a simulated trainer, not yet on a real Tacx.",
-        "it": "Funziona anche sui modelli senza FTMS. Scritto e provato solo con un rullo simulato, non ancora su un Tacx vero."
+        "en": "Also works on models without FTMS. Written and tested only against a simulated trainer, not yet on a real Tacx."
       }
     },
     {
+      "id": "wahoo-legacy",
       "name": {
-        "en": "KICKR, SNAP, CORE (older firmware)",
-        "it": "KICKR, SNAP, CORE (firmware meno recente)"
+        "en": "KICKR, SNAP, CORE (older firmware)"
       },
       "brand": "Wahoo",
       "protocol": "Wahoo legacy",
       "status": "expected",
       "note": {
-        "en": "Wahoo's older control protocol. Tested only against a simulated trainer, not yet on a real Wahoo.",
-        "it": "Il vecchio protocollo di controllo Wahoo. Provato solo con un rullo simulato, non ancora su un Wahoo vero."
+        "en": "Wahoo's older control protocol. Tested only against a simulated trainer, not yet on a real Wahoo."
       }
     },
     {
+      "id": "read-only-sensors",
       "name": {
-        "en": "Trainers with a power meter or speed/cadence sensor",
-        "it": "Rulli con misuratore di potenza o sensore di velocità/cadenza"
+        "en": "Trainers with a power meter or speed/cadence sensor"
       },
       "brand": "",
       "protocol": "Cycling Power / Speed & Cadence",
       "status": "expected",
       "note": {
-        "en": "Read-only: Spindro shows power, speed and cadence but cannot change the resistance.",
-        "it": "Sola lettura: Spindro mostra potenza, velocità e cadenza ma non può cambiare la resistenza."
+        "en": "Read-only: Spindro shows power, speed and cadence but cannot change the resistance."
       }
     }
   ],
   "controllers": [
     {
+      "id": "zwift-click",
       "name": "Zwift Click (v2)",
       "brand": "Zwift",
       "protocol": "Zwift BLE",
       "status": "partial",
       "note": {
-        "en": "Only the + and − keys were used on real hardware (a Click that came with a Van Rysel D100). The arrows and A/B/Y/Z follow open-source tables and are not confirmed: the key check in the app lets you verify and map them.",
-        "it": "Solo i tasti + e − sono stati usati su hardware vero (un Click arrivato con un Van Rysel D100). Frecce e A/B/Y/Z seguono tabelle open source e non sono confermati: la verifica tasti dell'app permette di controllarli e associarli."
+        "en": "Only the + and − keys were used on real hardware (a Click that came with a Van Rysel D100). The arrows and A/B/Y/Z follow open-source tables and are not confirmed: the key check in the app lets you verify and map them."
       }
     },
     {
+      "id": "zwift-play-ride",
       "name": "Zwift Play, Zwift Ride",
       "brand": "Zwift",
       "protocol": "Zwift BLE",
       "status": "expected",
       "note": {
-        "en": "Experimental. Written from open-source projects and tested only against simulated devices. Some firmware versions encrypt the buttons, which is not implemented; use the on-screen buttons if nothing happens.",
-        "it": "Sperimentale. Scritto a partire da progetti open source e provato solo con dispositivi simulati. Alcune versioni del firmware cifrano i tasti, cosa non ancora realizzata; se non succede nulla usa i tasti a schermo."
+        "en": "Experimental. Written from open-source projects and tested only against simulated devices. Some firmware versions encrypt the buttons, which is not implemented; use the on-screen buttons if nothing happens."
       }
     },
     {
+      "id": "heart-rate",
       "name": {
-        "en": "Heart rate straps and watches in “broadcast heart rate” mode",
-        "it": "Fasce cardio e orologi in modalità «trasmetti frequenza cardiaca»"
+        "en": "Heart rate straps and watches in “broadcast heart rate” mode"
       },
       "brand": "",
       "protocol": {
-        "en": "Heart Rate (BLE)",
-        "it": "Frequenza cardiaca (BLE)"
+        "en": "Heart Rate (BLE)"
       },
       "status": "expected",
       "note": {
-        "en": "Standard Bluetooth heart rate service.",
-        "it": "Servizio Bluetooth standard per la frequenza cardiaca."
+        "en": "Standard Bluetooth heart rate service."
       }
     }
   ],
   "watches": [
     {
+      "id": "garmin",
       "name": "Garmin (Forerunner, Fenix, Edge, Venu…)",
       "brand": "Garmin",
       "protocol": {
-        "en": "BLE sensor bridge (Android app)",
-        "it": "Ponte sensori BLE (app Android)"
+        "en": "BLE sensor bridge (Android app)"
       },
       "status": "expected",
       "note": {
-        "en": "The phone appears as a power, cadence and speed sensor. Built for Garmin watches, but not tested by us on real hardware, so it is listed as should-work. If the watch is already linked to the phone it may need the steps in the app's help. Android app only.",
-        "it": "Il telefono compare come sensore di potenza, cadenza e velocità. Pensato per gli orologi Garmin, ma non provato da noi su hardware vero, quindi è indicato come «dovrebbe funzionare». Se l'orologio è già associato al telefono possono servire i passi della guida nell'app. Solo app Android."
+        "en": "The phone appears as a power, cadence and speed sensor. Built for Garmin watches, but not tested by us on real hardware, so it is listed as should-work. If the watch is already linked to the phone it may need the steps in the app's help. Android app only."
       }
     },
     {
+      "id": "other-watches",
       "name": "Wahoo ELEMNT, Coros, Suunto, Polar",
       "brand": "",
       "protocol": {
-        "en": "BLE sensor bridge (Android app)",
-        "it": "Ponte sensori BLE (app Android)"
+        "en": "BLE sensor bridge (Android app)"
       },
       "status": "expected",
       "note": {
-        "en": "In theory any device that accepts Bluetooth power sensors. Not tested yet. Android app only.",
-        "it": "In teoria qualsiasi dispositivo che accetta sensori di potenza Bluetooth. Non ancora provati. Solo app Android."
+        "en": "In theory any device that accepts Bluetooth power sensors. Not tested yet. Android app only."
       }
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "_doc": "Tabella della pagina di confronto (/compare/). Ogni cella ha il testo nelle lingue del sito, almeno una fonte (sources: url e, se serve, label) e la data del controllo (checked, AAAA-MM-GG). Per i prodotti degli altri la fonte è una pagina del loro sito (prezzi, requisiti, FAQ, termini) aperta in quella data; per Spindro è un file del repository. Regole: niente a memoria, niente stime; se una cosa non si riesce a verificare sul sito del produttore si scrive che va vista sul loro sito oppure si toglie la riga. I prezzi si riportano nella valuta e per il mercato che la fonte indica. {workouts}, {plans}, {games}, {precacheMB}, {modelsMB} vengono da facts.json. Quando si ricontrolla una cella si aggiorna la sua data; la pagina mostra la più vecchia.",
+  "_doc": "Tabella della pagina di confronto (/compare/). Qui c'è solo l'inglese: ogni voce (label), ogni cella (value) e ogni altra app (text) è { \"en\": … }; le altre lingue mettono le traduzioni nel proprio site/i18n/<lingua>.json, sotto data.compare.rows.<id riga>.label, data.compare.rows.<id riga>.<id prodotto> e data.compare.others.<id>. Una traduzione mancante ripiega sull'inglese e la build lo scrive; tests/site.spec.mjs fallisce. Ogni cella ha almeno una fonte (sources: url e, se serve, label) e la data del controllo (checked, AAAA-MM-GG): fonti e date stanno solo qui, uguali per tutte le lingue. Per i prodotti degli altri la fonte è una pagina del loro sito (prezzi, requisiti, FAQ, termini) aperta in quella data; per Spindro è un file del repository. Regole: niente a memoria, niente stime; se una cosa non si riesce a verificare sul sito del produttore si scrive che va vista sul loro sito oppure si toglie la riga. I prezzi si riportano nella valuta e per il mercato che la fonte indica. {workouts}, {plans}, {games}, {precacheMB}, {modelsMB} vengono da facts.json. Quando si ricontrolla una cella si aggiorna la sua data; la pagina mostra la più vecchia.",
   "products": [
     {
       "id": "spindro",
@@ -26,14 +26,12 @@
     {
       "id": "price",
       "label": {
-        "en": "Price",
-        "it": "Prezzo"
+        "en": "Price"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Free. No subscription, no ads, no in-app purchases.",
-            "it": "Gratis. Nessun abbonamento, nessuna pubblicità, nessun acquisto nell'app."
+            "en": "Free. No subscription, no ads, no in-app purchases."
           },
           "sources": [
             {
@@ -45,8 +43,7 @@
         },
         "zwift": {
           "value": {
-            "en": "19.99 EUR a month or 199.99 EUR a year in the European Union; 19.99 USD or 199.99 USD in the United States. 14-day free trial on the monthly plan. The Zwift Plus membership costs more.",
-            "it": "19,99 EUR al mese o 199,99 EUR all'anno nell'Unione Europea; 19,99 USD o 199,99 USD negli Stati Uniti. Prova gratuita di 14 giorni sul piano mensile. L'abbonamento Zwift Plus costa di più."
+            "en": "19.99 EUR a month or 199.99 EUR a year in the European Union; 19.99 USD or 199.99 USD in the United States. 14-day free trial on the monthly plan. The Zwift Plus membership costs more."
           },
           "sources": [
             {
@@ -57,8 +54,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Free to use, their site says. An optional subscription adds slots for custom workouts and training plans.",
-            "it": "Gratis, dice il loro sito. Un abbonamento facoltativo aggiunge spazi per allenamenti e piani di allenamento personalizzati."
+            "en": "Free to use, their site says. An optional subscription adds slots for custom workouts and training plans."
           },
           "sources": [
             {
@@ -72,8 +68,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "19.99 USD a month or 179.99 USD a year for one rider (their site showed US dollars when we checked). 7-day free trial; after it, limited free riding without a subscription.",
-            "it": "19,99 USD al mese o 179,99 USD all'anno per un ciclista (quando abbiamo controllato il loro sito mostrava i prezzi in dollari USA). Prova gratuita di 7 giorni; dopo, senza abbonamento, si pedala gratis con dei limiti."
+            "en": "19.99 USD a month or 179.99 USD a year for one rider (their site showed US dollars when we checked). 7-day free trial; after it, limited free riding without a subscription."
           },
           "sources": [
             {
@@ -90,14 +85,12 @@
     {
       "id": "account",
       "label": {
-        "en": "Account",
-        "it": "Account"
+        "en": "Account"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "None. Rides and settings stay on your device.",
-            "it": "Nessuno. Uscite e impostazioni restano sul tuo dispositivo."
+            "en": "None. Rides and settings stay on your device."
           },
           "sources": [
             {
@@ -113,8 +106,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Needed: their getting-started guide begins with creating a Zwift account.",
-            "it": "Serve: la loro guida per cominciare parte dalla creazione di un account Zwift."
+            "en": "Needed: their getting-started guide begins with creating a Zwift account."
           },
           "sources": [
             {
@@ -125,8 +117,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Needed: their help has you create an account in the app, then connect the trainer and ride.",
-            "it": "Serve: la loro guida fa creare un account nell'app, poi collegare il rullo e pedalare."
+            "en": "Needed: their help has you create an account in the app, then connect the trainer and ride."
           },
           "sources": [
             {
@@ -137,8 +128,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Needed: their FAQ says you need an account to use it.",
-            "it": "Serve: le loro FAQ dicono che per usarla ci vuole un account."
+            "en": "Needed: their FAQ says you need an account to use it."
           },
           "sources": [
             {
@@ -152,14 +142,12 @@
     {
       "id": "browser",
       "label": {
-        "en": "Runs in the browser",
-        "it": "Gira nel browser"
+        "en": "Runs in the browser"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Yes: Chrome or Edge with Web Bluetooth, nothing to install. There is also an Android app.",
-            "it": "Sì: Chrome o Edge con il Web Bluetooth, senza installare niente. C'è anche un'app Android."
+            "en": "Yes: Chrome or Edge with Web Bluetooth, nothing to install. There is also an Android app."
           },
           "sources": [
             {
@@ -171,8 +159,7 @@
         },
         "zwift": {
           "value": {
-            "en": "No. It is an app for Mac, iOS, Windows, Android and Apple TV. Chrome OS is not supported.",
-            "it": "No. È un'app per Mac, iOS, Windows, Android e Apple TV. Chrome OS non è supportato."
+            "en": "No. It is an app for Mac, iOS, Windows, Android and Apple TV. Chrome OS is not supported."
           },
           "sources": [
             {
@@ -186,8 +173,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "No. It is an app for iOS, Android, Windows, macOS and Apple TV. Its workout builder is a web page.",
-            "it": "No. È un'app per iOS, Android, Windows, macOS e Apple TV. Il suo editor di allenamenti è una pagina web."
+            "en": "No. It is an app for iOS, Android, Windows, macOS and Apple TV. Its workout builder is a web page."
           },
           "sources": [
             {
@@ -201,8 +187,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "No. It is an app for Windows, Mac, iOS, Android and Apple TV. Chromebooks are not supported.",
-            "it": "No. È un'app per Windows, Mac, iOS, Android e Apple TV. I Chromebook non sono supportati."
+            "en": "No. It is an app for Windows, Mac, iOS, Android and Apple TV. Chromebooks are not supported."
           },
           "sources": [
             {
@@ -219,14 +204,12 @@
     {
       "id": "apple",
       "label": {
-        "en": "iPhone, iPad, Apple TV",
-        "it": "iPhone, iPad, Apple TV"
+        "en": "iPhone, iPad, Apple TV"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "No. Their browsers have no Web Bluetooth and there is no iOS app.",
-            "it": "No. I loro browser non hanno il Web Bluetooth e non esiste un'app iOS."
+            "en": "No. Their browsers have no Web Bluetooth and there is no iOS app."
           },
           "sources": [
             {
@@ -238,8 +221,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Yes.",
-            "it": "Sì."
+            "en": "Yes."
           },
           "sources": [
             {
@@ -253,8 +235,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Yes.",
-            "it": "Sì."
+            "en": "Yes."
           },
           "sources": [
             {
@@ -268,8 +249,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Yes.",
-            "it": "Sì."
+            "en": "Yes."
           },
           "sources": [
             {
@@ -286,14 +266,12 @@
     {
       "id": "offline",
       "label": {
-        "en": "Works offline",
-        "it": "Funziona offline"
+        "en": "Works offline"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Yes, after the first load. A game must have been opened once while online. YouTube videos and Strava uploads need a connection.",
-            "it": "Sì, dopo il primo caricamento. Un gioco deve essere stato aperto almeno una volta con la connessione. I video di YouTube e il caricamento su Strava richiedono la connessione."
+            "en": "Yes, after the first load. A game must have been opened once while online. YouTube videos and Strava uploads need a connection."
           },
           "sources": [
             {
@@ -305,8 +283,7 @@
         },
         "zwift": {
           "value": {
-            "en": "No: their FAQ says you need an internet connection to ride.",
-            "it": "No: le loro FAQ dicono che per pedalare serve la connessione a internet."
+            "en": "No: their FAQ says you need an internet connection to ride."
           },
           "sources": [
             {
@@ -317,8 +294,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "It is an online app. Their site says that if the connection drops, the ride goes on in an offline mode.",
-            "it": "È un'app online. Il loro sito dice che, se la connessione cade, l'uscita prosegue in una modalità offline."
+            "en": "It is an online app. Their site says that if the connection drops, the ride goes on in an offline mode."
           },
           "sources": [
             {
@@ -329,8 +305,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "No: their FAQ says you need an internet connection to run the app.",
-            "it": "No: le loro FAQ dicono che per usare l'app serve la connessione a internet."
+            "en": "No: their FAQ says you need an internet connection to run the app."
           },
           "sources": [
             {
@@ -344,14 +319,12 @@
     {
       "id": "hardware",
       "label": {
-        "en": "Computer needed",
-        "it": "Computer richiesto"
+        "en": "Computer needed"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Any computer with Chrome or Edge and Bluetooth. No minimum specification; the 3D games have a quality setting.",
-            "it": "Un computer con Chrome o Edge e il Bluetooth. Nessuna configurazione minima; i giochi in 3D hanno un'impostazione di qualità."
+            "en": "Any computer with Chrome or Edge and Bluetooth. No minimum specification; the 3D games have a quality setting."
           },
           "sources": [
             {
@@ -363,8 +336,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Minimum on Windows: Windows 10 64-bit, Intel Core i3 or AMD Athlon, 8 GB of RAM, a 1 GB graphics card or Intel HD 4000.",
-            "it": "Minimo su Windows: Windows 10 a 64 bit, Intel Core i3 o AMD Athlon, 8 GB di RAM, scheda grafica da 1 GB o Intel HD 4000."
+            "en": "Minimum on Windows: Windows 10 64-bit, Intel Core i3 or AMD Athlon, 8 GB of RAM, a 1 GB graphics card or Intel HD 4000."
           },
           "sources": [
             {
@@ -375,8 +347,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Minimum on Windows: Windows 10 64-bit, Intel Core i3 6th generation or AMD Ryzen 3 3xxx, 8 GB of RAM, Intel UHD 630 or Nvidia GT 710 graphics.",
-            "it": "Minimo su Windows: Windows 10 a 64 bit, Intel Core i3 di sesta generazione o AMD Ryzen 3 3xxx, 8 GB di RAM, grafica Intel UHD 630 o Nvidia GT 710."
+            "en": "Minimum on Windows: Windows 10 64-bit, Intel Core i3 6th generation or AMD Ryzen 3 3xxx, 8 GB of RAM, Intel UHD 630 or Nvidia GT 710 graphics."
           },
           "sources": [
             {
@@ -387,8 +358,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Minimum on Windows: Windows 10 version 21H1, 11th generation Intel Core i3 or Ryzen 5 3500U, 8 GB of RAM, Intel UHD graphics of the 11th generation.",
-            "it": "Minimo su Windows: Windows 10 versione 21H1, Intel Core i3 di undicesima generazione o Ryzen 5 3500U, 8 GB di RAM, grafica Intel UHD di undicesima generazione."
+            "en": "Minimum on Windows: Windows 10 version 21H1, 11th generation Intel Core i3 or Ryzen 5 3500U, 8 GB of RAM, Intel UHD graphics of the 11th generation."
           },
           "sources": [
             {
@@ -402,14 +372,12 @@
     {
       "id": "download",
       "label": {
-        "en": "Download and disk space",
-        "it": "Download e spazio su disco"
+        "en": "Download and disk space"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Nothing to install. The first visit stores about {precacheMB} MB. A game fetches its 3D models the first time you open it; all the models together are about {modelsMB} MB.",
-            "it": "Niente da installare. La prima visita salva circa {precacheMB} MB. Un gioco scarica i suoi modelli 3D la prima volta che lo apri; tutti i modelli insieme sono circa {modelsMB} MB."
+            "en": "Nothing to install. The first visit stores about {precacheMB} MB. A game fetches its 3D models the first time you open it; all the models together are about {modelsMB} MB."
           },
           "sources": [
             {
@@ -421,8 +389,7 @@
         },
         "zwift": {
           "value": {
-            "en": "5 GB of free disk space on a computer, 4 GB on a phone or tablet.",
-            "it": "5 GB di spazio libero su un computer, 4 GB su telefono o tablet."
+            "en": "5 GB of free disk space on a computer, 4 GB on a phone or tablet."
           },
           "sources": [
             {
@@ -433,8 +400,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "8 GB of free space on Windows, at least 10 GB on macOS, 2 GB on Android.",
-            "it": "8 GB di spazio libero su Windows, almeno 10 GB su macOS, 2 GB su Android."
+            "en": "8 GB of free space on Windows, at least 10 GB on macOS, 2 GB on Android."
           },
           "sources": [
             {
@@ -445,8 +411,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "4 GB of free disk space on Windows.",
-            "it": "4 GB di spazio libero su Windows."
+            "en": "4 GB of free disk space on Windows."
           },
           "sources": [
             {
@@ -460,14 +425,12 @@
     {
       "id": "source",
       "label": {
-        "en": "Source code",
-        "it": "Codice sorgente"
+        "en": "Source code"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Open source, AGPL-3.0.",
-            "it": "Open source, AGPL-3.0."
+            "en": "Open source, AGPL-3.0."
           },
           "sources": [
             {
@@ -479,8 +442,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Not open source: the terms of service forbid reverse engineering.",
-            "it": "Non open source: i termini di servizio vietano il reverse engineering."
+            "en": "Not open source: the terms of service forbid reverse engineering."
           },
           "sources": [
             {
@@ -491,8 +453,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Not open source: the terms reserve all rights.",
-            "it": "Non open source: i termini riservano tutti i diritti."
+            "en": "Not open source: the terms reserve all rights."
           },
           "sources": [
             {
@@ -503,8 +464,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Not open source: the terms of use forbid reverse engineering and access to the source code.",
-            "it": "Non open source: i termini d'uso vietano il reverse engineering e l'accesso al codice sorgente."
+            "en": "Not open source: the terms of use forbid reverse engineering and access to the source code."
           },
           "sources": [
             {
@@ -518,14 +478,12 @@
     {
       "id": "files",
       "label": {
-        "en": "Workout and ride files",
-        "it": "File di allenamenti e uscite"
+        "en": "Workout and ride files"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "Imports .zwo workouts. Exports workouts as .zwo or Garmin .fit and rides as .fit. Loads GPX routes.",
-            "it": "Importa allenamenti .zwo. Esporta gli allenamenti in .zwo o .fit per Garmin e le uscite in .fit. Carica percorsi GPX."
+            "en": "Imports .zwo workouts. Exports workouts as .zwo or Garmin .fit and rides as .fit. Loads GPX routes."
           },
           "sources": [
             {
@@ -545,8 +503,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Imports .zwo workouts. Rides can be downloaded as .fit.",
-            "it": "Importa allenamenti .zwo. Le uscite si possono scaricare in .fit."
+            "en": "Imports .zwo workouts. Rides can be downloaded as .fit."
           },
           "sources": [
             {
@@ -560,8 +517,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Its web builder imports workouts from other apps; the page does not list the formats. Rides can be downloaded as .fit.",
-            "it": "Il suo editor web importa allenamenti da altre app; la pagina non elenca i formati. Le uscite si possono scaricare in .fit."
+            "en": "Its web builder imports workouts from other apps; the page does not list the formats. Rides can be downloaded as .fit."
           },
           "sources": [
             {
@@ -575,8 +531,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Imports .mrc, .erg and .zwo workouts. Connects to Strava, Garmin Connect and TrainingPeaks.",
-            "it": "Importa allenamenti .mrc, .erg e .zwo. Si collega a Strava, Garmin Connect e TrainingPeaks."
+            "en": "Imports .mrc, .erg and .zwo workouts. Connects to Strava, Garmin Connect and TrainingPeaks."
           },
           "sources": [
             {
@@ -593,14 +548,12 @@
     {
       "id": "workouts",
       "label": {
-        "en": "Workouts and plans",
-        "it": "Allenamenti e piani"
+        "en": "Workouts and plans"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "{workouts} workouts and {plans} multi-week plans, plus an editor.",
-            "it": "{workouts} allenamenti e {plans} piani di più settimane, più un editor."
+            "en": "{workouts} workouts and {plans} multi-week plans, plus an editor."
           },
           "sources": [
             {
@@ -616,8 +569,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Over 1,000 workouts, their site says.",
-            "it": "Oltre 1.000 allenamenti, dice il loro sito."
+            "en": "Over 1,000 workouts, their site says."
           },
           "sources": [
             {
@@ -628,8 +580,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "A workout library, custom workouts and training plans.",
-            "it": "Una libreria di allenamenti, allenamenti personalizzati e piani di allenamento."
+            "en": "A workout library, custom workouts and training plans."
           },
           "sources": [
             {
@@ -643,8 +594,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Workouts and multi-week training plans designed by coaches, their FAQ says.",
-            "it": "Allenamenti e piani di più settimane preparati da allenatori, dicono le loro FAQ."
+            "en": "Workouts and multi-week training plans designed by coaches, their FAQ says."
           },
           "sources": [
             {
@@ -658,14 +608,12 @@
     {
       "id": "world",
       "label": {
-        "en": "Other riders, worlds, video",
-        "it": "Altri ciclisti, mondi, video"
+        "en": "Other riders, worlds, video"
       },
       "cells": {
         "spindro": {
           "value": {
-            "en": "You ride alone. {games} single-player games in 3D, GPX routes, and YouTube or your own videos at your speed.",
-            "it": "Pedali da solo. {games} giochi in 3D per un giocatore, percorsi GPX e video di YouTube o tuoi alla tua velocità."
+            "en": "You ride alone. {games} single-player games in 3D, GPX routes, and YouTube or your own videos at your speed."
           },
           "sources": [
             {
@@ -681,8 +629,7 @@
         },
         "zwift": {
           "value": {
-            "en": "Yes: a multiplayer online game where you ride, race and train across 12 virtual worlds.",
-            "it": "Sì: un gioco online multigiocatore in cui pedali, gareggi e ti alleni in 12 mondi virtuali."
+            "en": "Yes: a multiplayer online game where you ride, race and train across 12 virtual worlds."
           },
           "sources": [
             {
@@ -696,8 +643,7 @@
         },
         "mywhoosh": {
           "value": {
-            "en": "Yes: a virtual world with online events and free-to-enter races.",
-            "it": "Sì: un mondo virtuale con eventi online e gare a iscrizione gratuita."
+            "en": "Yes: a virtual world with online events and free-to-enter races."
           },
           "sources": [
             {
@@ -708,8 +654,7 @@
         },
         "rouvy": {
           "value": {
-            "en": "Yes: real video of routes filmed on location, with the resistance following the gradient of the route, plus group rides and races.",
-            "it": "Sì: video reali di percorsi ripresi sul posto, con la resistenza che segue la pendenza del percorso, più uscite di gruppo e gare."
+            "en": "Yes: real video of routes filmed on location, with the resistance following the gradient of the route, plus group rides and races."
           },
           "sources": [
             {
@@ -726,11 +671,11 @@
   ],
   "others": [
     {
+      "id": "trainerday",
       "name": "TrainerDay",
       "url": "https://trainerday.com/",
       "text": {
-        "en": "A workout and training plan app. Its Google Play page speaks of more than 20,000 cycling workouts. We could not open its pricing page when we checked, so for plans and prices see their site.",
-        "it": "Un'app di allenamenti e piani di allenamento. La sua pagina su Google Play parla di oltre 20.000 allenamenti per il ciclismo. Quando abbiamo controllato non siamo riusciti ad aprire la pagina dei prezzi: per piani e prezzi guarda il loro sito."
+        "en": "A workout and training plan app. Its Google Play page speaks of more than 20,000 cycling workouts. We could not open its pricing page when we checked, so for plans and prices see their site."
       },
       "sources": [
         {
@@ -740,11 +685,11 @@
       "checked": "2026-12-03"
     },
     {
+      "id": "breakaway",
       "name": "BreakAway: Indoor Training",
       "url": "https://apps.apple.com/us/app/id1541280053",
       "text": {
-        "en": "An app for iPhone, iPad, Apple Watch and Macs with Apple silicon. Its App Store page says it is free with in-app purchases and needs no account and no signup.",
-        "it": "Un'app per iPhone, iPad, Apple Watch e Mac con chip Apple. La sua pagina sull'App Store dice che è gratuita con acquisti in-app e che non richiede account né registrazione."
+        "en": "An app for iPhone, iPad, Apple Watch and Macs with Apple silicon. Its App Store page says it is free with in-app purchases and needs no account and no signup."
       },
       "sources": [
         {
@@ -754,11 +699,11 @@
       "checked": "2026-12-03"
     },
     {
+      "id": "qz",
       "name": "QZ (qdomyos-zwift)",
       "url": "https://www.qzfitness.com/",
       "text": {
-        "en": "An open-source app (GPL-3.0) that connects bikes, treadmills, rowers and ellipticals to training apps such as Zwift and Peloton.",
-        "it": "Un'app open source (GPL-3.0) che collega bici, tapis roulant, vogatori ed ellittiche ad app di allenamento come Zwift e Peloton."
+        "en": "An open-source app (GPL-3.0) that connects bikes, treadmills, rowers and ellipticals to training apps such as Zwift and Peloton."
       },
       "sources": [
         {

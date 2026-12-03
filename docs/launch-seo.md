@@ -45,4 +45,4 @@ They answer from their own web searches (ChatGPT also uses Bing, Gemini uses Goo
 
 ## Keeping the pages honest
 
-The guides are the first thing a stranger reads about Spindro. Whenever a device is really tested, change `site/data/compatibility.json` (status `reported` or `verified`) and update the matching guide in `site/blog/` in both languages. The trainers guide is generated from that file, so it follows automatically. Never write "verified" for hardware nobody has ridden.
+The guides are the first thing a stranger reads about Spindro. Whenever a device is really tested, change `site/data/compatibility.json` (status `reported` or `verified`) and update the matching guide in `site/blog/` in every language it exists in. The trainers guide is generated from that file, so it follows automatically. Never write "verified" for hardware nobody has ridden.
