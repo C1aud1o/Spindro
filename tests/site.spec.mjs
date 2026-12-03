@@ -254,6 +254,10 @@ test('the numbers quoted about the app match the code', () => {
   const home = JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8')).home;
   expect(home.stages[1].rows[0][1]).toBe(`${real.workouts}, from ${Math.round(real.shortest)} to ${Math.round(real.longest)} minutes`);
   expect(home.stages[1].rows[1][1]).toMatch(new RegExp(`^${real.plans},`)); expect([Math.min(...real.weeks), Math.max(...real.weeks)]).toEqual([3, 8]);
+  // Android: minSdkVersion in android/variables.gradle; the texts say "Android 6.0", which is API level 23
+  expect(facts.androidMinSdk, 'minSdkVersion').toBe(Number(readFileSync(join(root, 'android/variables.gradle'), 'utf8').match(/minSdkVersion\s*=\s*(\d+)/)[1]));
+  expect(facts.androidMinSdk, 'the texts name Android 6.0: change them together with the API level').toBe(23);
+  for (const l of cfg.langs) expect(JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).app.hardware, l).toMatch(/Android 6\.0 .*\{androidMinSdk\}/);
   for (const k of Object.keys(facts).filter((x) => x !== '_doc')) expect(typeof facts[k], k).toBe('number');
 });
 
@@ -344,18 +348,48 @@ test('search-engine verification tags come from config.json, and are absent whil
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
-// Assistenti AI: llms.txt esiste, ogni link punta a una pagina costruita, robots.txt li lascia leggere tutto tranne la beta.
+// Assistenti AI: llms.txt è l'indice, llms-full.txt i fatti e il testo delle guide; ogni link punta a una pagina costruita, robots.txt li lascia leggere tutto tranne la beta.
+const builtFile = (href) => { const path = href.replace(`${SITE}/`, ''); return path === '' ? 'index.html' : path.endsWith('/') ? `${path}index.html` : path; };
 test('llms.txt lists only pages that exist, and robots.txt lets AI crawlers in except on /beta/', () => {
   const read = (f) => readFileSync(join(dist, f), 'utf8');
   const llms = read('llms.txt');
-  expect(llms.startsWith('# Spindro')).toBe(true);
-  for (const [, href] of llms.matchAll(/\]\((https:\/\/spindro\.fit\/[^)]*)\)/g)) {
-    const path = href.replace('https://spindro.fit/', '');
-    if (/^(app|beta)\//.test(path)) continue; // l'app e l'APK non fanno parte del sito costruito
-    const file = path === '' ? 'index.html' : path.endsWith('/') ? `${path}index.html` : path;
-    expect(existsSync(join(dist, file)), `${href} exists in the built site`).toBe(true);
+  expect(llms.startsWith('# Spindro\n\n> ')).toBe(true);
+  const links = [...llms.matchAll(/\]\((https:\/\/spindro\.fit\/[^)]*)\)/g)].map((m) => m[1]);
+  for (const href of links) {
+    if (/^https:\/\/spindro\.fit\/(app|beta)\//.test(href)) continue; // l'app e l'APK non fanno parte del sito costruito
+    expect(existsSync(join(dist, builtFile(href))), `${href} exists in the built site`).toBe(true);
   }
-  expect(read('llms-full.txt')).not.toMatch(/^:::/m);
+  for (const p of ['/llms-full.txt', '/compatibility/', '/developers/', '/privacy/', '/it/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/it/blog/zwift-click-without-zwift/']) expect(links, p).toContain(SITE + p);
+  expect(llms).toContain(cfg.github); expect(llms).toContain('AGPL-3.0');
+  // what is verified is read from compatibility.json, not written by hand (it once said "only the Van Rysel D100" after a second trainer was verified)
+  const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
+  const verified = data.trainers.filter((r) => r.status === 'verified').map((r) => `${nameOf(r, 'en')} (${r.brand})`).join(', ');
+  expect(llms).toContain(`Trainers verified on real hardware: ${verified}.`); expect(llms).not.toMatch(/Only the Van Rysel/);
   const robots = read('robots.txt');
   for (const bot of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Google-Extended', 'PerplexityBot']) expect(robots).toContain(`User-agent: ${bot}\nAllow: /\nDisallow: /beta/`);
+});
+
+test('llms-full.txt states the facts of the site texts and data, with nothing left to fill in', () => {
+  const full = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
+  const t = JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8'));
+  const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
+  const fill = (x) => x.replace(/\{(\w+)\}/g, (m, k) => (k in facts ? facts[k] : m));
+  expect(full.startsWith('# Spindro')).toBe(true);
+  for (const h of ['## What Spindro is', '## Where it runs', '## Trainer protocols', '## Hardware and how sure we are', '## Features', '## Limits', '## Who it suits', '## Questions and answers']) expect(full, h).toContain(`\n${h}\n`);
+  for (const f of t.app.features) expect(full, f).toContain(`- ${fill(f)}\n`);
+  for (const f of t.app.limits) expect(full, f).toContain(`- ${fill(f).split('{verified}')[0]}`);
+  for (const f of t.app.uses) expect(full, f).toContain(`- ${fill(f)}\n`);
+  expect(full).toContain(fill(t.app.hardware)); expect(full).toContain(t.app.disambiguation);
+  for (const q of t.home.faq) expect(full, q.q).toContain(`### ${q.q}\n${q.a}`);
+  for (const r of [...data.trainers, ...data.controllers, ...data.watches]) expect(full, nameOf(r, 'en')).toContain(`- ${nameOf(r, 'en')}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${nameOf(r, 'en', 'protocol')}. Status: ${t.compat.status[r.status]}. ${r.note.en}`);
+  expect((full.match(/Status: Verified\./g) || []).length).toBe([...data.trainers, ...data.controllers, ...data.watches].filter((r) => r.status === 'verified').length);
+  for (const proto of ['FTMS', 'Tacx FE-C over Bluetooth', 'Wahoo legacy']) expect(full).toContain(proto);
+  expect(full).toContain('Licence: GNU AGPL-3.0'); expect(full).toContain(cfg.github);
+  for (const p of posts().filter((x) => x.lang === 'en')) expect(full, p.slug).toContain(`## Guide: ${p.meta.title}\n\nSource: ${SITE}/blog/${p.slug}/`);
+  // nothing unfinished: no build directive, no placeholder, no site-relative link, no image syntax
+  expect(full).not.toMatch(/^:::/m); expect(full).not.toMatch(/\{\w+\}/); expect(full).not.toMatch(/\]\(\//); expect(full).not.toMatch(/!\[/); expect(full).not.toMatch(/undefined|\[object/);
+  for (const [, href] of full.matchAll(/\]\((https:\/\/spindro\.fit\/[^)#]*)(?:#[^)]*)?\)/g)) {
+    if (/^https:\/\/spindro\.fit\/(app|beta)\//.test(href)) continue;
+    expect(existsSync(join(dist, builtFile(href))), `${href} exists in the built site`).toBe(true);
+  }
 });

@@ -30,7 +30,7 @@
       "{workouts} built-in structured workouts in percent of FTP, including an FTP ramp test",
       "{plans} multi-week training plans",
       "Workout editor, .zwo import, export to .zwo and to Garmin workout .fit",
-      "{games} 3D games that are structured workouts",
+      "{games} games in 3D that are structured workouts",
       "GPX routes: the slope follows the course",
       "A YouTube video or a video file of your own that plays at your riding speed",
       "Ride history with power records, .fit export and optional Strava upload",
@@ -40,7 +40,26 @@
       "Works offline after the first load",
       "No account, no subscription, no ads",
       "{appLanguages} languages: English, Italian, French, Spanish, German"
-    ]
+    ],
+    "limits": [
+      "No iPhone or iPad: their browsers have no Web Bluetooth, and there is no Spindro app for iOS.",
+      "No multiplayer and no online world: you ride on your own.",
+      "No Firefox, and no Safari on Mac: they have no Web Bluetooth. Use Chrome or Edge.",
+      "Tested on real hardware so far: {verified}. Other trainers are expected to work, but nobody has verified them.",
+      "Tacx FE-C and Wahoo legacy support has been tested only against a simulated trainer.",
+      "On a Zwift Click only the + and − keys were tested on real hardware. Zwift Play and Ride support is experimental.",
+      "The watch broadcast on Android has not been verified on a real watch."
+    ],
+    "limitNoPlay": "The Android app is not on Google Play yet: you install the APK.",
+    "uses": [
+      "You want ERG workouts, virtual gears or a free ride without an account and without a subscription.",
+      "You want to open a page and ride: it runs in Chrome or Edge, with nothing to install on the computer.",
+      "Your connection is slow or missing where you train: once loaded, the app works offline.",
+      "You have a Van Rysel D100 or another FTMS trainer, perhaps with a Zwift Click, and you do not want the Zwift app.",
+      "You want short sessions that are still a workout: the games last 5, 10 or 20 minutes.",
+      "You want to read or change the code: it is AGPL-3.0."
+    ],
+    "hardware": "Spindro is a static web page that runs in Chrome or Edge with Web Bluetooth: there is nothing to install and no published minimum specification. Rides and workouts are ordinary web pages; the 3D games are the heaviest part and have a quality setting (auto, low, medium, high). We have not measured it on specific old computers. The Android app needs Android 6.0 or later (API level {androidMinSdk})."
   },
   "home": {
     "title": "Free indoor cycling app for smart trainers – Spindro",

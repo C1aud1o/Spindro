@@ -292,6 +292,10 @@ function shotImg(key, lang, alt, { eager = false } = {}) {
  *  Il nome è «Spindro» e basta: altri prodotti e account si chiamano così, quindi categoria, descrizione breve, licenza e repository dicono di quale si parla.
  *  featureList viene da app.features dei testi (gli stessi elenchi che si leggono nella pagina di confronto e in llms-full.txt). */
 const appFeatures = (lang) => T[lang].app.features.map(fill);
+/** Limiti, usi adatti e nota sull'hardware: gli stessi testi per la pagina di confronto e per llms-full.txt. I rulli verificati vengono da compatibility.json. */
+const verifiedNames = (lang) => compat.trainers.filter((r) => r.status === 'verified').map((r) => `${loc(r.name, lang)}${r.brand ? ` (${r.brand})` : ''}`).join(', ');
+const appLimits = (lang) => [...T[lang].app.limits.map((x) => fill(x).replace('{verified}', verifiedNames(lang))), ...(cfg.playStoreLive ? [] : [T[lang].app.limitNoPlay])];
+const appUses = (lang) => T[lang].app.uses.map(fill);
 const orgRef = () => ({ '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/` });
 const appLd = (lang, description) => ({
   '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#app`, name: 'Spindro', alternateName: ['Spindro: Smart Trainer Cycling', 'Spindro.fit'],
@@ -458,35 +462,106 @@ writeFileSync(join(out, 'sitemap.xml'), sitemap);
 const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'PerplexityBot', 'Bingbot'];
 writeFileSync(join(out, 'robots.txt'), `${['*', ...AI_BOTS].map((u) => `User-agent: ${u}\nAllow: /\nDisallow: /beta/\n`).join('\n')}\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
-// llms.txt (formato llmstxt.org): cos'è Spindro in poche righe e dove trovare il resto, per gli assistenti AI che leggono il sito
+// llms.txt (formato llmstxt.org): cos'è Spindro in poche righe e dove trovare il resto, per gli assistenti AI che leggono il sito.
+// llms-full.txt: fatti brevi e citabili (identità, dove gira, protocolli, hardware verificato, funzioni, limiti, a chi serve, domande), poi il testo delle guide.
+// Tutto viene dagli stessi dati e testi delle pagine (i18n, compatibility.json, facts.json): niente è riscritto a mano qui sotto, tranne le frasi di raccordo.
 {
   const en = T.en || T[cfg.defaultLang];
-  const plain = (txt) => txt.replace(/^:::.*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\n{3,}/g, '\n\n').trim();
-  const postLinks = (lang) => POSTS[lang].map((p) => `- [${p.meta.title}](${abs(pageUrl(lang, `blog/${p.slug}`))}): ${p.meta.description}`).join('\n');
+  const page = (l, slug) => abs(pageUrl(l, slug));
+  const postLinks = (lang) => POSTS[lang].map((p) => `- [${p.meta.title}](${page(lang, `blog/${p.slug}`)}): ${p.meta.description}`).join('\n');
+  const st = en.compat.status;
+  const verified = verifiedNames('en');
   const llms = `# Spindro
 
 > ${en.home.description}
 
-Spindro is free and open source (AGPL-3.0). It runs in Chrome or Edge on Android, Windows, macOS and Linux, and as an Android app; iPhone and iPad browsers have no Web Bluetooth, so they are not supported. No account and no subscription are needed. Only the Van Rysel D100 trainer and the + and - keys of a Zwift Click v2 have been tested on real hardware; other FTMS, Tacx FE-C and Wahoo trainers are expected to work but are not verified.
+${en.app.disambiguation} It is free and open source (AGPL-3.0), with no account and no subscription. The web app runs in Chrome or Edge on Android, Windows, macOS, Linux and ChromeOS; there is also an Android app. iPhone and iPad are not supported, because their browsers have no Web Bluetooth. Trainers verified on real hardware: ${verified}. Other FTMS, Tacx FE-C and Wahoo trainers are expected to work but are not verified.
 
 ## Use it
 - [Web app](${abs(cfg.appPath)}): open it in Chrome or Edge and connect the trainer over Bluetooth
 - [Android app (APK)](${cfg.apk})
-- [Compatible trainers and controllers](${abs(pageUrl('en', 'compatibility'))})
 - [Source code](${cfg.github})
+
+## Facts
+- [Facts about Spindro](${SITE_URL}/llms-full.txt): what it is, where it runs, protocols, verified hardware, features, limits and who it suits, in short sentences, followed by the full text of the guides
+- [Compatible trainers, controllers and watches](${page('en', 'compatibility')}): what is verified on real hardware and what is only expected to work
+- [Build a game](${page('en', 'developers')}): how to add a game to Spindro
+- [Privacy policy](${page('en', 'privacy')})
+- [Licences](${page('en', 'licenses')})
 
 ## Guides and articles (English)
 ${postLinks('en')}
-
-## Guide e articoli (italiano)
+${T.it ? `
+## Italiano
+- [Spindro in italiano](${page('it')})
+- [${T.it.compat.h1}](${page('it', 'compatibility')})
 ${postLinks('it')}
-
+` : ''}
 ## Optional
-- [Privacy policy](${abs(pageUrl('en', 'privacy'))})
-- [Full text of the guides](${SITE_URL}/llms-full.txt)
+- [Terms](${page('en', 'terms')})
+- [Trademark notice](${page('en', 'trademarks')})
 `;
   writeFileSync(join(out, 'llms.txt'), llms);
-  const full = [`# Spindro: full text of the guides (English)\n\n> ${en.home.description}\n`, ...POSTS.en.map((p) => `\n## ${p.meta.title}\n\nSource: ${abs(pageUrl('en', `blog/${p.slug}`))}\n\n${plain(p.body)}\n`)].join('');
+
+  // ---- llms-full.txt ----
+  const bullets = (a) => a.map((x) => `- ${x}`).join('\n');
+  const row = (r) => `- ${loc(r.name, 'en')}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${loc(r.protocol, 'en')}. Status: ${st[r.status]}. ${r.note.en}`;
+  // testo degli articoli: senza direttive e immagini, titoli interni scalati di un livello (il titolo dell'articolo è ##), link interni resi assoluti
+  const plain = (txt) => txt.replace(/^:::.*$/gm, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/^(#{2,5}) /gm, '#$1 ').replace(/\]\(\//g, `](${SITE_URL}/`).replace(/\n{3,}/g, '\n\n').trim();
+  const full = `# Spindro: facts and full text of the guides
+
+> ${en.home.description}
+
+This file is generated with the website from the same texts and data as its pages. Website: ${SITE_URL}/. Short index: ${SITE_URL}/llms.txt.
+
+## What Spindro is
+- ${en.app.disambiguation}
+- Website: ${SITE_URL}/. Web app: ${abs(cfg.appPath)}. Android app (APK): ${cfg.apk}.
+- Price: free. No subscription, no ads, no in-app purchases.
+- Account: none. Rides, records and settings stay on your device.
+- Licence: GNU AGPL-3.0. Source code: ${cfg.github}
+- App languages: English, Italian, French, Spanish, German. Website languages: ${cfg.langs.map((l) => T[l].langName).join(', ')}.
+- ${en.footer.trademark}
+
+## Where it runs
+${bullets(en.compat.connect.map(([k, v]) => `${k}: ${v}`))}
+- ${fill(en.app.hardware)}
+
+## Trainer protocols
+Spindro picks the protocol on its own, in this order:
+1. FTMS (Bluetooth Fitness Machine Service): the standard used by most recent smart trainers.
+2. Tacx FE-C over Bluetooth: for trainers without FTMS.
+3. Wahoo legacy: Wahoo's older control protocol.
+4. Cycling Power or Speed & Cadence: read-only, Spindro shows the data but cannot change the resistance.
+
+## Hardware and how sure we are
+Labels: ${['verified', 'partial', 'expected', 'reported'].map((k) => `"${st[k]}" = ${en.compat.statusDesc[k]}`).join(' ')}
+
+### Smart trainers and sensors
+${compat.trainers.map(row).join('\n')}
+
+### Controllers and heart rate
+${compat.controllers.map(row).join('\n')}
+
+### Watches and bike computers
+${compat.watches.map(row).join('\n')}
+
+${en.compat.note}
+
+## Features
+${bullets(appFeatures('en'))}
+
+## Limits
+${bullets(appLimits('en'))}
+
+## Who it suits
+${bullets(appUses('en'))}
+
+## Questions and answers
+${en.home.faq.map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}
+
+The rest of this file is the full text of the guides and articles, in English.
+${POSTS.en.map((p) => `\n## Guide: ${p.meta.title}\n\nSource: ${page('en', `blog/${p.slug}`)}\n\n${plain(p.body)}\n`).join('')}`;
   writeFileSync(join(out, 'llms-full.txt'), full);
 }
 

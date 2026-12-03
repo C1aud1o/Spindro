@@ -40,7 +40,26 @@
       "Funziona offline dopo il primo caricamento",
       "Nessun account, nessun abbonamento, nessuna pubblicità",
       "{appLanguages} lingue: inglese, italiano, francese, spagnolo, tedesco"
-    ]
+    ],
+    "limits": [
+      "Niente iPhone e iPad: i loro browser non hanno il Web Bluetooth e non esiste un'app Spindro per iOS.",
+      "Niente multigiocatore e nessun mondo online: pedali per conto tuo.",
+      "Niente Firefox e niente Safari su Mac: non hanno il Web Bluetooth. Usa Chrome o Edge.",
+      "Provati finora su hardware vero: {verified}. Gli altri rulli dovrebbero funzionare, ma nessuno li ha verificati.",
+      "Il supporto a Tacx FE-C e Wahoo legacy è stato provato solo con un rullo simulato.",
+      "Di uno Zwift Click sono stati provati su hardware vero solo i tasti + e −. Il supporto a Zwift Play e Ride è sperimentale.",
+      "La trasmissione all'orologio su Android non è stata verificata su un orologio vero."
+    ],
+    "limitNoPlay": "L'app Android non è ancora su Google Play: si installa l'APK.",
+    "uses": [
+      "Vuoi allenamenti in ERG, il cambio virtuale o un giro libero senza account e senza abbonamento.",
+      "Vuoi aprire una pagina e pedalare: gira in Chrome o Edge, senza installare niente sul computer.",
+      "Dove ti alleni la connessione è lenta o non c'è: una volta caricata, l'app funziona offline.",
+      "Hai un Van Rysel D100 o un altro rullo FTMS, magari con uno Zwift Click, e non vuoi l'app Zwift.",
+      "Vuoi sessioni brevi che restano un allenamento: i giochi durano 5, 10 o 20 minuti.",
+      "Vuoi leggere o modificare il codice: è AGPL-3.0."
+    ],
+    "hardware": "Spindro è una pagina web statica che gira in Chrome o Edge con il Web Bluetooth: non c'è niente da installare e non esiste una configurazione minima dichiarata. Uscite e allenamenti sono normali pagine web; i giochi in 3D sono la parte più pesante e hanno un'impostazione di qualità (automatica, bassa, media, alta). Non l'abbiamo misurata su computer vecchi specifici. L'app Android richiede Android 6.0 o successivo (livello API {androidMinSdk})."
   },
   "home": {
     "title": "App gratuita per indoor cycling con rullo smart – Spindro",

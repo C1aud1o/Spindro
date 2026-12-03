@@ -1,8 +1,9 @@
 {
-  "_doc": "Numeri dell'app citati nei testi del sito come {workouts}, {plans}… (site/i18n/*.json, chiavi app.* e compare.*). Non si scrivono a mano nei testi: tests/site.spec.mjs li confronta con il codice (js/workouts.js, js/plans.js, js/games/registry.js, js/gears.js, js/i18n.js) e fallisce se non coincidono.",
+  "_doc": "Numeri dell'app citati nei testi del sito come {workouts}, {plans}… (site/i18n/*.json, chiavi app.* e compare.*). Non si scrivono a mano nei testi: tests/site.spec.mjs li confronta con il codice (js/workouts.js, js/plans.js, js/games/registry.js, js/gears.js, js/i18n.js, android/variables.gradle) e fallisce se non coincidono.",
   "workouts": 34,
   "plans": 4,
   "games": 6,
   "gears": 24,
-  "appLanguages": 5
+  "appLanguages": 5,
+  "androidMinSdk": 23
 }
