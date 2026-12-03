@@ -234,7 +234,7 @@ test('HowTo structured data comes from the numbered steps on the page, and only 
     ['/blog/which-smart-trainers-work-with-spindro/', 'how-to-find-out-which-protocol-your-trainer-uses'], ['/it/blog/which-smart-trainers-work-with-spindro/', 'come-scoprire-quale-protocollo-usa-il-tuo-rullo']]) {
     const d = ldOf(pages[url], 'HowTo'); expect(d, `${url}: HowTo`).toBeTruthy(); expect(d.url, url).toBe(`${SITE}${url}#${id}`); expect(d.step.length, url).toBe(4);
   }
-  expect(count).toBe(6);
+  expect(count).toBe(6 + 2 * P2_GUIDES.reduce((n, g) => n + g.howTo.length, 0)); // the six above, and the numbered sections of the practical guides (end of this file) in both languages
 });
 
 // The numbers the site quotes about the app live in site/data/facts.json; here they are counted again from the app's own code.
@@ -660,3 +660,80 @@ test('comparison table on a desktop: all the columns fit, nothing scrolls and no
     }
   } finally { await close(); }
 });
+
+// ---------- Practical guides: .zwo player and .fit export, video rides and GPX routes, FTP ramp test ----------
+// They are checked like the earlier guides (both languages, structured data, pictures, links) and, because every sentence in them
+// says what the app does, against the app itself: the labels they quote are the strings of locales/<lang>.json (the same key in
+// both languages) and the numbers they state are read again from js/. When the app changes, these tests name the guide to update.
+// howTo: [anchor in English, anchor in Italian, number of steps] for every "## heading" followed by a numbered list.
+const P2_GUIDES = [
+];
+const p2Url = (g, lang) => `${lang === 'en' ? '' : '/it'}/blog/${g.slug}/`;
+// what a reader sees of the guide itself: the article without the "try it" box and the cards of the other articles
+const p2Text = (g, lang) => { const html = pages[p2Url(g, lang)]; return visibleText(html.slice(html.indexOf('<article'), html.indexOf('<aside class="try">'))); };
+
+test('practical guides: both languages, structured data, pictures, links to home, comparison, compatibility and another guide, and a place in every list', () => {
+  const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8'), llms = readFileSync(join(dist, 'llms.txt'), 'utf8'), full = readFileSync(join(dist, 'llms-full.txt'), 'utf8');
+  for (const g of P2_GUIDES) for (const lang of ['en', 'it']) {
+    const p = lang === 'en' ? '' : '/it'; const url = p2Url(g, lang); const html = pages[url]; expect(html, url).toBeTruthy();
+    const post = posts().find((x) => x.slug === g.slug && x.lang === lang);
+    expect(post.meta.kind, url).toBe('guide');
+    expect(post.meta.title.length, `${url}: title of about 60 characters`).toBeLessThanOrEqual(65);
+    expect(post.meta.description.length, `${url}: description of about 155 characters`).toBeGreaterThanOrEqual(120); expect(post.meta.description.length, `${url}: description of about 155 characters`).toBeLessThanOrEqual(180);
+    // structured data: the article, the app, the questions and one HowTo per numbered section, with the anchors of the page
+    for (const type of ['Article', 'SoftwareApplication', 'FAQPage']) expect(ldOf(html, type), `${url}: ${type}`).toBeTruthy();
+    expect(ldOf(html, 'FAQPage').mainEntity.length, `${url}: questions`).toBeGreaterThanOrEqual(3);
+    const how = ldAll(html, 'HowTo'); expect(how.length, `${url}: HowTo`).toBe(g.howTo.length);
+    g.howTo.forEach(([en, it, steps], i) => { expect(how[i].url, url).toBe(`${SITE}${url}#${lang === 'en' ? en : it}`); expect(how[i].step.length, `${url}: steps of ${en}`).toBe(steps); });
+    // pictures: screenshots of the app in the language of the page, within the size the screenshot script keeps
+    const main = html.slice(html.indexOf('<article'), html.indexOf('</article>')); const body = main.slice(0, main.indexOf('<aside class="try">'));
+    for (const shot of g.shots) {
+      expect(body, `${url}: picture ${shot}`).toContain(`<img src="/assets/shots/${shot}-${lang}.webp"`);
+      expect(statSync(join(root, 'site/assets/shots', `${shot}-${lang}.webp`)).size, `${shot}-${lang}.webp`).toBeLessThanOrEqual(120 * 1024);
+    }
+    expect(ldOf(html, 'Article').image, url).toBe(`${SITE}/assets/shots/${g.shots[0]}-${lang}.webp`);
+    // links in the text: home, comparison, compatibility, the app, another article; the Android download is in the box under it
+    const hrefs = tags(body, 'a').map((a) => a.href).filter(Boolean);
+    for (const h of [`${p}/`, `${p}/compare/`, `${p}/compatibility/`, '/app/']) expect(hrefs, `${url}: link to ${h}`).toContain(h);
+    expect(hrefs.some((h) => h.startsWith(`${p}/blog/`) && !h.includes(g.slug)), `${url}: link to another article`).toBe(true);
+    expect(tags(main, 'a').some((a) => (a.href || '').endsWith('.apk')), `${url}: Android download`).toBe(true);
+    expect([...html.matchAll(/<link rel="alternate" hreflang="(en|it|x-default)"/g)].length, url).toBe(3);
+    const text = visibleText(body);
+    expect(text, `${url}: em dash`).not.toContain('—'); expect(text, url).not.toMatch(/\{\w+\}|undefined|\[object/);
+    // listed wherever guides are listed, by title, and in the sitemap and the files for AI assistants
+    for (const u of [`${p}/`, `${p}/compatibility/`, `${p}/compare/`, `${p}/blog/`]) expect(pages[u], `${u} lists ${g.slug}`).toContain(`<a href="${url}">${escHtml(post.meta.title)}</a>`);
+    expect(sm, url).toContain(`<loc>${SITE}${url}</loc>`); expect(llms, url).toContain(`- [${post.meta.title}](${SITE}${url})`);
+    if (lang === 'en') expect(full, url).toContain(`## Guide: ${post.meta.title}\n\nSource: ${SITE}${url}`);
+  }
+});
+
+test('practical guides: every app label they quote is the exact string the app shows, in both languages', () => {
+  const app = readFileSync(join(root, 'js/app.js'), 'utf8');
+  for (const lang of ['en', 'it']) {
+    const dict = JSON.parse(readFileSync(join(root, `locales/${lang}.json`), 'utf8'));
+    for (const g of P2_GUIDES) {
+      const text = p2Text(g, lang);
+      for (const key of g.labels) {
+        const label = String(dict[key] ?? '').split('{')[0].trim(); // a label with a value in it ("Imported: {name}") is quoted up to the value
+        expect(label.length, `${key} in locales/${lang}.json`).toBeGreaterThan(1);
+        expect(text, `${p2Url(g, lang)}: the label "${label}" (${key})`).toContain(label);
+      }
+      for (const literal of g.literals || []) { expect(app, `js/app.js: ${literal}`).toContain(`>${literal}</button>`); expect(text, `${p2Url(g, lang)}: ${literal}`).toContain(literal); }
+    }
+  }
+});
+
+// The numbers and limits a guide states are read again from the code, one test per guide.
+const p2Src = (f) => readFileSync(join(root, f), 'utf8');
+const p2Num = (text, re, what) => { const m = text.match(re); expect(m, what).toBeTruthy(); return Number(m[1]); };
+const p2Pct = (x) => Math.round(Number(x) * 100);
+const p2Guide = (slug) => { const g = P2_GUIDES.find((x) => x.slug === slug); expect(g, slug).toBeTruthy(); return g; };
+const p2Says = (g, list) => { for (const lang of ['en', 'it']) { const text = p2Text(g, lang); for (const x of list[lang]) expect(text, `${p2Url(g, lang)}: "${x}"`).toContain(x); } };
+const p2FreeRide = () => p2Num(p2Src('js/app.js'), /const ergDefault = \(\) => [^\n]*state\.ftp \* ([\d.]+)/, 'first target of a free ride in ERG');
+// the app's own modules, loaded in Node: the steps of the ramp test, the sample routes, the plans that contain the test
+const p2Real = () => {
+  const mod = (f) => JSON.stringify(pathToFileURL(join(root, 'js', f)).href);
+  const code = `const w = await import(${mod('workouts.js')}); const r = await import(${mod('route.js')}); const p = await import(${mod('plans.js')}); const t = w.workouts().find((x) => x.test);
+    console.log(JSON.stringify({ steps: t.steps.map((x) => [x.d, x.w]), samples: r.SAMPLES.length, plans: p.PLANS.length, plansWithTest: p.PLANS.filter((x) => x.weeks.flat().some((s) => s.wk === t.id)).length }));`;
+  return JSON.parse(execFileSync('node', ['--input-type=module', '--no-warnings', '-e', code], { stdio: ['ignore', 'pipe', 'pipe'] }).toString());
+};

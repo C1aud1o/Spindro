@@ -150,7 +150,46 @@ const SCREENS = {
     await page.evaluate(() => document.getElementById('finishRide').click()); await sleep(4200); return page;
   },
   async history(browser, lang) { const page = await newPage(browser, lang); await openSheet(page, 'openHistory'); await sleep(500); return page; },
+  // ---- screens of the practical guides (site/blog): each one is the real screen the guide describes ----
+  // the workout list right after a .zwo import: the imported workout on top with its "Garmin (.FIT)" and ".zwo" export links
+  async zwo(browser, lang) {
+    const page = await newPage(browser, lang); await openSheet(page, 'openWorkouts');
+    await page.setInputFiles('#zwoFile', { name: '4x4-vo2max.zwo', mimeType: 'application/xml', buffer: Buffer.from(SAMPLE_ZWO) }); await sleep(700);
+    await page.evaluate(() => { const b = document.querySelector('#workoutSheet .sheet-body'); b.scrollTop = document.querySelector('.wk-h3').offsetTop - 12; }); await sleep(500); return page;
+  },
+  // "Ride a video": the screen where the YouTube link or the file is chosen (no third-party video in the picture)
+  async videopick(browser, lang) {
+    const page = await connectedPage(browser, lang); await ride(page, 132, 86, 27.5);
+    await page.evaluate(() => document.getElementById('openGame').click()); await sleep(500);
+    await page.evaluate(() => document.querySelector('[data-game="video"]').click());
+    await page.waitForSelector('.video-pick'); await sleep(900); return page;
+  },
+  // a route in progress: the built-in sample climb (the same card a loaded GPX gets), in virtual gears
+  async route(browser, lang) {
+    const page = await connectedPage(browser, lang); await ride(page, 205, 78, 14.2);
+    await openSheet(page, 'openWorkouts'); await page.evaluate(() => document.querySelector('[data-route="colle"]').click());
+    await sleep(14000); await ride(page, 212, 79, 14.4); await sleep(1600); return page;
+  },
+  // the ramp FTP test under way: step 8 (240 W) after the five minutes of warm-up
+  async ramptest(browser, lang) {
+    const page = await connectedPage(browser, lang, { extra: { 'ride-freedom-session': JSON.stringify(sessionSoFar(12 * 60 + 8)) } });
+    await ride(page, 222, 88, 34.5);
+    await openSheet(page, 'openWorkouts'); await page.evaluate(() => document.querySelector('[data-wk="ramp"]').click()); await sleep(400);
+    // the restored ride is paused: press Start unless the clock is already running
+    const clock = () => page.evaluate(() => document.getElementById('time').textContent);
+    const before = await clock(); await sleep(2200);
+    if ((await clock()) === before) await page.evaluate(() => document.getElementById('startStop').click());
+    await sleep(1200);
+    for (let i = 0; i < 8; i++) { await page.evaluate(() => document.getElementById('wkSkip').click()); await sleep(150); } // warm-up + seven steps
+    await ride(page, 241, 89, 36.2); await sleep(3600); return page;
+  },
 };
+// a small interval workout in the .zwo format, for the import screen (4 x 4 minutes at 110% of FTP)
+const SAMPLE_ZWO = `<workout_file><author>Spindro</author><name>VO2max 4x4</name><description></description><sportType>bike</sportType><workout>
+  <Warmup Duration="600" PowerLow="0.45" PowerHigh="0.75"/>
+  <IntervalsT Repeat="4" OnDuration="240" OffDuration="180" OnPower="1.10" OffPower="0.50"/>
+  <Cooldown Duration="360" PowerLow="0.60" PowerHigh="0.40"/>
+</workout></workout_file>`;
 
 function sessionSoFar(sec) {
   const { p, hr } = makeRide(rng(21), 20, 140, []);
