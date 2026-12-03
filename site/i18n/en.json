@@ -22,6 +22,26 @@
     "apk": "Direct APK from GitHub Releases",
     "soon": "Google Play: coming soon"
   },
+  "app": {
+    "disambiguation": "Spindro is indoor cycling software for smart trainers: a web app and an Android app, published at spindro.fit, with its source code at github.com/C1aud1o/Spindro.",
+    "features": [
+      "Controls a smart trainer over Bluetooth with the FTMS, Tacx FE-C over Bluetooth and Wahoo legacy protocols",
+      "ERG mode, virtual gears ({gears} ratios), slope mode and resistance mode",
+      "{workouts} built-in structured workouts in percent of FTP, including an FTP ramp test",
+      "{plans} multi-week training plans",
+      "Workout editor, .zwo import, export to .zwo and to Garmin workout .fit",
+      "{games} 3D games that are structured workouts",
+      "GPX routes: the slope follows the course",
+      "A YouTube video or a video file of your own that plays at your riding speed",
+      "Ride history with power records, .fit export and optional Strava upload",
+      "Zwift Click, Play and Ride as shifter and remote",
+      "On Android, the phone broadcasts power, cadence and speed as a Bluetooth sensor for watches and bike computers",
+      "Voice coach with spoken cues",
+      "Works offline after the first load",
+      "No account, no subscription, no ads",
+      "{appLanguages} languages: English, Italian, French, Spanish, German"
+    ]
+  },
   "home": {
     "title": "Free indoor cycling app for smart trainers – Spindro",
     "description": "Ride your smart trainer for free, no account: ERG, virtual gears with Zwift Click, structured workouts and six games that are workouts. Browser and Android.",

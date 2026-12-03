@@ -87,10 +87,16 @@ test.describe('sito', () => {
   });
   test.afterAll(() => server.close());
 
-  for (const path of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/privacy/', '/it/terms/', '/licenses/', '/trademarks/']) {
+  for (const path of ['/', '/it/', '/compatibility/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/privacy/', '/it/terms/', '/licenses/', '/trademarks/']) {
     test(`axe ${path}`, async ({ page }) => {
       await page.route(/goatcounter|zgo\.at/, (r) => r.abort());
+      // the page's own Content-Security-Policy must refuse nothing the page ships: the JSON-LD blocks are data, not script, and need no exception
+      const refused = []; page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text()); });
       await page.goto(base + path);
+      const ld = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']));
+      if (['/', '/it/', '/compatibility/', '/it/compatibility/'].includes(path)) expect(ld).toContain('SoftwareApplication');
+      if (path.startsWith('/blog/')) expect(ld).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'HowTo']));
+      expect(refused, 'blocked by the Content-Security-Policy').toEqual([]);
       const lang = await page.evaluate(() => document.documentElement.lang);
       expect(lang).toBe(path.startsWith('/it') ? 'it' : 'en');
       await axe(page, path);

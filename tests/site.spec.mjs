@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, statSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(root, 'site/config.json'), 'utf8'));
@@ -145,6 +145,10 @@ test('text colours have at least 4.5:1 contrast', () => {
 const GUIDES = ['free-smart-trainer-app-no-subscription', 'van-rysel-d100-without-zwift', 'zwift-click-without-zwift', 'free-erg-workouts-in-the-browser', 'which-smart-trainers-work-with-spindro'];
 const ldBlocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const ldOf = (html, type) => ldBlocks(html).map((b) => JSON.parse(b)).find((o) => o['@type'] === type);
+const ldAll = (html, type) => ldBlocks(html).map((b) => JSON.parse(b)).filter((o) => o['@type'] === type);
+// what a reader sees of a piece of HTML: no tags, entities back to characters, single spaces
+const visibleText = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const facts = JSON.parse(readFileSync(join(root, 'site/data/facts.json'), 'utf8'));
 
 test('structured data is valid JSON on every page; applications are free with operating systems and category', () => {
   for (const [url, html] of Object.entries(pages)) {
@@ -155,8 +159,32 @@ test('structured data is valid JSON on every page; applications are free with op
     expect(app.offers.price, url).toBe('0'); expect(app.isAccessibleForFree, url).toBe(true);
     expect(app.operatingSystem, url).toMatch(/Android/); expect(app.operatingSystem, url).toMatch(/Web/); expect(app.applicationCategory, url).toBeTruthy();
   }
+  // The brand name is shared with other products: the application says exactly which one it is (name, category, licence, repository, publisher).
+  const licence = readFileSync(join(root, 'LICENSE'), 'utf8');
+  expect(licence, 'LICENSE is the GNU AGPL version 3').toMatch(/^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3,/);
+  for (const [url, html] of Object.entries(pages)) for (const app of ldAll(html, 'SoftwareApplication')) {
+    expect(app.name, url).toBe('Spindro'); expect(app['@id'], url).toBe(`${SITE}/#app`); expect(app.url, url).toBe(`${SITE}/`);
+    expect(app.applicationCategory, url).toBe('SportsApplication');
+    expect(app.license, url).toBe('https://www.gnu.org/licenses/agpl-3.0.html'); expect(app.sameAs, url).toEqual([cfg.github]);
+    expect(app.offers, url).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'EUR' });
+    expect(app.publisher.name, url).toBe('Spindro'); expect(app.publisher['@type'], url).toBe('Organization');
+    expect(app.disambiguatingDescription, url).toContain('spindro.fit');
+    expect(app.inLanguage, url).toEqual(readdirSync(join(root, 'locales')).map((f) => f.replace('.json', '')).sort());
+    expect(app.featureList.length, `${url}: featureList`).toBeGreaterThanOrEqual(10);
+    for (const f of app.featureList) expect(f, `${url}: placeholder left in "${f}"`).not.toMatch(/[{}]/);
+  }
+  // the feature list is the one written in the texts of that language, with the numbers of facts.json
+  for (const [lang, url] of [['en', '/'], ['it', '/it/']]) {
+    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+    expect(ldOf(pages[url], 'SoftwareApplication').featureList, url).toEqual(t.app.features.map((f) => f.replace(/\{(\w+)\}/g, (m, k) => facts[k])));
+    expect(ldOf(pages[url], 'Organization').disambiguatingDescription, url).toBe(t.app.disambiguation);
+  }
+  expect(JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8')).app.features.length).toBe(JSON.parse(readFileSync(join(root, 'site/i18n/it.json'), 'utf8')).app.features.length);
+  // nobody's name: authors and publishers are the project, never a person
+  for (const [url, html] of Object.entries(pages)) for (const b of ldBlocks(html)) { expect(b, `${url}: a person in the structured data`).not.toMatch(/"@type":"Person"|"founder"|"givenName"|"familyName"/); }
   for (const p of posts()) {
     const url = `${p.lang === 'en' ? '' : '/it'}/blog/${p.slug}/`; const art = ldOf(pages[url], 'Article');
+    expect(art.author, url).toEqual({ '@type': 'Organization', name: 'Spindro', url: SITE }); expect(art.publisher.name, url).toBe('Spindro');
     expect(art, `${url}: Article`).toBeTruthy(); expect(art.datePublished, url).toBe(p.meta.date); expect(art.headline, url).toBe(p.meta.title); expect(art.inLanguage, url).toBe(p.lang);
     expect(pages[url], url).toContain('<meta property="og:type" content="article">');
   }
@@ -171,10 +199,62 @@ test('FAQ structured data only where the page has a real FAQ, and it matches the
     const names = faq.mainEntity.map((q) => q.name);
     for (const q of names) expect(visible.map((v) => v.replace(/&amp;|&quot;|&#39;/g, '')), `${url}: ${q}`).toContain(q.replace(/&amp;|&quot;|&#39;/g, ''));
     for (const q of faq.mainEntity) expect(q.acceptedAnswer.text.length, `${url}: ${q.name}`).toBeGreaterThan(20);
+    // the answers too are word for word what the page shows: <details><summary>question</summary>answer</details>, or <h3>question</h3> + what follows it
+    const shown = new Map([...html.matchAll(/<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [visibleText(m[1]), visibleText(m[2])]));
+    const section = html.match(/<h2 id="(?:questions|domande)">[\s\S]*?(?=<h2|<aside|<\/article>)/);
+    if (section) for (const m of section[0].matchAll(/<h3 id="[^"]*">([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3|$)/g)) shown.set(visibleText(m[1]), visibleText(m[2]));
+    expect(faq.mainEntity.length, `${url}: as many questions in the data as on the page`).toBe(shown.size);
+    for (const q of faq.mainEntity) expect(q.acceptedAnswer.text, `${url}: answer to "${q.name}"`).toBe(shown.get(q.name));
   }
   for (const url of ['/', '/it/']) expect(ldOf(pages[url], 'FAQPage').mainEntity.length, url).toBeGreaterThanOrEqual(5);
   for (const g of ['free-smart-trainer-app-no-subscription', 'van-rysel-d100-without-zwift', 'zwift-click-without-zwift', 'free-erg-workouts-in-the-browser']) for (const u of [`/blog/${g}/`, `/it/blog/${g}/`]) expect(ldOf(pages[u], 'FAQPage'), u).toBeTruthy();
   expect(ldOf(pages['/blog/which-smart-trainers-work-with-spindro/'], 'FAQPage')).toBeFalsy(); // that page has no FAQ
+});
+
+test('HowTo structured data comes from the numbered steps on the page, and only where there are some', () => {
+  let count = 0;
+  for (const [url, html] of Object.entries(pages)) {
+    const shown = [...html.matchAll(/<h2 id="([^"]+)">((?:(?!<\/h2>)[\s\S])*)<\/h2>\s*<ol>([\s\S]*?)<\/ol>/g)].map(([, id, name, items]) => ({ id, name: visibleText(name), steps: [...items.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => visibleText(m[1])) }));
+    const data = ldAll(html, 'HowTo');
+    if (!url.includes('/blog/')) { expect(data, `${url}: HowTo outside the guides`).toEqual([]); continue; }
+    expect(data.length, `${url}: one HowTo per numbered section`).toBe(shown.length);
+    const h1 = visibleText(html.match(/<h1>([\s\S]*?)<\/h1>/)[1]);
+    data.forEach((d, i) => {
+      count++;
+      expect(d.name, url).toBe(`${h1} – ${shown[i].name}`); expect(d.url, url).toBe(`${SITE}${url}#${shown[i].id}`);
+      expect(d.inLanguage, url).toBe(url.startsWith('/it/') ? 'it' : 'en');
+      expect(d.step.map((x) => x.text), `${url}: steps`).toEqual(shown[i].steps);
+      expect(d.step.map((x) => x.position), url).toEqual(shown[i].steps.map((_, n) => n + 1));
+      for (const x of d.step) { expect(x['@type']).toBe('HowToStep'); expect(x.text, url).not.toMatch(/[<>*`\]\[]|\]\(/); }
+    });
+  }
+  // the two onboarding sections, in both languages
+  for (const [url, id] of [['/blog/van-rysel-d100-without-zwift/', 'connect-it-in-four-steps'], ['/it/blog/van-rysel-d100-without-zwift/', 'collegalo-in-quattro-passi'], ['/blog/free-erg-workouts-in-the-browser/', 'start-in-a-minute'], ['/it/blog/free-erg-workouts-in-the-browser/', 'parti-in-un-minuto']]) {
+    const d = ldOf(pages[url], 'HowTo'); expect(d, `${url}: HowTo`).toBeTruthy(); expect(d.url, url).toBe(`${SITE}${url}#${id}`); expect(d.step.length, url).toBe(4);
+  }
+  expect(count).toBe(4);
+});
+
+// The numbers the site quotes about the app live in site/data/facts.json; here they are counted again from the app's own code.
+test('the numbers quoted about the app match the code', () => {
+  const mod = (f) => JSON.stringify(pathToFileURL(join(root, 'js', f)).href);
+  const code = `const w = await import(${mod('workouts.js')}); const p = await import(${mod('plans.js')}); const g = await import(${mod('gears.js')}); const r = await import(${mod('games/registry.js')}); const i = await import(${mod('i18n.js')});
+    const lib = w.workouts(); const mins = lib.filter((x) => !x.test).map((x) => w.duration(x) / 60);
+    console.log(JSON.stringify({ workouts: lib.length, rampTests: lib.filter((x) => x.test).length, shortest: Math.min(...mins), longest: Math.max(...mins), plans: p.PLANS.length, weeks: p.PLANS.map((x) => x.weeks.length),
+      games: r.GAMES.filter((x) => !x.dev && x.id !== 'video').length, video: r.GAMES.some((x) => x.id === 'video' && !x.dev), gears: g.GEARS.length, appLanguages: Object.keys(i.LANGS).sort() }));`;
+  const real = JSON.parse(execFileSync('node', ['--input-type=module', '--no-warnings', '-e', code], { stdio: ['ignore', 'pipe', 'pipe'] }).toString());
+  expect(facts.workouts, 'workouts in js/workouts.js (the ramp test is one of them)').toBe(real.workouts); expect(real.rampTests).toBe(1);
+  expect(facts.plans, 'plans in js/plans.js').toBe(real.plans);
+  expect(facts.games, 'games in js/games/registry.js, without the video ride and the developer templates').toBe(real.games); expect(real.video).toBe(true);
+  expect(facts.gears, 'virtual gears in js/gears.js').toBe(real.gears);
+  expect(facts.appLanguages, 'languages in js/i18n.js').toBe(real.appLanguages.length);
+  expect(real.appLanguages, 'one locale file per language').toEqual(readdirSync(join(root, 'locales')).map((f) => f.replace('.json', '')).sort());
+  expect(real.appLanguages).toEqual(['de', 'en', 'es', 'fr', 'it']); // the feature list names these five
+  // the home page writes the same numbers in words and digits: "34, from 24 to 90 minutes", "4, three to eight weeks"
+  const home = JSON.parse(readFileSync(join(root, 'site/i18n/en.json'), 'utf8')).home;
+  expect(home.stages[1].rows[0][1]).toBe(`${real.workouts}, from ${Math.round(real.shortest)} to ${Math.round(real.longest)} minutes`);
+  expect(home.stages[1].rows[1][1]).toMatch(new RegExp(`^${real.plans},`)); expect([Math.min(...real.weeks), Math.max(...real.weeks)]).toEqual([3, 8]);
+  for (const k of Object.keys(facts).filter((x) => x !== '_doc')) expect(typeof facts[k], k).toBe('number');
 });
 
 test('every article is in the sitemap (with lastmod) and in the RSS feed of its language', () => {

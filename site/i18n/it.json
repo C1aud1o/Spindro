@@ -22,6 +22,26 @@
     "apk": "APK diretto da GitHub Releases",
     "soon": "Google Play: in arrivo"
   },
+  "app": {
+    "disambiguation": "Spindro è un software di ciclismo indoor per rulli smart: una web app e un'app Android, pubblicate su spindro.fit, con il codice sorgente su github.com/C1aud1o/Spindro.",
+    "features": [
+      "Controlla un rullo smart via Bluetooth con i protocolli FTMS, Tacx FE-C su Bluetooth e Wahoo legacy",
+      "Modalità ERG, cambio virtuale ({gears} rapporti), pendenza e resistenza",
+      "{workouts} allenamenti strutturati in percentuale della FTP, compreso un test FTP a rampa",
+      "{plans} piani di allenamento di più settimane",
+      "Editor di allenamenti, importazione di file .zwo, esportazione in .zwo e in .fit di allenamento per Garmin",
+      "{games} giochi in 3D che sono allenamenti strutturati",
+      "Percorsi GPX: la pendenza segue il tracciato",
+      "Un video di YouTube o un tuo file video che scorre alla velocità a cui pedali",
+      "Storico delle uscite con record di potenza, esportazione .fit e caricamento facoltativo su Strava",
+      "Zwift Click, Play e Ride come cambio e telecomando",
+      "Su Android il telefono trasmette potenza, cadenza e velocità come sensore Bluetooth per orologi e ciclocomputer",
+      "Coach vocale con indicazioni parlate",
+      "Funziona offline dopo il primo caricamento",
+      "Nessun account, nessun abbonamento, nessuna pubblicità",
+      "{appLanguages} lingue: inglese, italiano, francese, spagnolo, tedesco"
+    ]
+  },
   "home": {
     "title": "App gratuita per indoor cycling con rullo smart – Spindro",
     "description": "Pedala con il tuo rullo smart, gratis e senza account: ERG, cambio virtuale con Zwift Click, allenamenti strutturati e sei giochi che allenano. Browser e Android.",

@@ -24,6 +24,11 @@ const ACCOUNTS_ON = !/export const FIREBASE_CONFIG\s*=\s*null/.test(readFileSync
 if (!ACCOUNTS_ON) cfg.legalPages = cfg.legalPages.filter((p) => p !== 'account-deletion');
 const SITE_URL = cfg.siteUrl.replace(/\/$/, '');   // dominio: l'unica costante da cambiare è in config.json
 const compat = json(join(here, 'data/compatibility.json'));
+// Numeri dell'app ({workouts}, {plans}…) usati nei testi app.* e compare.*: un solo posto, controllato dai test contro il codice dell'app.
+const facts = json(join(here, 'data/facts.json'));
+const fill = (s) => String(s).replace(/\{(\w+)\}/g, (m, k) => (typeof facts[k] === 'number' ? String(facts[k]) : m));
+// Le lingue dell'app (non del sito): i file in locales/
+const APP_LANGS = readdirSync(join(repo, 'locales')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).sort();
 const T = Object.fromEntries(cfg.langs.map((l) => [l, json(join(here, `i18n/${l}.json`))]));
 const tpl = Object.fromEntries(['base', 'home', 'compat', 'legal', 'notfound', 'dev', 'blogindex', 'post'].map((n) => [n, read(join(here, `templates/${n}.html`))]));
 const cssVersion = createHash('sha1').update(read(join(here, 'assets/style.css'))).digest('hex').slice(0, 8);
@@ -283,18 +288,32 @@ function shotImg(key, lang, alt, { eager = false } = {}) {
   return `<img src="/assets/shots/${file}" width="${w}" height="${h}" alt="${esc(alt)}" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
 }
 
-/** SoftwareApplication: gratis, Android + web, categoria applicazione. Una sola definizione per home, compatibilità e guide. */
+/** SoftwareApplication: gratis, web + Android, categoria, licenza, elenco delle funzioni. Una sola definizione per home, compatibilità, confronto e guide.
+ *  Il nome è «Spindro» e basta: altri prodotti e account si chiamano così, quindi categoria, descrizione breve, licenza e repository dicono di quale si parla.
+ *  featureList viene da app.features dei testi (gli stessi elenchi che si leggono nella pagina di confronto e in llms-full.txt). */
+const appFeatures = (lang) => T[lang].app.features.map(fill);
+const orgRef = () => ({ '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/` });
 const appLd = (lang, description) => ({
-  '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#app`, name: 'Spindro: Smart Trainer Cycling', alternateName: 'Spindro',
-  description, applicationCategory: 'HealthApplication', operatingSystem: 'Android, Web (Chrome, Edge)',
-  url: abs(pageUrl(lang)), downloadUrl: cfg.apk, inLanguage: lang, isAccessibleForFree: true,
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#app`, name: 'Spindro', alternateName: ['Spindro: Smart Trainer Cycling', 'Spindro.fit'],
+  description, disambiguatingDescription: T[lang].app.disambiguation,
+  applicationCategory: 'SportsApplication', operatingSystem: 'Web (Chrome, Edge), Android',
+  url: `${SITE_URL}/`, downloadUrl: cfg.apk, inLanguage: APP_LANGS, isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-  image: abs('/assets/og.png'), sameAs: [cfg.github], license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+  featureList: appFeatures(lang),
+  image: abs('/assets/og.png'), sameAs: [cfg.github], license: 'https://www.gnu.org/licenses/agpl-3.0.html', publisher: orgRef(),
 });
 /** Il nome del sito e il logo per i motori di ricerca ("Spindro" invece del dominio, il logo accanto al risultato). Solo sulle home. */
 const siteLd = (lang) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Spindro', alternateName: ['Spindro.fit', 'spindro.fit'], url: `${SITE_URL}/`, inLanguage: lang, publisher: { '@id': `${SITE_URL}/#org` } });
-const orgLd = () => ({ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: abs('/assets/logo-512.png'), width: 512, height: 512 }, sameAs: [cfg.github] });
+const orgLd = (lang) => ({ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/`, disambiguatingDescription: T[lang].app.disambiguation, logo: { '@type': 'ImageObject', url: abs('/assets/logo-512.png'), width: 512, height: 512 }, sameAs: [cfg.github] });
 const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+/** Testo visibile di un pezzo di HTML già generato: senza tag, con le entità riportate ai caratteri. */
+const textOf = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/** Un «## titolo» seguito subito da un elenco numerato è una procedura: ne escono i dati strutturati HowTo.
+ *  Si parte dall'HTML dell'articolo (lo stesso <h2> e lo stesso <ol> che si leggono in pagina), così i passi non possono divergere dal testo. */
+const howToFrom = (html) => [...html.matchAll(/<h2 id="([^"]+)">((?:(?!<\/h2>)[\s\S])*)<\/h2>\n<ol>([\s\S]*?)<\/ol>/g)]
+  .map(([, id, name, items]) => ({ id, name: textOf(name), steps: [...items.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => textOf(m[1])) })).filter((h) => h.steps.length > 1);
+const howToLd = (h, lang, url, title) => ({ '@context': 'https://schema.org', '@type': 'HowTo', name: `${title} – ${h.name}`, inLanguage: lang, url: `${url}#${h.id}`,
+  step: h.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })) });
 const faqLd = (faq, lang) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 
 for (const lang of cfg.langs) {
@@ -303,7 +322,7 @@ for (const lang of cfg.langs) {
   writePage({
     lang, tplName: 'home', title: h.title, description: h.description,
     lastmod: gitDate(['site/i18n', 'site/templates/home.html']),
-    jsonld: ldTag(siteLd(lang)) + ldTag(orgLd()) + ldTag(ld) + ldTag(faqLd(h.faq.map((f) => ({ q: f.q, a: f.a })), lang)),
+    jsonld: ldTag(siteLd(lang)) + ldTag(orgLd(lang)) + ldTag(ld) + ldTag(faqLd(h.faq.map((f) => ({ q: f.q, a: f.a })), lang)),
     extra: (() => {
       const bib = (i) => `<p class="bib"><span>${esc(h.stageWord)}</span><b>${pad2(i + 1)}</b></p>`;
       const stage = (i, flip) => {
@@ -410,7 +429,7 @@ for (const lang of cfg.langs) {
       mainEntityOfPage: url, image: abs(`/assets/shots/${m.image}-${lang}.webp`), ...(isGuide(post) ? { about: { '@id': `${SITE_URL}/#app` } } : {}) };
     const faq = faqFrom(post.body);
     // le guide parlano di un'app: la descrivono anche come SoftwareApplication (gratis, sistemi operativi, categoria); la FAQ solo se la pagina ne ha una vera
-    const ldAll = [ld, ...(isGuide(post) ? [appLd(lang, T[lang].home.description)] : []), ...(faq.length ? [faqLd(faq, lang)] : [])].map(ldTag).join('');
+    const ldAll = [ld, ...(isGuide(post) ? [appLd(lang, T[lang].home.description)] : []), ...(faq.length ? [faqLd(faq, lang)] : []), ...howToFrom(html).map((h) => howToLd(h, lang, url, m.title))].map(ldTag).join('');
     writePage({
       lang, slug: `blog/${post.slug}`, tplName: 'post', title: `${m.title} | Spindro`, description: m.description, ogType: 'article', lastmod: lastmodOf(post),
       headExtra: `<meta property="article:published_time" content="${m.date}">\n<meta property="article:modified_time" content="${lastmodOf(post)}">`,
