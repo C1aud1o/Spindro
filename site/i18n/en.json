@@ -347,7 +347,7 @@
       "note": "Notes"
     },
     "reportTitle": "Tried Spindro on your trainer? Confirm it in 30 seconds",
-    "reportText": "Give the brand and model and tick what worked: connection, power, cadence, ERG, slope. Reports turn “should work” into “reported by users”, and “nothing worked” helps too.",
+    "reportText": "Give the brand and model and tick what worked: connection, power, cadence, ERG, slope. Your confirmation moves the trainer from “should work” to “verified”. If something did not work, say so: that is how it gets fixed.",
     "reportBtn": "Confirm your trainer on GitHub",
     "reportFine": "Needs a GitHub account. Without one, use “Report your trainer” in the app's Settings: it adds the trainer's Bluetooth name, services and protocol for you.",
     "reportOther": "A controller or a watch instead? Open an issue.",

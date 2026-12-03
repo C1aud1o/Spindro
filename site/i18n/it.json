@@ -347,7 +347,7 @@
       "note": "Note"
     },
     "reportTitle": "Hai provato Spindro sul tuo rullo? Confermalo in 30 secondi",
-    "reportText": "Indica marca e modello e spunta quello che ha funzionato: collegamento, potenza, cadenza, ERG, pendenza. Con le segnalazioni un «dovrebbe funzionare» diventa «segnalato dagli utenti», e serve anche un «non funziona niente».",
+    "reportText": "Indica marca e modello e spunta quello che ha funzionato: collegamento, potenza, cadenza, ERG, pendenza. Con la tua conferma il rullo passa da «dovrebbe funzionare» a «verificato». Se qualcosa non va, scrivilo: è così che lo sistemiamo.",
     "reportBtn": "Conferma il tuo rullo su GitHub",
     "reportFine": "Serve un account GitHub e il modulo è in inglese. Senza account, nelle Impostazioni dell'app c'è «Segnala il tuo rullo», che aggiunge da solo nome Bluetooth, servizi e protocollo.",
     "reportOther": "Hai invece un controller o un orologio? Apri una issue.",
