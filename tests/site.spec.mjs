@@ -671,6 +671,10 @@ const P2_GUIDES = [
     labels: ['quick.workouts', 'workouts.title', 'workouts.importZwo', 'workouts.imported', 'workouts.start', 'home.start', 'ui.edit', 'ui.delete', 'workouts.play', 'workouts.fitHint',
       'ride.end', 'finish.saveFit', 'finish.garmin', 'finish.shareFit', 'finish.openFit', 'finish.uploadStrava'],
     literals: ['Garmin (.FIT)', '.zwo'] }, // the two export links are written in js/app.js, the same in every language
+  { slug: 'free-kinomap-rouvy-alternative-youtube-gpx', shots: ['videopick', 'route'],
+    howTo: [['ride-a-youtube-video-in-four-steps', 'pedala-su-un-video-youtube-in-quattro-passi', 4], ['load-a-gpx-route-in-three-steps', 'carica-un-percorso-gpx-in-tre-passi', 3]],
+    labels: ['welcome.connect', 'nav.games', 'games.video.name', 'video.refSpeed', 'video.ref.run', 'video.ref.easy', 'video.ref.fast', 'video.link', 'video.watch', 'video.paste', 'video.search', 'video.fromDevice',
+      'workouts.play', 'quick.workouts', 'routes.title', 'routes.realism', 'routes.load', 'routes.colle.name', 'routes.onde.name', 'routes.piano.name', 'mode.sim'] },
   { slug: 'free-ftp-ramp-test-at-home', shots: ['ramptest'], howTo: [['run-the-test-in-five-steps', 'fai-il-test-in-cinque-passi', 5]],
     labels: ['welcome.connect', 'quick.workouts', 'workouts.start', 'workouts.ramp.name', 'home.start', 'workout.skip', 'workout.end', 'ui.ok', 'ftpAsk.title', 'ftpAsk.test', 'workout.ftpFound', 'workout.testTooShort',
       'settings.title', 'settings.you', 'ride.end'] },
@@ -779,5 +783,23 @@ test('practical guide, .zwo player: the elements read, what FreeRide and MaxEffo
   p2Says(g, {
     en: [`${own} most recent workouts`, `up to ${reps} times`, `${p2Pct(eff[2])}% of FTP`, `${p2Pct(eff[1])}% of FTP`, `${nameLen} characters`, `by ${p2Pct(bias[3])}%, between ${p2Pct(bias[2])}% and ${p2Pct(bias[1])}%`, 'rounded to 5 W', '5 W either side'],
     it: [`${own} allenamenti più recenti`, `fino a ${reps} volte`, `al ${p2Pct(eff[2])}% della FTP`, `al ${p2Pct(eff[1])}% della FTP`, `${nameLen} caratteri`, `del ${p2Pct(bias[3])}%, tra il ${p2Pct(bias[2])}% e il ${p2Pct(bias[1])}%`, 'arrotondati a 5 W', '5 W di margine'],
+  });
+});
+
+test('practical guide, video rides and GPX routes: filmed speeds, how the rate follows the rider, the slope of a route and ERG during the video are those of the code', () => {
+  const g = p2Guide('free-kinomap-rouvy-alternative-youtube-gpx'); const app = p2Src('js/app.js'), video = p2Src('js/videoride.js'), route = p2Src('js/route.js'), index = p2Src('index.html'); const real = p2Real();
+  const refs = [...video.match(/const REF_KMH = \[(.*)\];/)[1].matchAll(/v: (\d+)/g)].map((m) => `${m[1]} km/h`); expect(refs.length).toBe(3);
+  const rate = video.match(/const want = kmh < (\d+) \? 0 : Math\.max\(([\d.]+), Math\.min\(([\d.]+), kmh \/ this\.ref\)\);/); expect(rate, 'video rate').toBeTruthy();
+  expect(video, 'YouTube takes quarter steps').toMatch(/Math\.round\(want \* 4\) \/ 4/); expect(video, 'YouTube is muted').toMatch(/this\.yt\.mute\(\)/); expect(video, 'a file is muted and loops').toMatch(/this\.video\.muted = true;[^\n]*this\.video\.loop = true;/);
+  expect(video, 'no background play').toMatch(/document\.hidden\) \{ try \{ this\.yt\?\.pauseVideo/);
+  const grade = route.match(/grade: Math\.max\((-?\d+), Math\.min\((\d+), grade\)\)/), ahead = p2Num(route, /const front = ahead\(dist \+ (\d+)\);/, 'slope over the metres ahead'); expect(grade, 'slope limits').toBeTruthy();
+  const realism = [...index.matchAll(/<button data-r="([\d.]+)">/g)].map((m) => `${p2Pct(m[1])}%`), startAt = p2Num(app, /let routeRealism = Number\(localStorage\.getItem\('routeRealism'\)\) \|\| ([\d.]+);/, 'realism at the start');
+  expect(realism.length).toBe(3); expect(real.samples, 'the guide names three sample routes').toBe(3);
+  expect(app, 'opening a game with no workout puts the trainer in ERG: "while a video is on screen the trainer is in ERG"').toMatch(/if \(!workout\) \{\s*modeBeforeGame = state\.mode; ergBeforeGame = state\.erg;[^\n]*\n\s*if \(state\.mode !== 'erg'\) setMode\('erg'\);/);
+  expect(app, 'a route runs in virtual gears unless the mode is already Grade').toMatch(/if \(state\.mode !== 'gears' && state\.mode !== 'sim'\) setMode\('gears'\);/);
+  const comma = (x) => String(x).replace('.', ','); const free = p2FreeRide();
+  p2Says(g, {
+    en: [...refs, `between ${rate[2]} and ${rate[3]} times`, `below ${rate[1]} km/h`, `next ${ahead} metres`, `between −${-grade[1]}% and +${grade[2]}%`, `${realism[0]}, ${realism[1]} or ${realism[2]}`, `starts at ${p2Pct(startAt)}%`, `${p2Pct(free)}% of your FTP`],
+    it: [...refs, `tra ${comma(rate[2])} e ${rate[3]} volte`, `sotto i ${rate[1]} km/h`, `sui ${ahead} metri`, `tra −${-grade[1]}% e +${grade[2]}%`, `${realism[0]}, ${realism[1]} o ${realism[2]}`, `Parte dal ${p2Pct(startAt)}%`, `dal ${p2Pct(free)}% della FTP`],
   });
 });
