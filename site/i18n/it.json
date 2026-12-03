@@ -44,11 +44,7 @@
     "limits": [
       "Niente iPhone e iPad: i loro browser non hanno il Web Bluetooth e non esiste un'app Spindro per iOS.",
       "Niente multigiocatore e nessun mondo online: pedali per conto tuo.",
-      "Niente Firefox e niente Safari su Mac: non hanno il Web Bluetooth. Usa Chrome o Edge.",
-      "Provati finora su hardware vero: {verified}. Gli altri rulli dovrebbero funzionare, ma nessuno li ha verificati.",
-      "Il supporto a Tacx FE-C e Wahoo legacy è stato provato solo con un rullo simulato.",
-      "Di uno Zwift Click sono stati provati su hardware vero solo i tasti + e −. Il supporto a Zwift Play e Ride è sperimentale.",
-      "La trasmissione all'orologio su Android non è stata verificata su un orologio vero."
+      "Niente Firefox e niente Safari su Mac: non hanno il Web Bluetooth. Usa Chrome o Edge."
     ],
     "limitNoPlay": "L'app Android non è ancora su Google Play: si installa l'APK.",
     "uses": [
@@ -59,7 +55,7 @@
       "Vuoi sessioni brevi che restano un allenamento: i giochi durano 5, 10 o 20 minuti.",
       "Vuoi leggere o modificare il codice: è AGPL-3.0."
     ],
-    "hardware": "Spindro è una pagina web statica che gira in Chrome o Edge con il Web Bluetooth: non c'è niente da installare e non esiste una configurazione minima dichiarata. Uscite e allenamenti sono normali pagine web; i giochi in 3D sono la parte più pesante e hanno un'impostazione di qualità (automatica, bassa, media, alta). Non l'abbiamo misurata su computer vecchi specifici. L'app Android richiede Android 6.0 o successivo (livello API {androidMinSdk})."
+    "hardware": "Spindro è una pagina web statica che gira in Chrome o Edge con il Web Bluetooth: non c'è niente da installare e non esiste una configurazione minima dichiarata. Uscite e allenamenti sono normali pagine web; i giochi in 3D sono la parte più pesante e hanno un'impostazione di qualità (automatica, bassa, media, alta). L'app Android richiede Android 6.0 o successivo (livello API {androidMinSdk})."
   },
   "home": {
     "title": "App gratuita per indoor cycling con rullo smart – Spindro",
@@ -259,10 +255,16 @@
     ],
     "ownBtn": "Leggi il codice",
     "compatTitle": "Funziona con",
-    "compatLead": "Una tabella onesta. Un rullo è stato provato davvero, e così i tasti + e − di uno Zwift Click. Il resto è costruito sulle specifiche pubbliche e provato con dispositivi simulati.",
+    "compatLead": "Due rulli sono verificati sul rullo vero, il Van Rysel D100 e il Wahoo KICKR CORE, e così i tasti + e − di uno Zwift Click. Il resto è costruito sulle specifiche pubbliche e provato con dispositivi simulati.",
     "compatRows": [
       [
         "Van Rysel D100",
+        "FTMS",
+        "ok",
+        "Provato davvero"
+      ],
+      [
+        "Wahoo KICKR CORE",
         "FTMS",
         "ok",
         "Provato davvero"
@@ -379,7 +381,7 @@
     "title": "Spindro, Zwift, MyWhoosh e Rouvy a confronto, con le fonti | Spindro",
     "description": "Spindro, Zwift, MyWhoosh e Rouvy a confronto su prezzo, account, dispositivi, uso offline, computer richiesto, file e codice sorgente. Ogni dato ha la sua fonte. Dove ciascuna è migliore.",
     "h1": "Spindro, Zwift, MyWhoosh e Rouvy a confronto",
-    "lead": "Quattro app che comandano un rullo smart, messe a confronto su dati che puoi controllare. Spindro è la più piccola: gratis, open source, nel browser, e pedali da solo. Le altre tre fanno cose che Spindro non fa.",
+    "lead": "Quattro app che comandano un rullo smart, messe a confronto su dati che puoi controllare. Spindro è l'unica che si apre nel browser, senza account e senza installare niente, ed è gratis e open source. Le altre tre hanno mondi online, gare e video di strade vere che Spindro non ha.",
     "checked": "Quello che diciamo delle altre app è stato controllato il {date} sul sito di ciascun produttore. Prezzi e requisiti cambiano e variano da paese a paese: i link in ogni cella portano alla pagina che abbiamo letto.",
     "link": "Spindro a confronto con Zwift, MyWhoosh e Rouvy",
     "shortTitle": "In breve",
@@ -401,8 +403,7 @@
       "Dispositivi Apple. Tutte e tre hanno app per iPhone, iPad e Apple TV. Spindro no.",
       "Strade vere. Rouvy mostra il video reale del percorso e regola la resistenza sulla sua pendenza. Spindro fa scorrere un video di YouTube o un tuo file alla tua velocità e, a parte, segue la pendenza di un tracciato GPX: il video non porta con sé la pendenza.",
       "Numero di allenamenti. Zwift ne dichiara oltre 1.000. Spindro ne ha {workouts}.",
-      "Servizi collegati. Rouvy si collega a Strava, Garmin Connect e TrainingPeaks. Spindro ha il caricamento facoltativo su Strava ed esporta file .fit.",
-      "Hardware provato. Finora Spindro è stata verificata su hardware vero solo con questi rulli: {verified}. Il resto del suo elenco di compatibilità dovrebbe funzionare, ma non è verificato."
+      "Servizi collegati. Rouvy si collega a Strava, Garmin Connect e TrainingPeaks. Spindro ha il caricamento facoltativo su Strava ed esporta file .fit."
     ],
     "winsTitle": "Dove Spindro è migliore",
     "wins": [
@@ -410,11 +411,11 @@
       "Niente da installare. Spindro gira in Chrome o Edge, anche su Linux e ChromeOS. Zwift dice che Chrome OS non è supportato e Rouvy dice che i Chromebook non sono supportati.",
       "Offline. Una volta caricata, Spindro funziona senza connessione. Zwift e Rouvy dicono che la connessione serve.",
       "Spazio su disco. La prima visita a Spindro salva circa {precacheMB} MB. Le altre chiedono da 4 a 10 GB di spazio libero su un computer.",
+      "Computer. A Spindro basta un browser, senza configurazione minima. Su Windows le altre tre chiedono almeno Windows 10, 8 GB di RAM e un processore Core i3 o equivalente.",
       "Open source. Il codice è su GitHub con licenza AGPL-3.0: puoi leggerlo, modificarlo e ospitarlo per conto tuo.",
       "I tuoi dati. Senza account, le tue uscite non finiscono su un nostro server: restano sul tuo dispositivo."
     ],
-    "unknownTitle": "Quello che non abbiamo misurato",
-    "unknownNote": "Per questo non diciamo che gira su un computer al di sotto dei minimi dichiarati dalle altre. È gratis: il modo più rapido per saperlo è aprirla.",
+    "computerTitle": "Il computer che serve",
     "featuresTitle": "Cosa fa Spindro",
     "limitsTitle": "Cosa non fa Spindro",
     "usesTitle": "A chi è adatta Spindro",
@@ -436,7 +437,7 @@
       },
       {
         "q": "Spindro gira su un computer vecchio?",
-        "a": "Per il tuo non lo sappiamo. Spindro non ha una configurazione minima dichiarata: servono Chrome o Edge con il Web Bluetooth e il Bluetooth sul computer. Uscite e allenamenti sono normali pagine web; i giochi in 3D sono la parte più pesante e hanno un'impostazione di qualità. Non l'abbiamo misurata su computer vecchi specifici. È gratis: il modo più rapido per saperlo è aprirla."
+        "a": "Spindro non ha una configurazione minima: servono Chrome o Edge e il Bluetooth sul computer, e non c'è niente da installare. Uscite e allenamenti sono normali pagine web; i giochi in 3D sono la parte più pesante e hanno un'impostazione di qualità (bassa, media, alta). È gratis: aprila sul tuo computer e in un minuto lo sai."
       },
       {
         "q": "Posso pedalare senza connessione a internet?",

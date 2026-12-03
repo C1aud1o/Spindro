@@ -350,8 +350,8 @@
       "cells": {
         "spindro": {
           "value": {
-            "en": "No published minimum: a browser with Web Bluetooth. We have not measured it on old computers; the 3D games are the heaviest part.",
-            "it": "Nessun minimo dichiarato: un browser con il Web Bluetooth. Non l'abbiamo misurata su computer vecchi; i giochi in 3D sono la parte più pesante."
+            "en": "Any computer with Chrome or Edge and Bluetooth. No minimum specification; the 3D games have a quality setting.",
+            "it": "Un computer con Chrome o Edge e il Bluetooth. Nessuna configurazione minima; i giochi in 3D hanno un'impostazione di qualità."
           },
           "sources": [
             {

@@ -470,7 +470,7 @@ test('comparison page: every cell has its source and check date, the page shows 
     expect(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), url).toEqual(t.compare.faq.map((f) => [fillc(f.q, lang), fillc(f.a, lang)]));
     // where each side is better, what Spindro does and does not do: the same lists as llms-full.txt and the structured data
     const text = visibleText(main);
-    for (const x of [...t.compare.short, ...t.compare.loses, ...t.compare.wins, ...t.app.features, ...t.app.limits, ...t.app.uses, t.app.hardware, t.compare.unknownNote, t.compare.names]) expect(text, `${url}: ${x.slice(0, 40)}`).toContain(fillc(x, lang));
+    for (const x of [...t.compare.short, ...t.compare.loses, ...t.compare.wins, ...t.app.features, ...t.app.limits, ...t.app.uses, t.app.hardware, t.compare.names]) expect(text, `${url}: ${x.slice(0, 40)}`).toContain(fillc(x, lang));
     expect(t.compare.loses.length, `${lang}: the page says where the others are better`).toBeGreaterThanOrEqual(4); expect(t.compare.wins.length).toBeGreaterThanOrEqual(4);
     // nothing left to fill in, no em dash, nobody's name
     expect(text, url).not.toMatch(/\{\w+\}|undefined|\[object/); expect(text, `${url}: em dash`).not.toContain('\u2014');

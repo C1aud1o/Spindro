@@ -6,7 +6,7 @@ order: 4
 kind: guide
 image: devices
 ---
-Il Van Rysel D100 è il rullo smart venduto da Decathlon, e molti di chi lo possiede cercano un'app che non richieda Zwift né un abbonamento. Spindro è un'app gratuita e open source pensata proprio per questo rullo: è l'unico che abbiamo provato su hardware vero. Questa pagina dice cosa abbiamo controllato, come collegarlo e l'unica cosa che il D100 fa in modo diverso.
+Il Van Rysel D100 è il rullo smart venduto da Decathlon, e molti di chi lo possiede cercano un'app che non richieda Zwift né un abbonamento. Spindro è un'app gratuita e open source pensata proprio per questo rullo: è quello che abbiamo provato di persona su hardware vero. Questa pagina dice cosa abbiamo controllato, come collegarlo e l'unica cosa che il D100 fa in modo diverso.
 
 ![La scheda Dispositivi con un Van Rysel D100 collegato.](shot:devices)
 

@@ -30,7 +30,7 @@ Nothing here is a trial. There is no premium tier hidden behind a button.
 - **No online world and no multiplayer.** You cannot ride with other people in a shared space.
 - **No iPhone or iPad app.** Safari has no Web Bluetooth, so the web app cannot find your trainer there. See [the iPhone note](/blog/which-smart-trainers-work-with-spindro/#iphone-and-ipad).
 - **Google Play is not live yet.** On Android you install the APK from our site, or use the web app.
-- **Almost no trainer has been verified.** We tested one trainer on real hardware, the Van Rysel D100. Others should work through standard protocols but are marked as such, not as "verified". The [compatibility page](/compatibility/) says which is which.
+- **Two trainers are verified so far.** The Van Rysel D100 and the Wahoo KICKR CORE have been ridden with Spindro on real hardware. Others should work through standard protocols but are marked as such, not as "verified". The [compatibility page](/compatibility/) says which is which.
 - **Some trainers send no cadence.** The D100 is one: the app estimates cadence from flywheel speed and you can calibrate it in Settings.
 - **Garmin Connect has no public upload.** Export the `.fit` and import it on the Garmin website, or let the Android app broadcast to your watch as a Bluetooth sensor (not yet tested by us on a real watch).
 

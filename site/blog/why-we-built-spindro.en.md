@@ -27,7 +27,7 @@ On top of that sit the things a training app needs:
 We would rather say this plainly than have you find out on a cold Tuesday evening.
 
 - **There is no online world.** No multiplayer, no other riders, no virtual roads with real people on them. The games are solo, and a YouTube ride video plays at your speed but is not a course.
-- **It has been ridden on one trainer.** We have tested one trainer for real, a Van Rysel D100, and the + and − keys of one Zwift Click. Everything else is built from public specifications and tested against simulated devices. Most smart trainers of recent years speak the standard Bluetooth protocol for fitness machines (FTMS), so we expect many to work, but expecting is not knowing. The [compatibility page](/compatibility/) says exactly what we know.
+- **Two trainers are verified so far.** A Van Rysel D100 and a Wahoo KICKR CORE have been ridden with Spindro for real, and so have the + and − keys of one Zwift Click. Everything else is built from public specifications and tested against simulated devices. Most smart trainers of recent years speak the standard Bluetooth protocol for fitness machines (FTMS), so we expect many to work, but expecting is not knowing. The [compatibility page](/compatibility/) says exactly what we know.
 - **Some things are experimental.** Support for older Tacx and Wahoo protocols and for the Zwift Play and Ride controllers has only been checked against simulators.
 - **iPhone and iPad need another browser.** Safari does not allow Web Bluetooth. A browser that adds it, such as Bluefy, should work, but we have not tried it.
 

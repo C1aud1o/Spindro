@@ -30,7 +30,7 @@ Non è una prova a tempo. Non c'è un livello premium nascosto dietro un pulsant
 - **Nessun mondo online e nessun multigiocatore.** Non puoi pedalare con altre persone in uno spazio condiviso.
 - **Nessuna app per iPhone o iPad.** Safari non ha il Web Bluetooth, quindi la web app non trova il rullo. Leggi [la nota su iPhone](/it/blog/which-smart-trainers-work-with-spindro/#iphone-e-ipad).
 - **Google Play non è ancora attivo.** Su Android installi l'APK dal nostro sito, oppure usi la web app.
-- **Quasi nessun rullo è verificato.** Abbiamo provato su hardware vero un solo rullo, il Van Rysel D100. Gli altri dovrebbero funzionare con i protocolli standard, ma sono indicati così, non come «verificati». La [pagina di compatibilità](/it/compatibility/) dice quale è quale.
+- **Per ora i rulli verificati sono due.** Con il Van Rysel D100 e il Wahoo KICKR CORE si è pedalato davvero su Spindro. Gli altri dovrebbero funzionare con i protocolli standard, ma sono indicati così, non come «verificati». La [pagina di compatibilità](/it/compatibility/) dice quale è quale.
 - **Alcuni rulli non trasmettono la cadenza.** Il D100 è uno di questi: l'app la stima dalla velocità del volano e puoi calibrarla nelle Impostazioni.
 - **Garmin Connect non ha un caricamento pubblico.** Esporta il `.fit` e importalo dal sito Garmin, oppure lascia che l'app Android trasmetta all'orologio come sensore Bluetooth (non l'abbiamo ancora provato su un orologio vero).
 
