@@ -21,7 +21,7 @@ node site/make-og.mjs            # immagine social site/assets/og.png (1200x630)
 
 **Nuova lingua** (FR, ES, DE…): copia `i18n/en.json` in `i18n/fr.json`, traduci, aggiungi `"fr"` a `langs` in `config.json`, rilancia la build. Hreflang, sitemap, selettore lingua e `og:locale` si aggiornano da soli; le pagine legali ripiegano sull'inglese finché non esiste `docs/legal/*.fr.md`.
 
-**Compatibilità**: è `verified` solo ciò che è stato provato su hardware vero (oggi il Van Rysel D100 e il Wahoo KICKR CORE). Un modello passa a `reported` quando ci sono segnalazioni degli utenti, a `verified` solo se provato davvero.
+**Compatibilità**: è `verified` solo ciò che è stato provato su hardware vero (oggi il Van Rysel D100 e il Wahoo KICKR CORE). Un modello passa a `reported` quando ci sono segnalazioni degli utenti, a `verified` solo se provato davvero. Per un modello segnalato si scrive `"status": "reported"` e `"reports": <n>` (intero positivo: le segnalazioni davvero ricevute, per esempio le issue con l'etichetta `trainer-support`; non si stima): la pagina scrive «(n)» accanto all'etichetta, senza `reports` non scrive nulla. Alla prima segnalazione va corretta anche la frase `compat.statusDesc.reported` nei testi, che oggi dice che non ce ne sono. L'invito in cima alla pagina («Hai provato Spindro sul tuo rullo? Confermalo in 30 secondi», testi `compat.report*`) apre il modulo GitHub `.github/ISSUE_TEMPLATE/trainer_compatibility.yml`: il nome del template è letto da `js/report.js`, lo stesso che l'app usa per «Segnala il tuo rullo» quando non ha un indirizzo e-mail per le segnalazioni.
 
 I font Barlow sono serviti dal sito stesso (licenza OFL in `assets/fonts/`): nessuna richiesta a Google Fonts.
 

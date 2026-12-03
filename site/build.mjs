@@ -28,6 +28,10 @@ const compat = json(join(here, 'data/compatibility.json'));
 const compare = json(join(here, 'data/compare.json'));
 // Numeri dell'app ({workouts}, {plans}…) usati nei testi app.* e compare.*: un solo posto, controllato dai test contro il codice dell'app.
 const facts = json(join(here, 'data/facts.json'));
+// Il modulo per segnalare un rullo è quello che apre l'app (js/report.js: stesso repository, stesso template di .github/ISSUE_TEMPLATE).
+const REPORT_TEMPLATE = read(join(repo, 'js/report.js')).match(/export const TEMPLATE = '([^']+)'/)[1];
+if (!existsSync(join(repo, '.github/ISSUE_TEMPLATE', REPORT_TEMPLATE))) throw new Error(`manca .github/ISSUE_TEMPLATE/${REPORT_TEMPLATE}`);
+const trainerReportUrl = `${cfg.github}/issues/new?template=${encodeURIComponent(REPORT_TEMPLATE)}`;
 const fill = (s) => String(s).replace(/\{(\w+)\}/g, (m, k) => (typeof facts[k] === 'number' ? String(facts[k]) : m));
 // Le lingue dell'app (non del sito): i file in locales/
 const APP_LANGS = readdirSync(join(repo, 'locales')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).sort();
@@ -373,6 +377,7 @@ for (const lang of cfg.langs) {
       guideLinks: guideLinks(lang),
       connectRows: c.connect.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
       connectDoc: `${cfg.github}/blob/main/docs/connecting-devices.md`,
+      reportUrl: trainerReportUrl,
       legend: ['verified', 'partial', 'expected', 'reported'].map((k) => `<li><span class="badge ${k}">${esc(c.status[k])}</span> ${esc(c.statusDesc[k])}</li>`).join(''),
       tableTrainers: table(compat.trainers), tableControllers: table(compat.controllers), tableWatches: table(compat.watches),
     },

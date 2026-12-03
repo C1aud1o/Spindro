@@ -1,6 +1,12 @@
 <div class="wrap"><div class="prose" style="max-width:980px">
   <h1>{{compat.h1}}</h1>
   <p class="lead">{{compat.lead}}</p>
+  <div class="confirm" id="confirm">
+    <h2>{{compat.reportTitle}}</h2>
+    <p>{{compat.reportText}}</p>
+    <div class="btns"><a class="btn primary" href="{{reportUrl}}" rel="noopener">{{compat.reportBtn}}</a></div>
+    <p class="fine">{{compat.reportFine}} <a href="{{issues}}" rel="noopener">{{compat.reportOther}}</a></p>
+  </div>
   <h2>{{compat.legendTitle}}</h2>
   <ul class="legend">{{{legend}}}</ul>
   <h2>{{compat.trainers}}</h2>
@@ -17,8 +23,6 @@
   <div class="btns"><a class="btn" href="{{connectDoc}}" rel="noopener">{{compat.connectLink}}</a></div>
   <h2>{{blog.guidesTitle}}</h2>
   {{{guideLinks}}}
-  <h2>{{compat.reportTitle}}</h2>
-  <p>{{compat.reportText}}</p>
-  <div class="btns"><a class="btn primary" href="{{issues}}" rel="noopener">{{compat.reportBtn}}</a><a class="btn" href="{{appUrl}}">{{cta.app}}</a></div>
+  <div class="btns confirm-again"><a class="btn primary" href="{{appUrl}}">{{cta.app}}</a><a class="btn" href="#confirm">{{compat.reportBack}}</a></div>
 </div>
 </div>

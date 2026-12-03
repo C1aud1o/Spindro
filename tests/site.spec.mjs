@@ -341,6 +341,33 @@ test('compatibility: exactly the trainers verified on real hardware carry the "v
   }
 });
 
+// The call to action at the top of /compatibility/ opens the same GitHub form the app opens to report a trainer (js/report.js).
+test('compatibility: "tried it on your trainer?" opens the trainer report form of the app', () => {
+  const report = readFileSync(join(root, 'js/report.js'), 'utf8');
+  const repoName = report.match(/export const REPO = '([^']+)'/)[1]; const template = report.match(/export const TEMPLATE = '([^']+)'/)[1];
+  expect(existsSync(join(root, '.github/ISSUE_TEMPLATE', template)), `${template} exists`).toBe(true);
+  expect(readFileSync(join(root, '.github/ISSUE_TEMPLATE', template), 'utf8'), 'it is the trainer form').toMatch(/^name: Trainer compatibility$/m);
+  expect(cfg.github, 'the site and the app name the same repository').toBe(`https://github.com/${repoName}`);
+  const href = `https://github.com/${repoName}/issues/new?template=${template}`;
+  const [en, it] = ['en', 'it'].map((l) => JSON.parse(readFileSync(join(root, `site/i18n/${l}.json`), 'utf8')).compat);
+  expect(Object.keys(it)).toEqual(Object.keys(en));
+  expect(en.reportTitle).toBe('Tried Spindro on your trainer? Confirm it in 30 seconds'); expect(it.reportTitle).toBe('Hai provato Spindro sul tuo rullo? Confermalo in 30 secondi');
+  for (const [t, url] of [[en, '/compatibility/'], [it, '/it/compatibility/']]) {
+    const html = pages[url]; const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    const box = main.match(/<div class="confirm" id="confirm">([\s\S]*?)\n  <\/div>/)?.[1]; expect(box, `${url}: the box`).toBeTruthy();
+    // above the tables, with its own heading, one button-style link to the form and the words of the texts
+    expect(main.indexOf('id="confirm"'), `${url}: before the first table`).toBeLessThan(main.indexOf('<table'));
+    expect(box, url).toContain(`<h2>${escHtml(t.reportTitle)}</h2>`);
+    expect(box, url).toContain(`<a class="btn primary" href="${href}" rel="noopener">${escHtml(t.reportBtn)}</a>`);
+    for (const k of ['reportText', 'reportFine', 'reportOther']) expect(visibleText(box), `${url}: ${k}`).toContain(t[k]);
+    // said once: the form is linked from the box only, and the end of the page points back to it
+    expect(tags(main, 'a').filter((a) => a.href === href).length, `${url}: one link to the form`).toBe(1);
+    expect(main, url).toContain(`<a class="btn" href="#confirm">${escHtml(t.reportBack)}</a>`);
+    expect(visibleText(main).split(t.reportTitle).length - 1, `${url}: the question is asked once`).toBe(1);
+    expect(visibleText(box), `${url}: em dash`).not.toContain('\u2014');
+  }
+});
+
 // The protocol guide (it keeps the address of the old "which trainers work" article) explains FTMS, Tacx FE-C, Wahoo legacy and the
 // read-only services with the identifiers the app really uses. It repeats no device list and no status: for those it links to /compatibility/.
 test('the protocol guide names the protocols with the identifiers of the code, links to compatibility and carries no device list or status', () => {
