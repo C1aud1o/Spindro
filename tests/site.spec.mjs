@@ -667,6 +667,10 @@ test('comparison table on a desktop: all the columns fit, nothing scrolls and no
 // both languages) and the numbers they state are read again from js/. When the app changes, these tests name the guide to update.
 // howTo: [anchor in English, anchor in Italian, number of steps] for every "## heading" followed by a numbered list.
 const P2_GUIDES = [
+  { slug: 'free-zwo-workout-player-fit-export', shots: ['zwo'], howTo: [['import-a-zwo-file-in-four-steps', 'importa-un-file-zwo-in-quattro-passi', 4]],
+    labels: ['quick.workouts', 'workouts.title', 'workouts.importZwo', 'workouts.imported', 'workouts.start', 'home.start', 'ui.edit', 'ui.delete', 'workouts.play', 'workouts.fitHint',
+      'ride.end', 'finish.saveFit', 'finish.garmin', 'finish.shareFit', 'finish.openFit', 'finish.uploadStrava'],
+    literals: ['Garmin (.FIT)', '.zwo'] }, // the two export links are written in js/app.js, the same in every language
   { slug: 'free-ftp-ramp-test-at-home', shots: ['ramptest'], howTo: [['run-the-test-in-five-steps', 'fai-il-test-in-cinque-passi', 5]],
     labels: ['welcome.connect', 'quick.workouts', 'workouts.start', 'workouts.ramp.name', 'home.start', 'workout.skip', 'workout.end', 'ui.ok', 'ftpAsk.title', 'ftpAsk.test', 'workout.ftpFound', 'workout.testTooShort',
       'settings.title', 'settings.you', 'ride.end'] },
@@ -761,5 +765,19 @@ test('practical guide, FTP ramp test: warm-up, steps, formula, what ends it, wha
       `${lowS} seconds under ${lowRpm} rpm`, `${p2Pct(after)}% of your FTP`, `${p2Pct(free)}% of FTP`, `${p2Pct(best20[2])}% of your best ${best20[1] / 60} minutes`],
     it: [`${warmS / 60} minuti a ${warmW} W`, `Il gradino 1 è a ${first} W`, `aggiunge ${add} W`, `fino al gradino ${last}`, `${(warmS + last * stepS) / 60}:00`, `il ${p2Pct(factor)}% d`, `non supera gli ${minBest} W`, `più di ${maxW} W`, `Il gradino ${capStep} è a ${maxW} W`, `circa ${maxW * factor} W`,
       `${lowS} secondi sotto le ${lowRpm} rpm`, `al ${p2Pct(after)}% della FTP`, `il ${p2Pct(free)}% della FTP`, `il ${p2Pct(best20[2])}% dei tuoi ${best20[1] / 60} minuti migliori`],
+  });
+});
+
+test('practical guide, .zwo player: the elements read, what FreeRide and MaxEffort become, the caps and the intensity keys are those of the code', () => {
+  const g = p2Guide('free-zwo-workout-player-fit-export'); const app = p2Src('js/app.js'), wk = p2Src('js/workouts.js');
+  for (const tag of ['Warmup', 'Cooldown', 'Ramp', 'SteadyState', 'IntervalsT', 'FreeRide', 'MaxEffort']) { expect(wk, `parseZwo reads ${tag}`).toContain(`'${tag.toLowerCase()}'`); p2Says(g, { en: [tag], it: [tag] }); }
+  const own = p2Num(app, /\[w, \.\.\.customWorkouts\(\)\]\.slice\(0, (\d+)\)/, 'own workouts kept'), reps = p2Num(wk, /const n = Math\.min\((\d+), Math\.max\(0, Math\.round\(num\(el, 'Repeat'/, 'most repeats of an interval block');
+  const eff = wk.match(/p: tag === 'maxeffort' \? ([\d.]+) : ([\d.]+)/), nameLen = p2Num(wk, /fileName\.replace\([^)]*\)\)\.slice\(0, (\d+)\)/, 'longest name');
+  const bias = app.match(/workout\.bias = Math\.min\(([\d.]+), Math\.max\(([\d.]+), \+\(workout\.bias \+ dir \* ([\d.]+)\)/);
+  expect(eff, 'FreeRide and MaxEffort').toBeTruthy(); expect(bias, 'intensity keys').toBeTruthy();
+  expect(wk, 'targets rounded to 5 W').toMatch(/\/ 5\) \* 5;/); expect(p2Src('js/fit.js'), 'Garmin workout: 5 W either side').toMatch(/watts\(lo\) - 5; const high = [^;]*watts\(hi\) \+ 5;/);
+  p2Says(g, {
+    en: [`${own} most recent workouts`, `up to ${reps} times`, `${p2Pct(eff[2])}% of FTP`, `${p2Pct(eff[1])}% of FTP`, `${nameLen} characters`, `by ${p2Pct(bias[3])}%, between ${p2Pct(bias[2])}% and ${p2Pct(bias[1])}%`, 'rounded to 5 W', '5 W either side'],
+    it: [`${own} allenamenti più recenti`, `fino a ${reps} volte`, `al ${p2Pct(eff[2])}% della FTP`, `al ${p2Pct(eff[1])}% della FTP`, `${nameLen} caratteri`, `del ${p2Pct(bias[3])}%, tra il ${p2Pct(bias[2])}% e il ${p2Pct(bias[1])}%`, 'arrotondati a 5 W', '5 W di margine'],
   });
 });
