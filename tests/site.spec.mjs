@@ -198,7 +198,7 @@ test('the trainers guide is generated from compatibility.json and says what is v
     const html = pages[url]; const esc = (x) => x.replace(/&/g, '&amp;');
     for (const r of data.trainers) expect(html, `${url}: ${r.name}`).toContain(`<strong>${esc(r.name)}</strong>`);
     const verified = data.trainers.filter((r) => r.status === 'verified');
-    expect(verified.map((r) => r.name)).toEqual(['Van Rysel D100']);
+    expect(verified.map((r) => r.name)).toEqual(['Van Rysel D100', 'KICKR CORE']);
     expect(html).toMatch(/<li><strong>Van Rysel D100<\/strong>[^]*?class="badge verified"/);
     expect((html.match(/class="badge verified"/g) || []).length, url).toBe(verified.length);
     for (const proto of ['FTMS', 'Tacx FE-C', 'Wahoo']) expect(html, `${url}: ${proto}`).toContain(proto);

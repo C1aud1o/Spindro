@@ -1,6 +1,6 @@
 ---
 title: Quali rulli smart funzionano con Spindro
-description: I rulli smart supportati da Spindro per protocollo (FTMS, Tacx FE-C, Wahoo legacy), quale è verificato su hardware vero, quali dovrebbero solo funzionare e perché l'iPhone non è supportato.
+description: I rulli smart supportati da Spindro per protocollo (FTMS, Tacx FE-C, Wahoo legacy), quali sono verificati su hardware vero, quali dovrebbero solo funzionare e perché l'iPhone non è supportato.
 date: 2026-11-18
 order: 7
 kind: guide
@@ -10,13 +10,13 @@ Spindro, l'app gratuita di indoor cycling, funziona con i rulli smart tramite pr
 
 :::compat-count
 
-«Verificato» significa che abbiamo pedalato davvero con quel rullo. «Dovrebbe funzionare» significa che il protocollo è realizzato e provato con un rullo simulato, ma nessuno ha ancora provato quel modello con Spindro. Se provi il tuo, [scrivici](https://github.com/C1aud1o/Spindro/issues): le segnalazioni fanno crescere questo elenco.
+«Verificato» significa che con quel rullo si è pedalato davvero su Spindro. «Dovrebbe funzionare» significa che il protocollo è realizzato e provato con un rullo simulato, ma nessuno ha ancora provato quel modello con Spindro. Se provi il tuo, [scrivici](https://github.com/C1aud1o/Spindro/issues): le segnalazioni fanno crescere questo elenco.
 
 ![La scheda Dispositivi con un rullo collegato.](shot:devices)
 
 ## Come etichettiamo un rullo
 
-Usiamo quattro parole e cerchiamo di non piegarle. **Verificato**: provato da noi sul dispositivo vero. **Parzialmente verificato**: alcune funzioni sono state provate sul dispositivo vero, le altre no. **Dovrebbe funzionare**: il protocollo è supportato dal codice ma quel modello non è mai stato provato. **Segnalato**: gli utenti ci hanno detto che funziona. Oggi un modello sale di livello solo quando qualcuno ci ha pedalato davvero, e nulla è «verificato» sulla base di una scheda tecnica.
+Usiamo quattro parole e cerchiamo di non piegarle. **Verificato**: provato sul dispositivo vero. **Parzialmente verificato**: alcune funzioni sono state provate sul dispositivo vero, le altre no. **Dovrebbe funzionare**: il protocollo è supportato dal codice ma quel modello non è mai stato provato. **Segnalato**: gli utenti ci hanno detto che funziona. Oggi un modello sale di livello solo quando qualcuno ci ha pedalato davvero, e nulla è «verificato» sulla base di una scheda tecnica.
 
 Spindro sceglie il protocollo da solo: prima FTMS, poi Tacx FE-C via Bluetooth, poi Wahoo legacy, poi Cycling Power o Velocità e Cadenza in sola lettura. Non lo scegli tu e non serve conoscerlo, ma spiega perché anche un rullo che non hai mai sentito nominare può collegarsi.
 
@@ -50,4 +50,4 @@ Oggi Spindro non funziona su iPhone e iPad, con nessun browser. Ogni browser iOS
 
 ## Prima di collegare
 
-Un rullo accetta una sola connessione Bluetooth per volta, quindi chiudi prima l'app del produttore, Zwift o qualunque altra app di allenamento. La [guida sul D100 senza Zwift](/it/blog/van-rysel-d100-without-zwift/) accompagna passo passo l'unico rullo che abbiamo provato. Per usare uno Zwift Click come cambio, leggi [usare un Click senza Zwift](/it/blog/zwift-click-without-zwift/). Tutto è gratis: vedi [cosa fa e cosa non fa l'app gratuita](/it/blog/free-smart-trainer-app-no-subscription/).
+Un rullo accetta una sola connessione Bluetooth per volta, quindi chiudi prima l'app del produttore, Zwift o qualunque altra app di allenamento. La [guida sul D100 senza Zwift](/it/blog/van-rysel-d100-without-zwift/) accompagna passo passo il Van Rysel D100. Per usare uno Zwift Click come cambio, leggi [usare un Click senza Zwift](/it/blog/zwift-click-without-zwift/). Tutto è gratis: vedi [cosa fa e cosa non fa l'app gratuita](/it/blog/free-smart-trainer-app-no-subscription/).

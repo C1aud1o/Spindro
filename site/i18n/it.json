@@ -43,7 +43,7 @@
       },
       {
         "q": "Quali rulli funzionano?",
-        "a": "Spindro parla FTMS, il protocollo Bluetooth standard usato dalla maggior parte dei rulli smart degli ultimi anni. Abbiamo provato davvero un solo rullo. La pagina di compatibilità dice cosa è verificato, cosa dovrebbe funzionare e come segnalare il tuo."
+        "a": "Spindro parla FTMS, il protocollo Bluetooth standard usato dalla maggior parte dei rulli smart degli ultimi anni. Il Van Rysel D100 e il Wahoo KICKR CORE sono verificati sul rullo vero. La pagina di compatibilità dice cosa è verificato, cosa dovrebbe funzionare e come segnalare il tuo."
       },
       {
         "q": "Sostituisce Zwift?",
@@ -279,7 +279,7 @@
   },
   "compat": {
     "title": "Rulli e orologi compatibili | Spindro",
-    "description": "Rulli smart, controller Zwift e orologi che funzionano con Spindro, e quanto siamo sicuri: provato davvero, dovrebbe funzionare, segnalato dagli utenti. Un solo rullo è stato provato su hardware vero.",
+    "description": "Rulli smart, controller Zwift e orologi che funzionano con Spindro, e quanto siamo sicuri: provato davvero, dovrebbe funzionare, segnalato dagli utenti.",
     "h1": "Rulli e orologi compatibili",
     "lead": "Spindro sceglie il protocollo da solo: FTMS, poi Tacx FE-C su Bluetooth, poi Wahoo legacy, poi Cycling Power o Velocità e Cadenza in sola lettura. Qui sotto trovi cosa supportiamo e quanto siamo sicuri.",
     "legendTitle": "Cosa significano le etichette",
@@ -290,9 +290,9 @@
       "partial": "Verificato in parte"
     },
     "statusDesc": {
-      "verified": "Provato sul dispositivo vero dall'autore.",
+      "verified": "Provato sul dispositivo vero.",
       "expected": "Il protocollo è supportato dal codice, ma questo modello non è mai stato provato.",
-      "reported": "Gli utenti ci hanno detto che funziona. Non provato dall'autore.",
+      "reported": "Gli utenti ci hanno detto che funziona. Non è ancora stata raccolta nessuna segnalazione.",
       "partial": "Alcune funzioni sono state provate sul dispositivo vero; le altre no."
     },
     "trainers": "Rulli smart e sensori",
@@ -382,7 +382,7 @@
     "rss": "Feed RSS",
     "guidesTitle": "Guide: da dove cominciare",
     "allTitle": "Tutti gli articoli",
-    "compatSummary": "{verified} rullo verificato su hardware vero, {partial} parzialmente verificati, {expected} che dovrebbero funzionare, {reported} segnalati dagli utenti."
+    "compatSummary": "{verified} rulli verificati su hardware vero, {partial} parzialmente verificati, {expected} che dovrebbero funzionare, {reported} segnalati dagli utenti."
   },
   "dev": {
     "title": "Crea un gioco per Spindro | Spindro",

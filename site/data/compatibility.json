@@ -1,5 +1,5 @@
 {
-  "_doc": "Stati: verified = provato su hardware vero; expected = dovrebbe funzionare (protocollo supportato dal codice, mai provato su quel modello); reported = segnalato dagli utenti. Solo il Van Rysel D100 è verificato. Per aggiungere un modello segnalato: status 'reported' e 'reports' con il numero di segnalazioni.",
+  "_doc": "Stati: verified = provato su hardware vero; expected = dovrebbe funzionare (protocollo supportato dal codice, mai provato su quel modello); reported = segnalato dagli utenti. Verificati: Van Rysel D100 (dall'autore) e Wahoo KICKR CORE (confermato da un utente sul rullo vero, issue #1). Per aggiungere un modello segnalato: status 'reported' e 'reports' con il numero di segnalazioni.",
   "trainers": [
     {
       "name": "Van Rysel D100",
@@ -32,24 +32,23 @@
       }
     },
     {
-      "name": "KICKR, KICKR CORE (recent firmware)",
+      "name": "KICKR (recent firmware)",
       "brand": "Wahoo",
       "protocol": "FTMS",
       "status": "expected",
       "note": {
-        "en": "With recent firmware they speak FTMS. Not tested yet.",
-        "it": "Con firmware recente parlano FTMS. Non ancora provati."
+        "en": "With recent firmware it speaks FTMS. Not tested yet.",
+        "it": "Con firmware recente parla FTMS. Non ancora provato."
       }
     },
     {
-      "name": "KICKR CORE (the one sold with Zwift Ride)",
+      "name": "KICKR CORE",
       "brand": "Wahoo",
       "protocol": "FTMS",
-      "status": "reported",
-      "reports": 1,
+      "status": "verified",
       "note": {
-        "en": "One user reports that in the Android app power, cadence and ERG mode work. The report does not say which protocol was used: the app picks FTMS when the trainer offers it. Not tested by the author.",
-        "it": "Un utente segnala che nell'app Android potenza, cadenza e modalità ERG funzionano. La segnalazione non dice quale protocollo è stato usato: l'app sceglie FTMS quando il rullo lo offre. Non provato dall'autore."
+        "en": "Works in the Android app: power, cadence and ERG mode. Confirmed on the KICKR CORE sold with Zwift Ride.",
+        "it": "Funziona nell'app Android: potenza, cadenza e modalità ERG. Confermato sul KICKR CORE venduto con Zwift Ride."
       }
     },
     {
