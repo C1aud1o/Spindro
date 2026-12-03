@@ -1,10 +1,12 @@
-// Showcase site: builds site/ into a temp folder and checks every page (no browser needed): one h1, titles and descriptions,
-// canonical and hreflang, images with size and alt, every internal link / image / anchor resolves, sitemap and robots, contrast.
+// Showcase site: builds site/ into a temp folder and checks every page (no browser needed, except for the comparison table on a phone
+// at the end): one h1, titles and descriptions, canonical and hreflang, images with size and alt, every internal link / image / anchor
+// resolves, sitemap and robots, contrast.
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, statSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve, dirname } from 'node:path';
+import { createServer } from 'node:http';
+import { join, resolve, dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -558,3 +560,103 @@ test('comparison page: every cell has its source and check date, the page shows 
   expect(JSON.stringify(data), 'em dash in compare.json').not.toContain('\u2014');
 });
 
+// The comparison table in a real browser. It stays one <table> that scrolls sideways inside its wrapper (no copy of the data for phones);
+// below 1020 px the first column, the row headers, stays put while the products scroll under it.
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
+const serveDist = async () => {
+  const server = createServer((req, res) => {
+    let f = join(dist, decodeURIComponent(req.url.split('?')[0])); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+    if (!f.startsWith(dist) || !existsSync(f)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { base: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((r) => server.close(r)) };
+};
+const openCompare = async (browser, base, url, width, height) => {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 600, isMobile: width < 600 });
+  await page.route(/goatcounter|zgo\.at/, (r) => r.abort());
+  await page.goto(base + url); await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+  await page.evaluate(() => document.querySelector('.vs-page .tablewrap').scrollIntoView({ block: 'start' }));
+  return page;
+};
+// what the reader sees of the table at the current scroll position
+const tableBox = () => {
+  const wrap = document.querySelector('.vs-page .tablewrap'), w = wrap.getBoundingClientRect(), box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+  const heads = [...wrap.querySelectorAll('thead th:first-child, tbody th')];
+  return {
+    pageWidth: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth, wrap: box(wrap), scrollLeft: wrap.scrollLeft, scrollWidth: wrap.scrollWidth, clientWidth: wrap.clientWidth,
+    heads: heads.map((th) => {
+      const range = document.createRange(); range.selectNodeContents(th);
+      const cs = getComputedStyle(th), r = th.getBoundingClientRect(), text = range.getBoundingClientRect(), y = Math.min(Math.max(r.top + 4, w.top + 1), r.bottom - 1), inView = r.bottom > 0 && r.top < innerHeight;
+      // the cell under a point just inside its right edge: the row header itself, not a product cell showing through or painted over it
+      return { ...box(th), position: cs.position, background: cs.backgroundColor, fits: text.right <= r.right + 0.5 && text.left >= r.left - 0.5, onTop: !inView || th.contains(document.elementFromPoint(r.right - 3, y)) };
+    }),
+    firstRow: [...wrap.querySelectorAll('tbody tr:first-child td')].map(box),
+  };
+};
+
+for (const [width, height] of [[390, 844], [360, 640]]) {
+  test(`comparison table on a ${width}x${height} phone: the row headers stay in view while the products scroll, and the page does not scroll sideways`, async ({ browser }) => {
+    const data = JSON.parse(readFileSync(join(root, 'site/data/compare.json'), 'utf8')), ids = data.products.map((p) => p.id);
+    const { base, close } = await serveDist();
+    try {
+      for (const url of ['/compare/', '/it/compare/']) {
+        const page = await openCompare(browser, base, url, width, height), at = `${url} ${width}px`;
+        // still one accessible table: a header row with scope="col", one scope="row" header per row, nothing duplicated for phones
+        expect(await page.locator('main table.vs').count(), at).toBe(1);
+        expect(await page.locator('table.vs thead th[scope="col"]').count(), at).toBe(ids.length + 1);
+        expect(await page.locator('table.vs tbody tr').count(), at).toBe(data.rows.length);
+        expect(await page.locator('table.vs tbody tr > th[scope="row"]:first-child').count(), at).toBe(data.rows.length);
+        expect(await page.locator('table.vs tbody td').count(), at).toBe(data.rows.length * ids.length);
+
+        const start = await page.evaluate(tableBox);
+        expect(start.pageWidth, `${at}: the page itself has no horizontal overflow`).toBeLessThanOrEqual(start.viewport);
+        expect(start.scrollWidth, `${at}: the table scrolls inside its wrapper`).toBeGreaterThan(start.clientWidth + 200);
+        expect(start.wrap.right, `${at}: wrapper inside the screen`).toBeLessThanOrEqual(width);
+        // the labels take a small part of the screen; one whole product fits next to them and the next one shows at the edge
+        const label = start.heads[1];
+        expect(label.right - label.left, `${at}: narrow label column`).toBeLessThanOrEqual(start.clientWidth * 0.36);
+        expect(start.firstRow[0].left, at).toBeGreaterThanOrEqual(label.right - 0.5); expect(start.firstRow[0].right, `${at}: first product fully visible`).toBeLessThanOrEqual(start.wrap.right + 0.5);
+        expect(start.firstRow[1].left, `${at}: the second product peeks in`).toBeLessThan(start.wrap.right - 16);
+        // the phone width of the table is written for the number of products in the data
+        expect(readFileSync(join(root, 'site/assets/style.css'), 'utf8'), 'style.css: product columns of the phone table').toContain(`calc(var(--label) + ${ids.length} * var(--col))`);
+        for (const h of start.heads) expect(h.fits, `${at}: the text of every label stays inside its column`).toBe(true);
+
+        // scroll the products: halfway, then to the end
+        for (const to of [260, 99999]) {
+          await page.evaluate((x) => { document.querySelector('.vs-page .tablewrap').scrollLeft = x; }, to);
+          const s = await page.evaluate(tableBox);
+          expect(s.scrollLeft, `${at}: scrolled`).toBeGreaterThanOrEqual(Math.min(to, 260));
+          expect(s.pageWidth, `${at}: no horizontal overflow after scrolling`).toBeLessThanOrEqual(s.viewport);
+          expect(s.heads.length, at).toBe(data.rows.length + 1);
+          for (const h of s.heads) {
+            expect(h.position, at).toBe('sticky');
+            expect(Math.abs(h.left - s.wrap.left), `${at}: row header still at the left edge of the table (scrollLeft ${s.scrollLeft})`).toBeLessThanOrEqual(1);
+            expect(h.right, at).toBeLessThanOrEqual(s.viewport);
+            expect(h.background, `${at}: opaque background, the products must not show through`).toMatch(/^rgb\(/);
+            expect(h.onTop, `${at}: row header painted above the scrolling cells`).toBe(true);
+          }
+          // the products did move under it
+          expect(s.firstRow[0].left, at).toBeLessThan(start.firstRow[0].left - 200);
+        }
+        const end = await page.evaluate(tableBox);
+        expect(end.firstRow.at(-1).right, `${at}: the last product can be read to its end`).toBeLessThanOrEqual(end.wrap.right + 1);
+        await page.close();
+      }
+    } finally { await close(); }
+  });
+}
+
+test('comparison table on a desktop: all the columns fit, nothing scrolls and nothing is sticky', async ({ browser }) => {
+  const { base, close } = await serveDist();
+  try {
+    for (const url of ['/compare/', '/it/compare/']) {
+      const page = await openCompare(browser, base, url, 1280, 900), s = await page.evaluate(tableBox);
+      expect(s.pageWidth, url).toBeLessThanOrEqual(s.viewport); expect(s.scrollWidth, `${url}: the table fits its wrapper`).toBeLessThanOrEqual(s.clientWidth);
+      for (const h of s.heads) expect(h.position, url).toBe('static');
+      expect(s.firstRow.at(-1).right, url).toBeLessThanOrEqual(s.wrap.right + 0.5);
+      await page.close();
+    }
+  } finally { await close(); }
+});
