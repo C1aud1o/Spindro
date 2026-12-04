@@ -1,0 +1,663 @@
+{
+  "htmlLang": "es",
+  "langName": "Español",
+  "ogLocale": "es_ES",
+  "nav": {
+    "features": "Funciones",
+    "watch": "Reloj",
+    "games": "Juegos",
+    "compat": "Compatibilidad",
+    "faq": "FAQ",
+    "skip": "Saltar al contenido",
+    "lang": "Idioma",
+    "open": "Abrir la app",
+    "blog": "Blog",
+    "developers": "Crear un juego",
+    "main": "Principal"
+  },
+  "cta": {
+    "app": "Abrir la app web",
+    "android": "Descargar para Android",
+    "github": "GitHub",
+    "apk": "APK directo desde GitHub Releases",
+    "soon": "Google Play: próximamente"
+  },
+  "x": {
+    "inEnglish": "en inglés"
+  },
+  "app": {
+    "disambiguation": "Spindro es un software de ciclismo indoor para rodillos inteligentes: una app web y una app para Android, publicadas en spindro.fit, con el código fuente en github.com/C1aud1o/Spindro.",
+    "features": [
+      "Controla un rodillo inteligente por Bluetooth con los protocolos FTMS, Tacx FE-C por Bluetooth y Wahoo legacy",
+      "Modo ERG, cambio virtual ({gears} marchas), modo pendiente y modo resistencia",
+      "{workouts} entrenamientos estructurados incluidos, en porcentaje del FTP, entre ellos un test de rampa FTP",
+      "{plans} planes de entrenamiento de varias semanas",
+      "Editor de entrenamientos, importación de .zwo, exportación a .zwo y a entrenamiento Garmin .fit",
+      "{games} juegos en 3D que son entrenamientos estructurados",
+      "Rutas GPX: la pendiente sigue el recorrido",
+      "Un vídeo de YouTube o un archivo de vídeo tuyo que se reproduce a la velocidad a la que pedaleas",
+      "Historial de salidas con récords de potencia, exportación a .fit y subida opcional a Strava",
+      "Zwift Click, Play y Ride como cambio y mando a distancia",
+      "En Android, el teléfono emite potencia, cadencia y velocidad como un sensor Bluetooth para relojes y ciclocomputadores",
+      "Coach de voz con indicaciones habladas",
+      "Funciona sin conexión después de la primera carga",
+      "Sin cuenta, sin suscripción, sin publicidad",
+      "{appLanguages} idiomas: inglés, italiano, francés, español, alemán"
+    ],
+    "limits": [
+      "Sin iPhone ni iPad: sus navegadores no tienen Web Bluetooth y no hay app de Spindro para iOS.",
+      "Sin multijugador y sin mundo en línea: pedaleas en solitario.",
+      "Sin Firefox y sin Safari en Mac: no tienen Web Bluetooth. Usa Chrome o Edge."
+    ],
+    "limitNoPlay": "La app para Android todavía no está en Google Play: instalas el APK.",
+    "uses": [
+      "Quieres entrenamientos en ERG, cambio virtual o una salida libre, sin cuenta y sin suscripción.",
+      "Quieres abrir una página y pedalear: funciona en Chrome o Edge, sin instalar nada en el ordenador.",
+      "Tu conexión es lenta o no llega adonde entrenas: una vez cargada, la app funciona sin conexión.",
+      "Tienes un Van Rysel D100 u otro rodillo FTMS, quizá con un Zwift Click, y no quieres la app de Zwift.",
+      "Quieres sesiones cortas que sigan siendo un entrenamiento: los juegos duran 5, 10 o 20 minutos.",
+      "Quieres leer o modificar el código: es AGPL-3.0."
+    ],
+    "hardware": "Spindro es una página web estática que funciona en Chrome o Edge con Web Bluetooth: no hay nada que instalar ni requisitos mínimos publicados. Las salidas y los entrenamientos son páginas web normales; los juegos en 3D son la parte más exigente y tienen un ajuste de calidad (automática, baja, media, alta). La app para Android necesita Android 6.0 o posterior (nivel de API {androidMinSdk})."
+  },
+  "home": {
+    "title": "App de ciclismo indoor gratis para rodillo inteligente – Spindro",
+    "description": "Pedalea gratis y sin cuenta en tu rodillo inteligente: modo ERG, cambio virtual con Zwift Click, entrenamientos estructurados y seis juegos. Navegador y Android.",
+    "faq": [
+      {
+        "q": "¿De verdad es gratis?",
+        "a": "Sí. Sin suscripción, sin publicidad y sin compras dentro de la app. El código fuente está abierto en GitHub. El proyecto lo lleva una sola persona; puedes ayudar con avisos de errores, informes sobre rodillos y código."
+      },
+      {
+        "q": "¿Necesito una cuenta?",
+        "a": "No. Abres la app y pedaleas. Tus salidas, tus récords y tus ajustes se quedan en tu dispositivo. Puedes exportar una copia de seguridad para pasarlos a otro dispositivo."
+      },
+      {
+        "q": "¿Funciona en iPhone y iPad?",
+        "a": "En Safari no: Apple no permite Web Bluetooth ahí. Un navegador que añade Web Bluetooth, como Bluefy, debería funcionar; no lo hemos probado. Puede que más adelante llegue una app nativa para iOS."
+      },
+      {
+        "q": "¿Qué navegador y qué dispositivo necesito?",
+        "a": "Android: Chrome o la app para Android. PC, Mac, Linux y ChromeOS: Chrome o Edge con Bluetooth. La página debe servirse por HTTPS. La app web también se puede instalar desde el menú del navegador, y te propone recargar cuando hay una versión nueva lista. La pantalla se mantiene encendida mientras pedaleas."
+      },
+      {
+        "q": "¿Qué rodillos funcionan?",
+        "a": "Spindro habla FTMS, el protocolo Bluetooth estándar que usan la mayoría de los rodillos inteligentes recientes. El Van Rysel D100 y el Wahoo KICKR CORE están verificados en el rodillo real. La página de compatibilidad dice qué está verificado, qué debería funcionar y cómo informar sobre el tuyo."
+      },
+      {
+        "q": "¿Sustituye a Zwift?",
+        "a": "Hace la parte del rodillo: ERG, cambio virtual, entrenamientos estructurados y juegos. No es un mundo virtual en línea: no hay multijugador. Un rodillo acepta una sola conexión Bluetooth a la vez, así que cierra antes las demás apps."
+      },
+      {
+        "q": "¿Puedo crear mi propio juego?",
+        "a": "Sí. Los juegos comparten un kit y unas reglas de diseño. Empieza por la página Crear un juego, que está en inglés."
+      },
+      {
+        "q": "¿Qué pasa con mis datos y mi privacidad?",
+        "a": "Este sitio web no tiene cookies ni publicidad, y sus tipografías se sirven desde el propio sitio. Contamos las visitas de forma anónima con GoatCounter, sin cookies y sin datos personales. En la app, los datos de tus salidas se quedan en tu dispositivo, y el recuento anónimo de uso solo empieza si lo aceptas. Los datos solo salen del dispositivo si usas Strava (envía la salida a Strava), si reproduces un vídeo de YouTube (se carga el reproductor de Google) o si exportas un archivo. Lee la política de privacidad para conocer los detalles."
+      }
+    ],
+    "kicker": "App para rodillo · gratis · código abierto",
+    "h1a": "Tu rodillo.",
+    "h1b": "Sin suscripción.",
+    "lead": "Spindro se conecta por Bluetooth a tu rodillo inteligente. Empieza una salida en ERG, sigue un entrenamiento estructurado o juega a juegos que se mueven con tus vatios reales. Funciona en el navegador y en Android, sin cuenta.",
+    "heroNote": "Android: Chrome o la app. PC y Mac: Chrome o Edge. iPhone: el navegador Bluefy.",
+    "heroAlt": "La pantalla de inicio de Spindro con un rodillo conectado: una salida libre en ERG con un objetivo de 130 W y el botón Iniciar, y accesos directos a entrenamientos, juegos e historial.",
+    "stickerTop": "0 €",
+    "stickerBottom": "al mes, para siempre",
+    "routeTitle": "El recorrido",
+    "routeAria": "Secciones de esta página",
+    "stageWord": "Etapa",
+    "stages": [
+      {
+        "id": "connect",
+        "nav": "Conectar",
+        "title": "Añade un dispositivo y a pedalear",
+        "text": "La pantalla de inicio gira en torno al ERG: una tarjeta «Hoy» con un objetivo en vatios, − y + para cambiarlo y un gran botón «Iniciar». Un único botón, «Añadir un dispositivo», empareja un rodillo, un mando Zwift, una banda cardiaca, un potenciómetro o un sensor de cadencia; la app averigua para qué sirve cada uno y te propone el siguiente. Los dispositivos conocidos se reconectan solos.",
+        "img": "devices",
+        "alt": "El panel Dispositivos con un rodillo Van Rysel D100 conectado y una banda cardiaca, cada uno con su botón Olvidar; debajo, el botón Añadir un dispositivo y las Opciones avanzadas.",
+        "rows": [
+          [
+            "Protocolos",
+            "FTMS primero; Tacx FE-C y Wahoo legacy como alternativa"
+          ],
+          [
+            "Modos",
+            "ERG · Cambio virtual · Pendiente · Resistencia"
+          ],
+          [
+            "Mandos",
+            "Zwift Click, Play y Ride como cambio y mando a distancia"
+          ],
+          [
+            "Comprobación de teclas",
+            "Muestra qué tecla recibe la app y te deja asignarla"
+          ],
+          [
+            "Cortes",
+            "La salida se sigue grabando y la app reintenta; un aviso dice qué dispositivo se ha desconectado"
+          ],
+          [
+            "Probar la resistencia",
+            "Nota que el rodillo obedece antes de empezar"
+          ]
+        ]
+      },
+      {
+        "id": "train",
+        "nav": "Entrenar",
+        "title": "Entrena con un plan",
+        "text": "Entrenamientos estructurados y planes de varias semanas, ajustados a tu FTP. Si no lo conoces, un test de rampa lo estima. Durante un entrenamiento, la pantalla muestra el tramo actual, el tiempo que queda y el tramo siguiente.",
+        "img": "workout",
+        "alt": "Un entrenamiento en marcha: 196 vatios, el entrenamiento Sweet spot 3×10 en el calentamiento, con el perfil de los tramos y el tramo siguiente.",
+        "rows": [
+          [
+            "Entrenamientos",
+            "34, de 24 a 90 minutos"
+          ],
+          [
+            "Planes",
+            "4, de tres a ocho semanas"
+          ],
+          [
+            "Editor",
+            "Crea los tuyos, importa .zwo"
+          ],
+          [
+            "Exportación",
+            ".zwo y entrenamiento Garmin .fit"
+          ],
+          [
+            "Coach de voz",
+            "Indicaciones habladas en 5 idiomas"
+          ]
+        ]
+      },
+      {
+        "id": "play",
+        "nav": "Jugar",
+        "title": "Juegos que son entrenamientos",
+        "text": "Seis juegos en 3D, cada uno un entrenamiento estructurado en porcentaje de tu FTP: 5, 10 o 20 minutos, tres niveles, esfuerzos y recuperaciones, algo que hacer cada pocos segundos. Comparten un mismo menú, así que lo aprendes una sola vez."
+      },
+      {
+        "id": "record",
+        "nav": "Grabar",
+        "title": "Tu reloj guarda la salida",
+        "text": "En Android, el teléfono puede emitir potencia, cadencia y velocidad como un sensor Bluetooth: tu reloj graba la salida y la sincroniza como siempre. La app también guarda su propio historial.",
+        "img": "finish",
+        "alt": "Resumen de la salida con el tiempo, la distancia, la potencia media, los kilojulios y los récords de potencia.",
+        "rows": [
+          [
+            "Reloj",
+            "Garmin y otros deberían funcionar, aún sin verificar"
+          ],
+          [
+            "Archivo",
+            ".fit con el track GPS de una ruta cargada"
+          ],
+          [
+            "Strava",
+            "Subida opcional"
+          ],
+          [
+            "Historial",
+            "Récords, minutos semanales, estimación del FTP"
+          ]
+        ]
+      },
+      {
+        "id": "own",
+        "nav": "Tuyo",
+        "title": "Sigue siendo tuyo",
+        "text": ""
+      }
+    ],
+    "games": [
+      [
+        "Pedal Strike",
+        "Un shooter sobre ruedas. Los escudos solo ceden con los vatios justos; un sprint desata el overdrive."
+      ],
+      [
+        "Horde Run",
+        "Defiende la carretera frente a oleadas de zombis en tres carriles: cámbiate al carril de la amenaza más cercana, cruza los portales y sube de nivel tu arma con cada esfuerzo."
+      ],
+      [
+        "Slipstream",
+        "Alcanza a los ciclistas que atacan y llévalos a tu rebufo."
+      ],
+      [
+        "Breakaway",
+        "Una etapa cronometrada: escapada, meta volante, puerto y sprint final. Las subidas endurecen tu rodillo."
+      ],
+      [
+        "Updraft",
+        "Un avión a pedales: tus vatios son tu altitud. Vuela por los aros que dibujan tu entrenamiento."
+      ],
+      [
+        "Feed Zone",
+        "Haz rebotar un bidón en los auxiliares. La cadencia fija su velocidad y los vatios cargan el turbo."
+      ]
+    ],
+    "gamesMore": "El menú de juegos también reproduce cualquier vídeo de YouTube de una salida en bici, o un vídeo tuyo, a tu propia velocidad. Si el rodillo se desconecta durante un juego, el juego se pone en pausa con un mensaje.",
+    "gamesAlt": [
+      "Pedal Strike: un ciclista en una carretera de puerto frente a un minijefe protegido por un escudo, con la puntuación, la barra de tramos del entrenamiento y el indicador de overdrive.",
+      "Horde Run: un ciclista en una carretera de tres carriles al anochecer, con zombis que bajan por los carriles, una franja iluminada que marca el carril de tiro, un par de portales con sus carteles (+1 aliado, arma), el contador de oleadas y seis corazones.",
+      "Slipstream: un ciclista en una carretera bordeada de árboles, con una barra que te dice que te pongas en el carril del siguiente ciclista, una cuenta atrás y los contadores de oleadas y de alcanzados.",
+      "Breakaway: el ciclista de rosa tira del pelotón hacia el mar, con el objetivo de la subida, la pendiente y el perfil de la etapa en pantalla.",
+      "Updraft: un avión amarillo que lleva al ciclista hacia un aro, con un indicador de altitud.",
+      "Feed Zone: un ciclista que hace rebotar un bidón contra una fila de aficionados con cubos en alto."
+    ],
+    "ownBig": "0 €",
+    "ownUnit": "al mes",
+    "ownPoints": [
+      "Sin suscripción, sin publicidad, sin compras dentro de la app.",
+      "Sin cuenta. Tus salidas se quedan en tu dispositivo.",
+      "AGPL-3.0: el código es público y lo seguirá siendo.",
+      "Cinco idiomas. Funciona sin conexión una vez cargada.",
+      "Las visitas a este sitio se cuentan de forma anónima; la app pregunta antes de contar nada."
+    ],
+    "ownBtn": "Ver el código fuente",
+    "compatTitle": "Funciona con",
+    "compatLead": "Hay dos rodillos verificados en el aparato real, el Van Rysel D100 y el Wahoo KICKR CORE, y también las teclas + y − de un Zwift Click. El resto está hecho a partir de especificaciones públicas y probado con dispositivos simulados.",
+    "compatRows": [
+      [
+        "Van Rysel D100",
+        "FTMS",
+        "ok",
+        "Probado de verdad"
+      ],
+      [
+        "Wahoo KICKR CORE",
+        "FTMS",
+        "ok",
+        "Probado de verdad"
+      ],
+      [
+        "Otros rodillos FTMS",
+        "La mayoría desde 2020",
+        "maybe",
+        "Debería funcionar"
+      ],
+      [
+        "Tacx FE-C · Wahoo legacy",
+        "Firmware antiguo",
+        "sim",
+        "Solo simuladores"
+      ],
+      [
+        "Zwift Click (v2)",
+        "Teclas + y −",
+        "ok",
+        "Probado de verdad"
+      ],
+      [
+        "Flechas del Zwift Click, Play, Ride",
+        "Mando y cambio",
+        "sim",
+        "Solo simuladores"
+      ],
+      [
+        "Garmin y otros relojes",
+        "Puente de sensores, Android",
+        "maybe",
+        "Debería funcionar"
+      ]
+    ],
+    "compatBtn": "Lista completa de compatibilidad",
+    "compatReport": "Informa sobre tu rodillo",
+    "faqTitle": "Preguntas",
+    "finalTitle": "A rodar.",
+    "finalText": "Abre la app web, conecta el rodillo y pedalea. Lleva más o menos un minuto.",
+    "gamesFollow": "Un juego también puede seguir el entrenamiento que estás haciendo: sus esfuerzos se convierten en las oleadas del juego, y las estrellas miden cuánto tiempo te mantienes a menos de un 7 % de los vatios objetivo.",
+    "devTitle": "Crear un juego",
+    "devLead": "Un juego de Spindro es una carpeta, una entrada en el registro y sus textos. El repositorio tiene un juego de plantilla, una guía que va de un clon recién hecho a un juego en tu pantalla en unos 15 minutos, una referencia de la API, reglas de diseño y un bot que revisa tu juego.",
+    "devPoints": [
+      "Copia la carpeta de plantilla, añade una línea al registro y añade tus textos.",
+      "Un kit compartido te da la potencia y la cadencia, el menú, los resultados y el modo entrenamiento.",
+      "npm run game:check juega a tu juego con cuatro niveles de potencia y te dice qué regla incumple."
+    ],
+    "devBtn": "Empezar a crear",
+    "blogTitle": "Del blog",
+    "blogLead": "Por qué lo hicimos, cómo funciona y qué hemos aprendido.",
+    "blogAll": "Todos los artículos",
+    "gamesAria": "Capturas de pantalla de los seis juegos"
+  },
+  "compat": {
+    "title": "Rodillos inteligentes y relojes compatibles | Spindro",
+    "description": "Rodillos inteligentes, mandos Zwift y relojes que funcionan con Spindro, y con qué certeza: probado de verdad, debería funcionar, comunicado por los usuarios.",
+    "h1": "Rodillos inteligentes y relojes compatibles",
+    "lead": "Spindro elige el protocolo por sí solo: FTMS, luego Tacx FE-C por Bluetooth, luego Wahoo legacy y, por último, Cycling Power o Speed & Cadence en solo lectura. Aquí está lo que admitimos y con qué grado de certeza.",
+    "legendTitle": "Qué significan las etiquetas",
+    "status": {
+      "verified": "Verificado",
+      "expected": "Debería funcionar, sin verificar",
+      "reported": "Comunicado por los usuarios",
+      "partial": "Verificado en parte"
+    },
+    "statusDesc": {
+      "verified": "Probado en el dispositivo real.",
+      "expected": "El código admite el protocolo, pero este modelo no se ha probado nunca.",
+      "reported": "Hay usuarios que nos han dicho que funciona. Todavía no hemos recibido ningún informe.",
+      "partial": "Algunas funciones se han probado en el dispositivo real; el resto, no."
+    },
+    "trainers": "Rodillos inteligentes y sensores",
+    "controllers": "Mandos y frecuencia cardiaca",
+    "watches": "Relojes y ciclocomputadores",
+    "cols": {
+      "device": "Dispositivo",
+      "protocol": "Protocolo",
+      "status": "Estado",
+      "note": "Notas"
+    },
+    "reportTitle": "¿Has probado Spindro en tu rodillo? Confírmalo en 30 segundos",
+    "reportText": "Indica la marca y el modelo y marca lo que ha funcionado: conexión, potencia, cadencia, ERG, pendiente. Tu confirmación hace que el rodillo pase de «debería funcionar» a «verificado». Si algo no ha funcionado, dilo: así es como se arregla.",
+    "reportBtn": "Confirma tu rodillo en GitHub",
+    "reportFine": "Hace falta una cuenta de GitHub. Sin cuenta, usa «Informar sobre tu rodillo» en los Ajustes de la app: añade por ti el nombre Bluetooth del rodillo, sus servicios y el protocolo.",
+    "reportOther": "¿Es un mando o un reloj? Abre una incidencia.",
+    "reportBack": "Confirma tu rodillo",
+    "note": "La compatibilidad con Tacx FE-C y Wahoo legacy solo se ha probado con un rodillo simulado. Un rodillo que acepta una sola conexión Bluetooth no puede usarse con Spindro y con otra app al mismo tiempo.",
+    "connectTitle": "Cómo conectar",
+    "connectLead": "Spindro necesita Web Bluetooth o la app para Android. Qué funciona y dónde:",
+    "connect": [
+      [
+        "App para Android",
+        "El Bluetooth va integrado. Android pide una vez el permiso «Dispositivos cercanos»; los dispositivos conocidos se reconectan solos."
+      ],
+      [
+        "Chrome o Edge en Android",
+        "Web Bluetooth. Bluetooth activado y el permiso «Dispositivos cercanos» para el navegador."
+      ],
+      [
+        "Chrome, Edge u Opera en Windows, macOS, Linux, ChromeOS",
+        "Web Bluetooth. La página debe servirse por HTTPS."
+      ],
+      [
+        "iPhone y iPad, cualquier navegador",
+        "Sin Web Bluetooth, y no hay app de Spindro para iOS. Un navegador que lo añade, como Bluefy, debería funcionar; no lo hemos probado."
+      ],
+      [
+        "Safari en Mac, Firefox",
+        "Sin Web Bluetooth. Usa Chrome o Edge."
+      ]
+    ],
+    "connectNote": "El proceso de conexión (proponer el siguiente dispositivo, reconectar, cortes, «Probar la resistencia») solo se ha puesto a prueba con dispositivos Bluetooth simulados.",
+    "connectLink": "Leer la guía de conexión en GitHub"
+  },
+  "compare": {
+    "title": "Spindro vs Zwift, MyWhoosh y Rouvy: comparativa con fuentes | Spindro",
+    "description": "Spindro, Zwift, MyWhoosh y Rouvy comparados en precio, cuenta, dispositivos, uso sin conexión, ordenador necesario, archivos y código fuente. Cada dato lleva su fuente. En qué es mejor cada uno.",
+    "h1": "Spindro vs Zwift, MyWhoosh y Rouvy",
+    "lead": "Cuatro apps que controlan un rodillo inteligente, comparadas con datos que puedes comprobar. Spindro es la única que se abre en un navegador, sin cuenta y sin instalar nada, y es gratis y de código abierto. Las otras tres tienen mundos en línea, carreras y vídeo de carreteras reales que Spindro no tiene.",
+    "checked": "Lo que decimos de las otras apps se comprobó el {date} en el sitio web de cada empresa. Los precios y los requisitos cambian y varían según el país: los enlaces de cada celda llevan a la página que leímos.",
+    "link": "Spindro comparado con Zwift, MyWhoosh y Rouvy",
+    "shortTitle": "La respuesta corta",
+    "short": [
+      "Elige Zwift o MyWhoosh si quieres un mundo en línea con otros ciclistas, eventos y carreras. MyWhoosh se usa gratis; Zwift es de suscripción.",
+      "Elige Rouvy si quieres pedalear sobre vídeo real de rutas grabadas sobre el terreno.",
+      "Elige una de esas tres si pedaleas con un iPhone, un iPad o un Apple TV. Spindro no funciona ahí.",
+      "Elige Spindro si quieres entrenamientos en ERG, cambio virtual o un juego corto sin cuenta, sin suscripción y sin instalar nada, o si quieres leer el código."
+    ],
+    "tableTitle": "Cara a cara",
+    "tableLabel": "Spindro, Zwift, MyWhoosh y Rouvy cara a cara",
+    "topic": "Tema",
+    "source": "Fuente",
+    "sources": "Fuentes",
+    "tableNote": "La columna de Spindro cita archivos de su propio repositorio. Las demás columnas recogen lo que decía el sitio web de cada empresa en la fecha indicada arriba. Cuando una página no decía algo, la celda lo indica.",
+    "losesTitle": "En qué son mejores las otras",
+    "loses": [
+      "Otros ciclistas. Zwift y MyWhoosh son mundos en línea con eventos y carreras, y Rouvy tiene salidas en grupo y carreras. En Spindro pedaleas en solitario.",
+      "Dispositivos Apple. Las tres tienen apps para iPhone, iPad y Apple TV. Spindro no tiene ninguna.",
+      "Carreteras reales. Rouvy muestra vídeo real de la ruta y ajusta la resistencia según su pendiente. Spindro reproduce un vídeo de YouTube o un archivo tuyo a tu velocidad y, por separado, sigue la pendiente de un track GPX: el vídeo no lleva pendiente.",
+      "Número de entrenamientos. Zwift anuncia más de 1000. Spindro tiene {workouts}.",
+      "Servicios conectados. Rouvy se conecta a Strava, Garmin Connect y TrainingPeaks. Spindro tiene una subida opcional a Strava y exporta archivos .fit."
+    ],
+    "winsTitle": "En qué es mejor Spindro",
+    "wins": [
+      "Coste y registro. Spindro es gratis y no tiene cuenta. MyWhoosh también se usa gratis, pero necesita una cuenta. Zwift y Rouvy son de suscripción.",
+      "Nada que instalar. Spindro funciona en Chrome o Edge, también en Linux y ChromeOS. Zwift dice que Chrome OS no es compatible y Rouvy dice que los Chromebook no son compatibles.",
+      "Sin conexión. Una vez cargado, Spindro funciona sin conexión. Zwift y Rouvy dicen que la necesitan.",
+      "Espacio en disco. La primera visita a Spindro guarda unos {precacheMB} MB. Las otras piden de 4 a 10 GB de espacio libre en un ordenador.",
+      "Ordenador. Spindro necesita un navegador y no tiene requisitos mínimos. En Windows, las otras tres piden como mínimo Windows 10, 8 GB de RAM y un procesador Core i3 o equivalente.",
+      "Código abierto. El código está en GitHub con licencia AGPL-3.0: puedes leerlo, modificarlo y alojarlo por tu cuenta.",
+      "Tus datos. Al no haber cuenta, tus salidas no se guardan en un servidor nuestro: se quedan en tu dispositivo."
+    ],
+    "computerTitle": "El ordenador que necesitas",
+    "featuresTitle": "Qué hace Spindro",
+    "limitsTitle": "Qué no hace Spindro",
+    "usesTitle": "Para quién es Spindro",
+    "othersTitle": "Otras apps que conviene conocer",
+    "othersLead": "Otros tres nombres aparecen en las mismas búsquedas. No los hemos comparado punto por punto.",
+    "faqTitle": "Preguntas",
+    "faq": [
+      {
+        "q": "¿Es Spindro una alternativa gratis a Zwift?",
+        "a": "Para entrenar por tu cuenta, sí: controla el rodillo en ERG, tiene cambio virtual, {workouts} entrenamientos estructurados, {plans} planes y {games} juegos, y no cuesta nada. No sustituye al mundo en línea de Zwift: Spindro no tiene multijugador, ni eventos, ni carreras."
+      },
+      {
+        "q": "¿En qué se diferencian Spindro y MyWhoosh?",
+        "a": "Las dos son gratis. MyWhoosh es una app que se instala, con cuenta, un mundo virtual, eventos y carreras en línea, y versiones para iPhone, iPad y Apple TV. Spindro funciona en Chrome o Edge sin instalación y sin cuenta, funciona sin conexión, es de código abierto, y en ella pedaleas en solitario."
+      },
+      {
+        "q": "¿Tiene Spindro rutas con vídeo real como Rouvy?",
+        "a": "No. Rouvy tiene vídeo real de rutas grabadas sobre el terreno y ajusta la resistencia según la pendiente de la ruta. Spindro reproduce un vídeo de YouTube o un archivo tuyo a la velocidad a la que pedaleas; ese vídeo no lleva pendiente. Para tener pendiente cargas una ruta GPX: la pendiente sigue el track."
+      },
+      {
+        "q": "¿Funcionará Spindro en un ordenador antiguo?",
+        "a": "Spindro no tiene requisitos mínimos: necesita Chrome o Edge y Bluetooth en el ordenador, y no hay nada que instalar. Las salidas y los entrenamientos son páginas web normales; los juegos en 3D son la parte más exigente y tienen un ajuste de calidad (baja, media, alta). Es gratis: ábrelo en tu ordenador y lo sabrás en un minuto."
+      },
+      {
+        "q": "¿Puedo pedalear sin conexión a internet?",
+        "a": "Con Spindro, sí, una vez cargada la app: se queda guardada en el dispositivo, igual que tus salidas. Cada juego tiene que haberse abierto una vez con conexión, porque sus modelos 3D se descargan en el primer uso. Zwift y Rouvy dicen que necesitan conexión. MyWhoosh dice que, si la conexión se cae, la salida continúa en un modo sin conexión."
+      },
+      {
+        "q": "¿Puedo pasar mis entrenamientos de una app a otra?",
+        "a": "En parte. Spindro importa archivos .zwo y exporta los entrenamientos como .zwo o como .fit de Garmin. Zwift importa archivos .zwo. Rouvy importa archivos .mrc, .erg y .zwo. MyWhoosh tiene un editor web que importa entrenamientos de otras apps, sin indicar los formatos. Las salidas grabadas con Spindro se exportan como .fit."
+      },
+      {
+        "q": "¿Puedo usar Spindro junto con una de estas apps?",
+        "a": "Sí, pero no al mismo tiempo: un rodillo acepta una sola conexión Bluetooth a la vez, así que cierra antes la otra app. Nada te impide competir en Zwift o MyWhoosh un día y hacer un entrenamiento en ERG con Spindro al siguiente."
+      }
+    ],
+    "compatBtn": "Comprueba tu rodillo",
+    "names": "Zwift, MyWhoosh, Rouvy, TrainerDay, BreakAway y QZ son nombres de productos que pertenecen a sus propietarios. Aquí se usan solo para describir y comparar. Spindro no está afiliado a ninguno de ellos.",
+    "fix": "¿Has encontrado algo desactualizado?",
+    "fixLink": "Abre una incidencia y lo corregiremos."
+  },
+  "legal": {
+    "title": "{title} | Spindro",
+    "draft": "Borrador: este texto todavía está en revisión y tiene campos por rellenar entre corchetes.",
+    "back": "Volver al inicio",
+    "description": "{title}: información legal sobre Spindro, la app de ciclismo indoor gratis y de código abierto."
+  },
+  "legalNames": {
+    "privacy": "Privacidad",
+    "terms": "Condiciones",
+    "account-deletion": "Eliminar la cuenta",
+    "licenses": "Licencias",
+    "trademarks": "Marcas"
+  },
+  "footer": {
+    "legal": "Información legal",
+    "project": "Proyecto",
+    "trademark": "Zwift, MyWhoosh, Rouvy, Kinomap, Garmin, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google Play, Android y Bluetooth son marcas de sus respectivos propietarios. Spindro no está afiliado a estas empresas.",
+    "madeBy": "Gratis y de código abierto. Hecho por un ciclista con un rodillo barato.",
+    "source": "Código fuente",
+    "issues": "Informar de un problema",
+    "blog": "Blog",
+    "developers": "Crear un juego",
+    "compare": "Comparativa",
+    "rss": "Canal RSS"
+  },
+  "og": {
+    "alt": "Spindro: app de ciclismo indoor gratis y de código abierto. Pantallas de teléfono durante una salida y un juego."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "Esta página no existe.",
+    "home": "Ir a la página de inicio"
+  },
+  "blog": {
+    "title": "Blog y guías: el rodillo inteligente sin suscripción | Spindro",
+    "description": "Guías para usar un rodillo inteligente gratis y sin suscripción: Van Rysel D100, Zwift Click, archivos .zwo, test de rampa FTP, vídeos de YouTube, rutas GPX y protocolos FTMS, FE-C y Wahoo. Y notas de diseño, en inglés.",
+    "h1": "Blog",
+    "lead": "Notas sobre cómo se hace una app de ciclismo indoor gratis: los motivos, los detalles técnicos y las reglas de diseño que nos imponemos.",
+    "read": "Leer",
+    "minutes": "min de lectura",
+    "published": "Publicado el",
+    "back": "Todos los artículos",
+    "tryTitle": "Pruébalo",
+    "tryText": "Abre la app web, conecta el rodillo y pedalea.",
+    "more": "Sigue leyendo",
+    "rss": "Canal RSS",
+    "guidesTitle": "Guías: empieza aquí",
+    "allTitle": "Todos los artículos",
+    "faqHeading": "Preguntas",
+    "onlyEnTitle": "Más guías y artículos, en inglés"
+  },
+  "data": {
+    "compat": {
+      "van-rysel-d100": {
+        "note": "Probado por el autor en el rodillo real: conexión, cambio virtual, ERG y modo pendiente. No envía la cadencia, así que Spindro la estima a partir de la velocidad del volante; calíbrala en Ajustes."
+      },
+      "van-rysel-d500": {
+        "note": "El mismo protocolo que el D100. Aún sin probar."
+      },
+      "elite-ftms": {
+        "note": "Rodillos FTMS estándar. Aún sin probar."
+      },
+      "wahoo-kickr-ftms": {
+        "name": "KICKR (firmware reciente)",
+        "note": "Con firmware reciente habla FTMS. Aún sin probar."
+      },
+      "wahoo-kickr-core": {
+        "note": "Funciona en la app para Android: potencia, cadencia y modo ERG. Confirmado en el KICKR CORE que se vende con el Zwift Ride."
+      },
+      "zwift-hub": {
+        "note": "FTMS por Bluetooth. Aún sin probar."
+      },
+      "saris-h3-h4": {
+        "note": "Rodillos FTMS estándar. Aún sin probar."
+      },
+      "ftms-other": {
+        "name": "Otros rodillos FTMS (Magene, Thinkrider, JetBlack…)",
+        "note": "Cualquier rodillo que anuncie el servicio Bluetooth FTMS debería conectarse. Se agradecen los informes."
+      },
+      "tacx-fec": {
+        "note": "También funciona en modelos sin FTMS. Escrito y probado solo con un rodillo simulado, todavía no en un Tacx real."
+      },
+      "wahoo-legacy": {
+        "name": "KICKR, SNAP, CORE (firmware antiguo)",
+        "note": "El protocolo de control antiguo de Wahoo. Probado solo con un rodillo simulado, todavía no en un Wahoo real."
+      },
+      "read-only-sensors": {
+        "name": "Rodillos con potenciómetro o sensor de velocidad/cadencia",
+        "note": "Solo lectura: Spindro muestra potencia, velocidad y cadencia, pero no puede cambiar la resistencia."
+      },
+      "zwift-click": {
+        "note": "Solo las teclas + y − se han usado en hardware real (un Click que venía con un Van Rysel D100). Las flechas y A/B/Y/Z siguen tablas de código abierto y no están confirmadas: la comprobación de teclas de la app te permite verificarlas y asignarlas."
+      },
+      "zwift-play-ride": {
+        "note": "Experimental. Escrito a partir de proyectos de código abierto y probado solo con dispositivos simulados. Algunas versiones de firmware cifran los botones, algo que no está implementado; usa los botones en pantalla si no pasa nada."
+      },
+      "heart-rate": {
+        "name": "Bandas cardiacas y relojes en modo «transmitir frecuencia cardiaca»",
+        "protocol": "Frecuencia cardiaca (BLE)",
+        "note": "Servicio Bluetooth estándar de frecuencia cardiaca."
+      },
+      "garmin": {
+        "protocol": "Puente de sensores BLE (app para Android)",
+        "note": "El teléfono aparece como un sensor de potencia, cadencia y velocidad. Pensado para los relojes Garmin, pero no lo hemos probado en hardware real, por eso figura como «debería funcionar». Si el reloj ya está vinculado al teléfono, puede que hagan falta los pasos de la ayuda de la app. Solo en la app para Android."
+      },
+      "other-watches": {
+        "protocol": "Puente de sensores BLE (app para Android)",
+        "note": "En teoría, cualquier dispositivo que acepte sensores de potencia Bluetooth. Aún sin probar. Solo en la app para Android."
+      }
+    },
+    "compare": {
+      "rows": {
+        "price": {
+          "label": "Precio",
+          "spindro": "Gratis. Sin suscripción, sin publicidad, sin compras dentro de la app.",
+          "zwift": "19,99 EUR al mes o 199,99 EUR al año en la Unión Europea; 19,99 USD o 199,99 USD en Estados Unidos. Prueba gratuita de 14 días en el plan mensual. La suscripción Zwift Plus cuesta más.",
+          "mywhoosh": "Se usa gratis, según su sitio web. Una suscripción opcional añade espacios para entrenamientos personalizados y planes de entrenamiento.",
+          "rouvy": "19,99 USD al mes o 179,99 USD al año para un ciclista (su sitio web mostraba dólares estadounidenses cuando lo comprobamos). Prueba gratuita de 7 días; después, sin suscripción, se puede pedalear gratis con límites."
+        },
+        "account": {
+          "label": "Cuenta",
+          "spindro": "Ninguna. Las salidas y los ajustes se quedan en tu dispositivo.",
+          "zwift": "Necesaria: su guía de inicio empieza por crear una cuenta de Zwift.",
+          "mywhoosh": "Necesaria: su ayuda indica que crees una cuenta en la app y después conectes el rodillo y pedalees.",
+          "rouvy": "Necesaria: su FAQ dice que hace falta una cuenta para usarlo."
+        },
+        "browser": {
+          "label": "Funciona en el navegador",
+          "spindro": "Sí: Chrome o Edge con Web Bluetooth, sin instalar nada. También hay una app para Android.",
+          "zwift": "No. Es una app para Mac, iOS, Windows, Android y Apple TV. Chrome OS no es compatible.",
+          "mywhoosh": "No. Es una app para iOS, Android, Windows, macOS y Apple TV. Su editor de entrenamientos es una página web.",
+          "rouvy": "No. Es una app para Windows, Mac, iOS, Android y Apple TV. Los Chromebook no son compatibles."
+        },
+        "apple": {
+          "label": "iPhone, iPad, Apple TV",
+          "spindro": "No. Sus navegadores no tienen Web Bluetooth y no hay app para iOS.",
+          "zwift": "Sí.",
+          "mywhoosh": "Sí.",
+          "rouvy": "Sí."
+        },
+        "offline": {
+          "label": "Funciona sin conexión",
+          "spindro": "Sí, después de la primera carga. Cada juego tiene que haberse abierto una vez con conexión. Los vídeos de YouTube y las subidas a Strava necesitan conexión.",
+          "zwift": "No: su FAQ dice que hace falta conexión a internet para pedalear.",
+          "mywhoosh": "Es una app en línea. Su sitio web dice que, si la conexión se cae, la salida continúa en un modo sin conexión.",
+          "rouvy": "No: su FAQ dice que hace falta conexión a internet para que la app funcione."
+        },
+        "hardware": {
+          "label": "Ordenador necesario",
+          "spindro": "Cualquier ordenador con Chrome o Edge y Bluetooth. Sin requisitos mínimos; los juegos en 3D tienen un ajuste de calidad.",
+          "zwift": "Mínimo en Windows: Windows 10 de 64 bits, Intel Core i3 o AMD Athlon, 8 GB de RAM, una tarjeta gráfica de 1 GB o Intel HD 4000.",
+          "mywhoosh": "Mínimo en Windows: Windows 10 de 64 bits, Intel Core i3 de 6.ª generación o AMD Ryzen 3 3xxx, 8 GB de RAM, gráfica Intel UHD 630 o Nvidia GT 710.",
+          "rouvy": "Mínimo en Windows: Windows 10 versión 21H1, Intel Core i3 de 11.ª generación o Ryzen 5 3500U, 8 GB de RAM, gráfica Intel UHD de 11.ª generación."
+        },
+        "download": {
+          "label": "Descarga y espacio en disco",
+          "spindro": "Nada que instalar. La primera visita guarda unos {precacheMB} MB. Cada juego descarga sus modelos 3D la primera vez que lo abres; todos los modelos juntos ocupan unos {modelsMB} MB.",
+          "zwift": "5 GB de espacio libre en disco en un ordenador, 4 GB en un teléfono o una tableta.",
+          "mywhoosh": "8 GB de espacio libre en Windows, al menos 10 GB en macOS, 2 GB en Android.",
+          "rouvy": "4 GB de espacio libre en disco en Windows."
+        },
+        "source": {
+          "label": "Código fuente",
+          "spindro": "Código abierto, AGPL-3.0.",
+          "zwift": "No es de código abierto: las condiciones del servicio prohíben la ingeniería inversa.",
+          "mywhoosh": "No es de código abierto: las condiciones reservan todos los derechos.",
+          "rouvy": "No es de código abierto: las condiciones de uso prohíben la ingeniería inversa y el acceso al código fuente."
+        },
+        "files": {
+          "label": "Archivos de entrenos y salidas",
+          "spindro": "Importa entrenamientos .zwo. Exporta los entrenamientos como .zwo o .fit de Garmin y las salidas como .fit. Carga rutas GPX.",
+          "zwift": "Importa entrenamientos .zwo. Las salidas se pueden descargar como .fit.",
+          "mywhoosh": "Su editor web importa entrenamientos de otras apps; la página no indica los formatos. Las salidas se pueden descargar como .fit.",
+          "rouvy": "Importa entrenamientos .mrc, .erg y .zwo. Se conecta a Strava, Garmin Connect y TrainingPeaks."
+        },
+        "workouts": {
+          "label": "Entrenos y planes",
+          "spindro": "{workouts} entrenamientos y {plans} planes de varias semanas, además de un editor.",
+          "zwift": "Más de 1000 entrenamientos, según su sitio web.",
+          "mywhoosh": "Una biblioteca de entrenamientos, entrenamientos personalizados y planes de entrenamiento.",
+          "rouvy": "Entrenamientos y planes de entrenamiento de varias semanas diseñados por entrenadores, según su FAQ."
+        },
+        "world": {
+          "label": "Otros ciclistas, mundos, vídeo",
+          "spindro": "Pedaleas en solitario. {games} juegos en 3D para un jugador, rutas GPX y YouTube o tus propios vídeos a tu velocidad.",
+          "zwift": "Sí: un juego multijugador en línea donde pedaleas, compites y entrenas en 12 mundos virtuales.",
+          "mywhoosh": "Sí: un mundo virtual con eventos en línea y carreras de inscripción gratuita.",
+          "rouvy": "Sí: vídeo real de rutas grabadas sobre el terreno, con la resistencia siguiendo la pendiente de la ruta, además de salidas en grupo y carreras."
+        }
+      },
+      "others": {
+        "trainerday": "Una app de entrenamientos y planes de entrenamiento. Su página de Google Play habla de más de 20 000 entrenamientos de ciclismo. No pudimos abrir su página de precios cuando lo comprobamos, así que para planes y precios consulta su sitio web.",
+        "breakaway": "Una app para iPhone, iPad, Apple Watch y Mac con chip de Apple. Su página del App Store dice que es gratuita con compras dentro de la app y que no necesita cuenta ni registro.",
+        "qz": "Una app de código abierto (GPL-3.0) que conecta bicicletas, cintas de correr, remos y elípticas con apps de entrenamiento como Zwift y Peloton."
+      }
+    }
+  }
+}
