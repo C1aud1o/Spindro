@@ -1,11 +1,12 @@
 // Accessibilità: axe-core sulle schermate principali dell'app e sulle pagine del sito (WCAG 2.1 A/AA).
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -84,10 +85,11 @@ const SITE_PATHS = [
   '/privacy/', '/it/terms/', '/licenses/', '/trademarks/'];
 
 test.describe('sito', () => {
-  let server; let base;
+  let server; let base; let dist;
   test.beforeAll(async () => {
-    execSync('node site/build.mjs', { cwd: ROOT, stdio: 'pipe' });
-    const dist = join(ROOT, 'site/dist');
+    // ogni worker costruisce in una cartella sua: due worker che ricostruiscono site/dist insieme si pestano i piedi
+    dist = mkdtempSync(join(tmpdir(), 'spindro-a11y-'));
+    execFileSync('node', [join(ROOT, 'site/build.mjs'), '--out', dist], { stdio: 'pipe' });
     const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain' };
     server = createServer((req, res) => {
       let p = join(dist, decodeURIComponent(req.url.split('?')[0]));
@@ -98,7 +100,7 @@ test.describe('sito', () => {
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     base = `http://127.0.0.1:${server.address().port}`;
   });
-  test.afterAll(() => server.close());
+  test.afterAll(() => { server?.close(); if (dist) rmSync(dist, { recursive: true, force: true }); });
 
   for (const path of SITE_PATHS) {
     test(`axe ${path}`, async ({ page }) => {
