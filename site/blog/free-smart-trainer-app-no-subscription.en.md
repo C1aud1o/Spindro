@@ -32,7 +32,7 @@ Nothing here is a trial. There is no premium tier hidden behind a button.
 - **Google Play is not live yet.** On Android you install the APK from our site, or use the web app.
 - **Two trainers are verified so far.** The Van Rysel D100 and the Wahoo KICKR CORE have been ridden with Spindro on real hardware. Others should work through standard protocols but are marked as such, not as "verified". The [compatibility page](/compatibility/) says which is which.
 - **Some trainers send no cadence.** The D100 is one: the app estimates cadence from flywheel speed and you can calibrate it in Settings.
-- **Garmin Connect has no public upload.** Export the `.fit` and import it on the Garmin website, or let the Android app broadcast to your watch as a Bluetooth sensor (not yet tested by us on a real watch).
+- **Garmin Connect has no public upload.** Export the `.fit` and import it on the Garmin website, or let the Android app broadcast to your watch as a Bluetooth sensor.
 
 ## What you need
 
@@ -54,4 +54,4 @@ For the trainer side, yes: ERG, virtual gears, workouts and games. It has no onl
 
 ### Does it work on iPhone?
 
-Not in Safari. A browser that adds Web Bluetooth, such as Bluefy, should work, but we have not tested it.
+Not in Safari. A browser that adds Web Bluetooth, such as Bluefy, should work.

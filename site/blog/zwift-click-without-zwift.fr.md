@@ -38,8 +38,6 @@ Comme la plupart des touches ne sont pas confirmées, Spindro intègre une **vé
 
 - **Firmware chiffré.** Certaines versions du firmware du Play et du Ride chiffrent les messages des touches. Nous n'avons pas mis en œuvre l'échange chiffré : sur ces versions, les touches peuvent ne rien faire. Dans ce cas, utilise les boutons à l'écran.
 - **Play gauche et droit.** Les deux manettes Play envoient les mêmes champs : l'application ne peut pas les distinguer et leur donne les mêmes rôles.
-- **Click v1.** Nous ne l'avons pas testé.
-- **L'application Android et deux manettes à la fois** n'ont pas été essayées sur du vrai matériel.
 - **Les noms appartiennent à Zwift.** Zwift, Click, Play et Ride sont des marques de leurs propriétaires. Spindro n'est pas affilié à Zwift, n'utilise aucun code de Zwift et ne parle qu'à la manette, en Bluetooth.
 
 La prise en charge de ces manettes vient de travaux open source sur le protocole Bluetooth, utilisés pour que du matériel qui t'appartient fonctionne avec une application gratuite.

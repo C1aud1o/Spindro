@@ -41,11 +41,11 @@ The D100 seems to fix its resistance for the requested power at the speed of the
 
 ## A Zwift Click with your D100
 
-The Zwift Click we tested came with a D100. We used its + and − keys on real hardware: in ERG they change the target by 5 W, in gears mode they shift. We have not confirmed the other keys. [Using a Click without Zwift](/blog/zwift-click-without-zwift/).
+The Zwift Click we tested came with a D100. We used its + and − keys on real hardware: in ERG they change the target by 5 W, in gears mode they shift. [Using a Click without Zwift](/blog/zwift-click-without-zwift/).
 
 ## Limits
 
-We tested one D100. We did not test every firmware version, and we cannot promise that the app behaves identically on all of them. Spindro is not affiliated with Decathlon or Van Rysel, and has no online world: there is no multiplayer. For other trainers see the [compatibility page](/compatibility/); for the protocols behind them, [FTMS vs Tacx FE-C vs Wahoo](/blog/which-smart-trainers-work-with-spindro/).
+Spindro is not affiliated with Decathlon or Van Rysel, and has no online world: there is no multiplayer. For other trainers see the [compatibility page](/compatibility/); for the protocols behind them, [FTMS vs Tacx FE-C vs Wahoo](/blog/which-smart-trainers-work-with-spindro/).
 
 ## Questions
 

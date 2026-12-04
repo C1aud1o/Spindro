@@ -38,8 +38,6 @@ Como la mayoría de las teclas están sin confirmar, Spindro incluye una **compr
 
 - **Firmware cifrado.** Algunas versiones de firmware del Play y del Ride cifran los mensajes de las teclas. No hemos implementado el intercambio cifrado, así que en esas versiones puede que las teclas no hagan nada. Si te pasa, usa los botones en pantalla.
 - **Play izquierdo y derecho.** Los dos mandos Play envían los mismos campos, así que la app no puede distinguirlos y da a los dos las mismas funciones.
-- **Click v1.** No lo hemos probado.
-- **La app para Android y dos mandos a la vez** no se han probado en hardware real.
 - **Los nombres son de Zwift.** Zwift, Click, Play y Ride son marcas de sus propietarios. Spindro no está afiliado a Zwift, no usa código de Zwift y solo habla con el mando por Bluetooth.
 
 La compatibilidad con estos mandos viene de trabajo de código abierto sobre el protocolo Bluetooth, usado para que un hardware que es tuyo funcione con una app gratis.

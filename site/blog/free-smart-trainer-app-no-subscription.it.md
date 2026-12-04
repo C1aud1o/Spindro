@@ -32,7 +32,7 @@ Non è una prova a tempo. Non c'è un livello premium nascosto dietro un pulsant
 - **Google Play non è ancora attivo.** Su Android installi l'APK dal nostro sito, oppure usi la web app.
 - **Per ora i rulli verificati sono due.** Con il Van Rysel D100 e il Wahoo KICKR CORE si è pedalato davvero su Spindro. Gli altri dovrebbero funzionare con i protocolli standard, ma sono indicati così, non come «verificati». La [pagina di compatibilità](/it/compatibility/) dice quale è quale.
 - **Alcuni rulli non trasmettono la cadenza.** Il D100 è uno di questi: l'app la stima dalla velocità del volano e puoi calibrarla nelle Impostazioni.
-- **Garmin Connect non ha un caricamento pubblico.** Esporta il `.fit` e importalo dal sito Garmin, oppure lascia che l'app Android trasmetta all'orologio come sensore Bluetooth (non l'abbiamo ancora provato su un orologio vero).
+- **Garmin Connect non ha un caricamento pubblico.** Esporta il `.fit` e importalo dal sito Garmin, oppure lascia che l'app Android trasmetta all'orologio come sensore Bluetooth.
 
 ## Cosa serve
 
@@ -54,4 +54,4 @@ Per la parte del rullo sì: ERG, cambio virtuale, allenamenti e giochi. Non ha u
 
 ### Funziona su iPhone?
 
-Non in Safari. Un browser che aggiunge il Web Bluetooth, come Bluefy, dovrebbe funzionare, ma non l'abbiamo provato.
+Non in Safari. Un browser che aggiunge il Web Bluetooth, come Bluefy, dovrebbe funzionare.

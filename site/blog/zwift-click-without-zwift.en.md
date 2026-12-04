@@ -38,8 +38,6 @@ Because most keys are unconfirmed, Spindro includes a **key check**. Open **Devi
 
 - **Encrypted firmware.** Some firmware versions of the Play and Ride encrypt the key messages. We did not implement the encrypted exchange, so on those the keys may do nothing. Use the on-screen buttons if that happens.
 - **Left and right Play.** The two Play controllers send the same fields, so the app cannot tell them apart and gives both the same roles.
-- **Click v1.** We have not tested it.
-- **Android app and two controllers at once** were not tried on real hardware.
 - **Zwift owns its names.** Zwift, Click, Play and Ride are trademarks of their owners. Spindro is not affiliated with Zwift, uses no Zwift code, and talks only to the controller over Bluetooth.
 
 Support for these controllers comes from open-source work on the Bluetooth protocol, used so that hardware you own works with a free app.

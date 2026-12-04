@@ -41,11 +41,11 @@ Der D100 legt seinen Widerstand für die angeforderte Leistung offenbar bei der 
 
 ## Ein Zwift Click an deinem D100
 
-Der Zwift Click, den wir getestet haben, lag einem D100 bei. Seine Tasten + und − haben wir an echter Hardware benutzt: Im ERG-Modus ändern sie das Ziel um 5 W, mit virtueller Schaltung wechseln sie den Gang. Die übrigen Tasten haben wir nicht bestätigt. [Einen Click ohne Zwift nutzen](/de/blog/zwift-click-without-zwift/).
+Der Zwift Click, den wir getestet haben, lag einem D100 bei. Seine Tasten + und − haben wir an echter Hardware benutzt: Im ERG-Modus ändern sie das Ziel um 5 W, mit virtueller Schaltung wechseln sie den Gang. [Einen Click ohne Zwift nutzen](/de/blog/zwift-click-without-zwift/).
 
 ## Grenzen
 
-Wir haben einen einzigen D100 getestet. Wir haben nicht jede Firmware-Version geprüft und können nicht versprechen, dass sich die App auf allen gleich verhält. Spindro steht in keiner Verbindung zu Decathlon oder Van Rysel und hat keine Online-Welt: Es gibt keinen Multiplayer. Andere Rollentrainer findest du auf der [Kompatibilitätsseite](/de/compatibility/), die Protokolle dahinter unter [FTMS, Tacx FE-C und Wahoo](/de/blog/which-smart-trainers-work-with-spindro/).
+Spindro steht in keiner Verbindung zu Decathlon oder Van Rysel und hat keine Online-Welt: Es gibt keinen Multiplayer. Andere Rollentrainer findest du auf der [Kompatibilitätsseite](/de/compatibility/), die Protokolle dahinter unter [FTMS, Tacx FE-C und Wahoo](/de/blog/which-smart-trainers-work-with-spindro/).
 
 ## Fragen
 

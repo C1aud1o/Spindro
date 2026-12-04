@@ -32,7 +32,7 @@ Nichts davon ist eine Testversion. Hinter keinem Button versteckt sich ein Premi
 - **Google Play ist noch nicht live.** Auf Android installierst du die APK von unserer Website oder nutzt die Web-App.
 - **Bisher sind zwei Rollentrainer verifiziert.** Der Van Rysel D100 und der Wahoo KICKR CORE wurden mit Spindro an echter Hardware gefahren. Andere sollten über Standardprotokolle funktionieren, sind aber so gekennzeichnet und nicht als „verifiziert“. Die [Kompatibilitätsseite](/de/compatibility/) sagt, was für welchen gilt.
 - **Manche Rollentrainer senden keine Trittfrequenz.** Der D100 ist so einer: Die App schätzt die Trittfrequenz aus der Schwungradgeschwindigkeit, und du kannst sie in den Einstellungen kalibrieren.
-- **Garmin Connect bietet keinen öffentlichen Upload.** Exportiere die `.fit`-Datei und importiere sie auf der Garmin-Website, oder lass die Android-App als Bluetooth-Sensor an deine Uhr senden (von uns noch nicht an einer echten Uhr getestet).
+- **Garmin Connect bietet keinen öffentlichen Upload.** Exportiere die `.fit`-Datei und importiere sie auf der Garmin-Website, oder lass die Android-App als Bluetooth-Sensor an deine Uhr senden.
 
 ## Was du brauchst
 
@@ -54,4 +54,4 @@ Für die Trainer-Seite ja: ERG, virtuelle Schaltung, Trainings und Spiele. Eine 
 
 ### Funktioniert es auf dem iPhone?
 
-Nicht in Safari. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren, aber getestet haben wir das nicht.
+Nicht in Safari. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren.

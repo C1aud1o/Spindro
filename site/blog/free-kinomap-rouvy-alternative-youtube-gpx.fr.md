@@ -16,7 +16,7 @@ Si tu cherches une alternative gratuite à Kinomap ou Rouvy, voici exactement ce
 - **Un parcours GPX avec les vraies pentes.** Le home trainer suit la pente de la trace, sans vidéo de cette route.
 - **Pas les deux à la fois.** Tant qu'une vidéo est à l'écran, le home trainer est en ERG : la pente d'un parcours ne lui parvient pas.
 
-Rouvy fait ce que Spindro ne fait pas : de la vraie vidéo de parcours filmés sur place, avec la résistance réglée d'après la pente du parcours, plus des sorties de groupe et des courses. Prix, appareils et sources sont dans le [comparatif](/fr/compare/). Kinomap se présente comme une plateforme de partage de vidéos géolocalisées, avec des milliers de vidéos, qui se connecte à ton équipement ([kinomap.com](https://www.kinomap.com/en/), vérifié le 3 décembre 2026). Nous ne l'avons pas comparé point par point. Une vidéo YouTube ne contient aucune position lisible par Spindro.
+Rouvy fait ce que Spindro ne fait pas : de la vraie vidéo de parcours filmés sur place, avec la résistance réglée d'après la pente du parcours, plus des sorties de groupe et des courses. Prix, appareils et sources sont dans le [comparatif](/fr/compare/). Kinomap se présente comme une plateforme de partage de vidéos géolocalisées, avec des milliers de vidéos, qui se connecte à ton équipement ([kinomap.com](https://www.kinomap.com/en/), vérifié le 3 décembre 2026). Une vidéo YouTube ne contient aucune position lisible par Spindro.
 
 ## Rouler avec une vidéo YouTube en quatre étapes
 

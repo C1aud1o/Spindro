@@ -16,7 +16,7 @@ Du suchst eine kostenlose Alternative zu Kinomap oder Rouvy? Hier steht genau, w
 - **Eine GPX-Strecke mit echten Steigungen.** Der Rollentrainer folgt der Steigung der Spur. Ein Video dieser Straße gibt es nicht.
 - **Nicht beides zugleich.** Solange ein Video auf dem Bildschirm ist, ist der Rollentrainer im ERG-Modus, die Steigung einer Strecke kommt also nicht bei ihm an.
 
-Rouvy kann, was Spindro nicht kann: echte Videos von vor Ort gefilmten Strecken, bei denen der Widerstand der Steigung der Strecke folgt, dazu Gruppenfahrten und Rennen. Preise, Geräte und Quellen stehen im [Vergleich](/de/compare/). Kinomap beschreibt sich als Plattform zum Teilen geolokalisierter Videos, mit Tausenden Videos, die sich mit deinem Trainingsgerät koppelt ([kinomap.com](https://www.kinomap.com/en/), geprüft am 3. Dezember 2026). Punkt für Punkt verglichen haben wir es nicht. Ein YouTube-Video enthält keine Position, die Spindro liest.
+Rouvy kann, was Spindro nicht kann: echte Videos von vor Ort gefilmten Strecken, bei denen der Widerstand der Steigung der Strecke folgt, dazu Gruppenfahrten und Rennen. Preise, Geräte und Quellen stehen im [Vergleich](/de/compare/). Kinomap beschreibt sich als Plattform zum Teilen geolokalisierter Videos, mit Tausenden Videos, die sich mit deinem Trainingsgerät koppelt ([kinomap.com](https://www.kinomap.com/en/), geprüft am 3. Dezember 2026). Ein YouTube-Video enthält keine Position, die Spindro liest.
 
 ## Ein YouTube-Video in vier Schritten fahren
 

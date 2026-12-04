@@ -41,11 +41,11 @@ Parece que el D100 fija su resistencia, para la potencia pedida, a la velocidad 
 
 ## Un Zwift Click con tu D100
 
-El Zwift Click que probamos venía con un D100. Usamos sus teclas + y − en hardware real: en ERG cambian el objetivo en 5 W, y en el modo de marchas cambian de marcha. No hemos confirmado las demás teclas. [Usar un Zwift Click sin Zwift](/es/blog/zwift-click-without-zwift/).
+El Zwift Click que probamos venía con un D100. Usamos sus teclas + y − en hardware real: en ERG cambian el objetivo en 5 W, y en el modo de marchas cambian de marcha. [Usar un Zwift Click sin Zwift](/es/blog/zwift-click-without-zwift/).
 
 ## Límites
 
-Hemos probado un solo D100. No hemos probado todas las versiones de firmware y no podemos prometer que la app se comporte igual en todas. Spindro no está afiliado a Decathlon ni a Van Rysel, y no tiene mundo en línea: no hay multijugador. Para otros rodillos, consulta la [página de compatibilidad](/es/compatibility/); para los protocolos que usan, [FTMS, Tacx FE-C y Wahoo](/es/blog/which-smart-trainers-work-with-spindro/).
+Spindro no está afiliado a Decathlon ni a Van Rysel, y no tiene mundo en línea: no hay multijugador. Para otros rodillos, consulta la [página de compatibilidad](/es/compatibility/); para los protocolos que usan, [FTMS, Tacx FE-C y Wahoo](/es/blog/which-smart-trainers-work-with-spindro/).
 
 ## Preguntas
 

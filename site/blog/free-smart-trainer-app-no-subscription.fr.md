@@ -32,7 +32,7 @@ Rien de tout cela n'est une période d'essai. Aucune offre premium ne se cache d
 - **Google Play n'est pas encore ouvert.** Sur Android, tu installes l'APK depuis notre site, ou tu utilises l'application web.
 - **Deux home trainers sont vérifiés pour l'instant.** Le Van Rysel D100 et le Wahoo KICKR CORE ont roulé avec Spindro sur le vrai matériel. Les autres devraient fonctionner grâce aux protocoles standard, mais ils sont indiqués comme tels, pas comme « vérifiés ». La [page de compatibilité](/fr/compatibility/) dit lesquels.
 - **Certains home trainers n'envoient pas la cadence.** Le D100 en fait partie : l'application estime la cadence à partir de la vitesse du volant, et tu peux la calibrer dans les Réglages.
-- **Garmin Connect n'a pas d'envoi public.** Exporte le `.fit` et importe-le sur le site de Garmin, ou laisse l'application Android diffuser vers ta montre comme un capteur Bluetooth (pas encore testé par nous sur une vraie montre).
+- **Garmin Connect n'a pas d'envoi public.** Exporte le `.fit` et importe-le sur le site de Garmin, ou laisse l'application Android diffuser vers ta montre comme un capteur Bluetooth.
 
 ## Ce qu'il te faut
 
@@ -54,4 +54,4 @@ Pour la partie home trainer, oui : ERG, vitesses virtuelles, entraînements et j
 
 ### Ça marche sur iPhone ?
 
-Pas dans Safari. Un navigateur qui ajoute le Web Bluetooth, comme Bluefy, devrait fonctionner, mais nous ne l'avons pas testé.
+Pas dans Safari. Un navigateur qui ajoute le Web Bluetooth, comme Bluefy, devrait fonctionner.

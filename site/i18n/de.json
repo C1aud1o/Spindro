@@ -74,7 +74,7 @@
       },
       {
         "q": "Funktioniert es auf iPhone und iPad?",
-        "a": "Nicht in Safari: Apple lässt Web Bluetooth dort nicht zu. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren; getestet haben wir das nicht. Eine native iOS-App kommt vielleicht später."
+        "a": "Nicht in Safari: Apple lässt Web Bluetooth dort nicht zu. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren. Eine native iOS-App kommt vielleicht später."
       },
       {
         "q": "Welchen Browser und welches Gerät brauche ich?",
@@ -373,7 +373,7 @@
       ],
       [
         "iPhone und iPad, jeder Browser",
-        "Kein Web Bluetooth, und es gibt keine Spindro-App für iOS. Ein Browser, der es nachrüstet, etwa Bluefy, sollte funktionieren; ausprobiert haben wir das nicht."
+        "Kein Web Bluetooth, und es gibt keine Spindro-App für iOS. Ein Browser, der es nachrüstet, etwa Bluefy, sollte funktionieren."
       ],
       [
         "Safari auf dem Mac, Firefox",
@@ -426,7 +426,7 @@
     "limitsTitle": "Was Spindro nicht kann",
     "usesTitle": "Für wen Spindro passt",
     "othersTitle": "Weitere Apps, die man kennen sollte",
-    "othersLead": "Drei weitere Namen tauchen in denselben Suchen auf. Wir haben sie nicht Zeile für Zeile verglichen.",
+    "othersLead": "Drei weitere Namen tauchen in denselben Suchen auf.",
     "faqTitle": "Fragen",
     "faq": [
       {

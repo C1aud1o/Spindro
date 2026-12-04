@@ -16,7 +16,7 @@ Si buscas una alternativa gratis a Kinomap o Rouvy, esto es exactamente lo que h
 - **Una ruta GPX con pendientes reales.** El rodillo sigue la pendiente del track. No hay vídeo de esa carretera.
 - **Las dos a la vez, no.** Mientras hay un vídeo en pantalla el rodillo está en ERG, así que la pendiente de una ruta no le llega.
 
-Rouvy hace lo que Spindro no: vídeo real de rutas grabadas sobre el terreno, con la resistencia siguiendo la pendiente de la ruta, más salidas en grupo y carreras. Precios, dispositivos y fuentes están en la [comparativa](/es/compare/). Kinomap se describe como una plataforma para compartir vídeos geolocalizados, con miles de vídeos, que se empareja con tu equipo ([kinomap.com](https://www.kinomap.com/en/), consultado el 3 de diciembre de 2026). No lo hemos comparado punto por punto. Un vídeo de YouTube no lleva ninguna posición que Spindro lea.
+Rouvy hace lo que Spindro no: vídeo real de rutas grabadas sobre el terreno, con la resistencia siguiendo la pendiente de la ruta, más salidas en grupo y carreras. Precios, dispositivos y fuentes están en la [comparativa](/es/compare/). Kinomap se describe como una plataforma para compartir vídeos geolocalizados, con miles de vídeos, que se empareja con tu equipo ([kinomap.com](https://www.kinomap.com/en/), consultado el 3 de diciembre de 2026). Un vídeo de YouTube no lleva ninguna posición que Spindro lea.
 
 ## Pedalea con un vídeo de YouTube en cuatro pasos
 

@@ -16,7 +16,7 @@ If you are looking for a free alternative to Kinomap or Rouvy, here is exactly w
 - **A GPX route with real slopes.** The trainer follows the gradient of the track. There is no video of that road.
 - **Not both at once.** While a video is on screen the trainer is in ERG, so the slope of a route does not reach it.
 
-Rouvy does what Spindro does not: real video of routes filmed on location, with the resistance following the gradient of the route, plus group rides and races. Prices, devices and sources are in the [comparison](/compare/). Kinomap describes itself as a geolocated video sharing platform, with thousands of videos, that pairs to your equipment ([kinomap.com](https://www.kinomap.com/en/), checked on 3 December 2026). We have not compared it point by point. A YouTube video carries no position that Spindro reads.
+Rouvy does what Spindro does not: real video of routes filmed on location, with the resistance following the gradient of the route, plus group rides and races. Prices, devices and sources are in the [comparison](/compare/). Kinomap describes itself as a geolocated video sharing platform, with thousands of videos, that pairs to your equipment ([kinomap.com](https://www.kinomap.com/en/), checked on 3 December 2026). A YouTube video carries no position that Spindro reads.
 
 ## Ride a YouTube video in four steps
 

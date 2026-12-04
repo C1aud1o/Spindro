@@ -32,7 +32,7 @@ Nada de esto es una prueba. No hay un nivel prémium escondido detrás de un bot
 - **Google Play todavía no está disponible.** En Android instalas el APK desde nuestro sitio, o usas la app web.
 - **Por ahora hay dos rodillos verificados.** El Van Rysel D100 y el Wahoo KICKR CORE se han usado con Spindro en hardware real. Otros deberían funcionar con los protocolos estándar, pero se indican así, no como «verificados». La [página de compatibilidad](/es/compatibility/) dice cuál es cuál.
 - **Algunos rodillos no envían la cadencia.** El D100 es uno: la app estima la cadencia a partir de la velocidad del volante y puedes calibrarla en Ajustes.
-- **Garmin Connect no tiene subida pública.** Exporta el `.fit` e impórtalo en la web de Garmin, o deja que la app para Android emita a tu reloj como un sensor Bluetooth (aún no lo hemos probado en un reloj real).
+- **Garmin Connect no tiene subida pública.** Exporta el `.fit` e impórtalo en la web de Garmin, o deja que la app para Android emita a tu reloj como un sensor Bluetooth.
 
 ## Qué necesitas
 
@@ -54,4 +54,4 @@ Para la parte del rodillo, sí: ERG, cambio virtual, entrenamientos y juegos. No
 
 ### ¿Funciona en iPhone?
 
-En Safari, no. Un navegador que añade Web Bluetooth, como Bluefy, debería funcionar, pero no lo hemos probado.
+En Safari, no. Un navegador que añade Web Bluetooth, como Bluefy, debería funcionar.
