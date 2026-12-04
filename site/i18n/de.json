@@ -1,0 +1,663 @@
+{
+  "htmlLang": "de",
+  "langName": "Deutsch",
+  "ogLocale": "de_DE",
+  "nav": {
+    "features": "Funktionen",
+    "watch": "Uhr",
+    "games": "Spiele",
+    "compat": "Kompatibilität",
+    "faq": "FAQ",
+    "skip": "Zum Inhalt springen",
+    "lang": "Sprache",
+    "open": "App öffnen",
+    "blog": "Blog",
+    "developers": "Spiel entwickeln",
+    "main": "Hauptnavigation"
+  },
+  "cta": {
+    "app": "Web-App öffnen",
+    "android": "Für Android herunterladen",
+    "github": "GitHub",
+    "apk": "APK direkt von GitHub Releases",
+    "soon": "Google Play: demnächst"
+  },
+  "x": {
+    "inEnglish": "auf Englisch"
+  },
+  "app": {
+    "disambiguation": "Spindro ist eine Indoor-Cycling-Software für Smarttrainer: eine Web-App und eine Android-App, veröffentlicht auf spindro.fit, mit dem Quellcode auf github.com/C1aud1o/Spindro.",
+    "features": [
+      "Steuert einen Smarttrainer per Bluetooth über die Protokolle FTMS, Tacx FE-C über Bluetooth und Wahoo legacy",
+      "ERG-Modus, virtuelle Schaltung ({gears} Gänge), Steigungsmodus und Widerstandsmodus",
+      "{workouts} integrierte strukturierte Trainings in Prozent der FTP, darunter ein FTP-Rampentest",
+      "{plans} mehrwöchige Trainingspläne",
+      "Trainingseditor, .zwo-Import, Export als .zwo und als Garmin-Training (.fit)",
+      "{games} 3D-Spiele, die strukturierte Trainings sind",
+      "GPX-Strecken: Die Steigung folgt dem Streckenverlauf",
+      "Ein YouTube-Video oder eine eigene Videodatei, die in deinem Tempo läuft",
+      "Fahrtenverlauf mit Leistungsrekorden, .fit-Export und optionalem Strava-Upload",
+      "Zwift Click, Play und Ride als Schalter und Fernbedienung",
+      "Auf Android sendet das Handy Leistung, Trittfrequenz und Geschwindigkeit als Bluetooth-Sensor an Uhren und Radcomputer",
+      "Sprach-Coach mit gesprochenen Ansagen",
+      "Funktioniert nach dem ersten Laden offline",
+      "Kein Konto, kein Abo, keine Werbung",
+      "{appLanguages} Sprachen: Englisch, Italienisch, Französisch, Spanisch, Deutsch"
+    ],
+    "limits": [
+      "Kein iPhone und kein iPad: Ihre Browser haben kein Web Bluetooth, und es gibt keine Spindro-App für iOS.",
+      "Kein Multiplayer und keine Online-Welt: Du fährst allein.",
+      "Kein Firefox und kein Safari auf dem Mac: Beide haben kein Web Bluetooth. Nimm Chrome oder Edge."
+    ],
+    "limitNoPlay": "Die Android-App ist noch nicht bei Google Play: Du installierst die APK.",
+    "uses": [
+      "Du willst ERG-Trainings, eine virtuelle Schaltung oder eine freie Fahrt, ohne Konto und ohne Abo.",
+      "Du willst eine Seite öffnen und losfahren: Spindro läuft in Chrome oder Edge, ohne Installation auf dem Computer.",
+      "Dort, wo du trainierst, ist die Verbindung langsam oder fehlt ganz: Einmal geladen, funktioniert die App offline.",
+      "Du hast einen Van Rysel D100 oder einen anderen FTMS-Rollentrainer, vielleicht mit einem Zwift Click, und willst die Zwift-App nicht.",
+      "Du willst kurze Einheiten, die trotzdem ein Training sind: Die Spiele dauern 5, 10 oder 20 Minuten.",
+      "Du willst den Code lesen oder ändern: Er steht unter der AGPL-3.0."
+    ],
+    "hardware": "Spindro ist eine statische Webseite, die in Chrome oder Edge mit Web Bluetooth läuft: Es gibt nichts zu installieren und keine veröffentlichten Mindestanforderungen. Fahrten und Trainings sind gewöhnliche Webseiten; die 3D-Spiele sind der aufwendigste Teil und haben eine Qualitätseinstellung (automatisch, niedrig, mittel, hoch). Die Android-App braucht Android 6.0 oder neuer (API-Level {androidMinSdk})."
+  },
+  "home": {
+    "title": "Kostenlose Rollentrainer-App für Smarttrainer – Spindro",
+    "description": "Fahr deinen Smarttrainer kostenlos, ohne Abo und ohne Konto: ERG-Modus, virtuelle Schaltung mit Zwift Click, strukturierte Trainings, sechs Spiele. Browser und Android.",
+    "faq": [
+      {
+        "q": "Ist das wirklich kostenlos?",
+        "a": "Ja. Kein Abo, keine Werbung, keine In-App-Käufe. Der Quellcode liegt offen auf GitHub. Das Projekt wird von einer einzelnen Person betrieben; du kannst mit Fehlerberichten, Meldungen zu Rollentrainern und Code helfen."
+      },
+      {
+        "q": "Brauche ich ein Konto?",
+        "a": "Nein. Du öffnest die App und fährst los. Deine Fahrten, Rekorde und Einstellungen bleiben auf deinem Gerät. Mit einem exportierten Backup nimmst du sie auf ein anderes Gerät mit."
+      },
+      {
+        "q": "Funktioniert es auf iPhone und iPad?",
+        "a": "Nicht in Safari: Apple lässt Web Bluetooth dort nicht zu. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren; getestet haben wir das nicht. Eine native iOS-App kommt vielleicht später."
+      },
+      {
+        "q": "Welchen Browser und welches Gerät brauche ich?",
+        "a": "Android: Chrome oder die Android-App. PC, Mac, Linux und ChromeOS: Chrome oder Edge mit Bluetooth. Die Seite muss über HTTPS ausgeliefert werden. Die Web-App lässt sich auch über das Browsermenü installieren und bietet an, neu zu laden, sobald eine neue Version bereitsteht. Der Bildschirm bleibt an, während du fährst."
+      },
+      {
+        "q": "Welche Rollentrainer funktionieren?",
+        "a": "Spindro spricht FTMS, das Standard-Bluetooth-Protokoll der meisten neueren Smarttrainer. Der Van Rysel D100 und der Wahoo KICKR CORE sind am echten Gerät verifiziert. Die Kompatibilitätsseite sagt, was verifiziert ist, was funktionieren sollte und wie du deinen Rollentrainer meldest."
+      },
+      {
+        "q": "Ist das ein Ersatz für Zwift?",
+        "a": "Spindro übernimmt die Trainer-Seite: ERG, virtuelle Schaltung, strukturierte Trainings und Spiele. Eine virtuelle Online-Welt ist es nicht: Es gibt keinen Multiplayer. Ein Rollentrainer nimmt immer nur eine Bluetooth-Verbindung an, schließ also vorher andere Apps."
+      },
+      {
+        "q": "Kann ich ein eigenes Spiel schreiben?",
+        "a": "Ja. Die Spiele teilen sich ein Kit und einen Satz Designregeln. Fang auf der Seite „Spiel entwickeln“ an; sie ist auf Englisch."
+      },
+      {
+        "q": "Was passiert mit meinen Daten und meiner Privatsphäre?",
+        "a": "Diese Website hat keine Cookies und keine Werbung, und ihre Schriften kommen von derselben Website. Wir zählen Besuche anonym mit GoatCounter, ohne Cookies und ohne personenbezogene Daten. In der App bleiben die Fahrdaten auf deinem Gerät, und die anonyme Nutzungszählung beginnt erst, wenn du zustimmst. Daten verlassen das Gerät nur, wenn du Strava nutzt (die Fahrt geht an Strava), ein YouTube-Video abspielst (der Player von Google wird geladen) oder eine Datei exportierst. Die Details stehen in der Datenschutzerklärung."
+      }
+    ],
+    "kicker": "Indoor-Cycling-App · kostenlos und Open Source",
+    "h1a": "Dein Rollentrainer.",
+    "h1b": "Ohne Abo.",
+    "lead": "Spindro verbindet sich per Bluetooth mit deinem Smarttrainer. Starte eine Fahrt im ERG-Modus, folge einem strukturierten Training oder spiel Spiele, die mit deinen echten Watt laufen. Das geht im Browser und auf Android, ohne Konto.",
+    "heroNote": "Android: Chrome oder die App. PC und Mac: Chrome oder Edge. iPhone: der Browser Bluefy.",
+    "heroAlt": "Der Startbildschirm von Spindro mit verbundenem Rollentrainer: die Karte „Heute“ mit einer freien Fahrt im ERG, 130 W Ziel und dem Start-Button, darunter die Kurzwahlen Trainings, Spiele und Verlauf.",
+    "stickerTop": "0 €",
+    "stickerBottom": "pro Monat, für immer",
+    "routeTitle": "Die Strecke",
+    "routeAria": "Abschnitte dieser Seite",
+    "stageWord": "Etappe",
+    "stages": [
+      {
+        "id": "connect",
+        "nav": "Koppeln",
+        "title": "Gerät hinzufügen, dann losfahren",
+        "text": "Der Startbildschirm ist um den ERG-Modus gebaut: eine Karte „Heute“ mit einem Ziel in Watt, − und + zum Ändern und ein großer Button „Start“. Ein einziger Button „Ein Gerät hinzufügen“ koppelt Rollentrainer, Zwift-Controller, Brustgurt, Leistungsmesser oder Trittfrequenzsensor. Die App erkennt, wofür jedes Gerät da ist, und schlägt dann das nächste vor. Bekannte Geräte verbinden sich von selbst wieder.",
+        "img": "devices",
+        "alt": "Das Fenster „Geräte“ mit einem verbundenen Rollentrainer Van Rysel D100 und einem Brustgurt, jeweils mit dem Button „Vergessen“, darunter der Button „Ein Gerät hinzufügen“ und die Erweiterten Optionen.",
+        "rows": [
+          [
+            "Protokolle",
+            "Zuerst FTMS; Tacx FE-C und Wahoo legacy als Ausweichlösung"
+          ],
+          [
+            "Modi",
+            "ERG · Virtuelle Schaltung · Steigung · Widerstand"
+          ],
+          [
+            "Controller",
+            "Zwift Click, Play und Ride als Schalter und Fernbedienung"
+          ],
+          [
+            "Tastenprüfung",
+            "Zeigt, welche Taste die App empfängt, und lässt dich sie zuordnen"
+          ],
+          [
+            "Abbrüche",
+            "Die Fahrt wird weiter aufgezeichnet und die App versucht es erneut; ein Banner sagt, welches Gerät weg ist"
+          ],
+          [
+            "Widerstand testen",
+            "Spür vor dem Start, dass der Rollentrainer gehorcht"
+          ]
+        ]
+      },
+      {
+        "id": "train",
+        "nav": "Training",
+        "title": "Trainiere nach Plan",
+        "text": "Strukturierte Trainings und mehrwöchige Pläne, skaliert auf deine FTP. Kennst du sie nicht, schätzt ein Rampentest sie. Während ein Training läuft, zeigt das Cockpit den aktuellen Abschnitt, die Restzeit und den nächsten Abschnitt.",
+        "img": "workout",
+        "alt": "Ein laufendes Training: 196 Watt, das Training Sweet Spot 3×10 beim Aufwärmen, mit dem Profil der Abschnitte und dem nächsten Abschnitt.",
+        "rows": [
+          [
+            "Trainings",
+            "34, von 24 bis 90 Minuten"
+          ],
+          [
+            "Pläne",
+            "4, drei bis acht Wochen"
+          ],
+          [
+            "Editor",
+            "Eigene Trainings bauen, .zwo importieren"
+          ],
+          [
+            "Export",
+            ".zwo und Garmin-Training (.fit)"
+          ],
+          [
+            "Sprach-Coach",
+            "Gesprochene Ansagen in 5 Sprachen"
+          ]
+        ]
+      },
+      {
+        "id": "play",
+        "nav": "Spielen",
+        "title": "Spiele, die Trainings sind",
+        "text": "Sechs 3D-Spiele, jedes ein strukturiertes Training in Prozent deiner FTP: 5, 10 oder 20 Minuten, drei Stufen, Belastungen und Erholungen, alle paar Sekunden etwas zu tun. Sie teilen sich ein Menü, du lernst es also nur einmal."
+      },
+      {
+        "id": "record",
+        "nav": "Sichern",
+        "title": "Deine Uhr zeichnet die Fahrt auf",
+        "text": "Auf Android kann das Handy Leistung, Trittfrequenz und Geschwindigkeit als Bluetooth-Sensor senden. So zeichnet deine Uhr die Fahrt auf und synchronisiert sie wie immer. Die App führt außerdem ihren eigenen Verlauf.",
+        "img": "finish",
+        "alt": "Zusammenfassung der Fahrt mit Zeit, Distanz, Durchschnittsleistung, Kilojoule und Leistungsrekorden.",
+        "rows": [
+          [
+            "Uhr",
+            "Garmin und andere sollten funktionieren, noch nicht verifiziert"
+          ],
+          [
+            "Datei",
+            ".fit mit der GPS-Spur einer geladenen Strecke"
+          ],
+          [
+            "Strava",
+            "Optionaler Upload"
+          ],
+          [
+            "Verlauf",
+            "Rekorde, Wochenminuten, FTP-Schätzung"
+          ]
+        ]
+      },
+      {
+        "id": "own",
+        "nav": "Deins",
+        "title": "Es bleibt deins",
+        "text": ""
+      }
+    ],
+    "games": [
+      [
+        "Pedal Strike",
+        "Ein Shooter in voller Fahrt. Schilde brechen nur bei den richtigen Watt; ein Sprint löst den Overdrive aus."
+      ],
+      [
+        "Horde Run",
+        "Halte die Straße gegen Zombiewellen auf drei Spuren: Wechsle in die Spur der nächsten Gefahr, fahr durch Portale, rüste deine Waffe mit jeder Belastung auf."
+      ],
+      [
+        "Slipstream",
+        "Schließ zu den Fahrern auf, die attackieren, und nimm sie in deinen Windschatten."
+      ],
+      [
+        "Breakaway",
+        "Eine Etappe auf Zeit: Ausreißergruppe, Zwischensprint, Anstieg und Schlusssprint. Anstiege belasten deinen Rollentrainer."
+      ],
+      [
+        "Updraft",
+        "Ein Flugzeug mit Pedalantrieb: Deine Watt sind deine Flughöhe. Flieg durch die Ringe, die dein Training nachzeichnen."
+      ],
+      [
+        "Feed Zone",
+        "Lass eine Trinkflasche von den Betreuern abprallen. Die Trittfrequenz bestimmt ihr Tempo, die Watt laden den Turbo."
+      ]
+    ],
+    "gamesMore": "Das Spielemenü spielt außerdem jedes YouTube-Video einer Radstrecke oder ein eigenes Video in deinem Tempo ab. Verliert ein Spiel die Verbindung zum Rollentrainer, pausiert es mit einer Meldung.",
+    "gamesAlt": [
+      "Pedal Strike: ein Radfahrer auf einer Hafenstraße vor einem Mini-Boss mit Schild, dazu der Punktestand, die Leiste mit den Abschnitten des Trainings und die Overdrive-Anzeige.",
+      "Horde Run: ein Radfahrer auf einer dreispurigen Straße in der Dämmerung, Zombies kommen die Spuren herunter, ein heller Streifen zeigt die Schussspur, davor ein Portalpaar mit Schildern (Waffe, Feuerrate), dazu der Wellenzähler und sechs Herzen.",
+      "Slipstream: ein Radfahrer auf einer von Bäumen gesäumten Straße, eine Leiste fordert dich auf, in die Spur des nächsten Fahrers zu wechseln, dazu ein Countdown und die Zähler für Wellen und eingeholte Fahrer.",
+      "Breakaway: Der Fahrer in Rosa führt das Feld Richtung Meer, auf dem Bildschirm stehen die Platzierung, die Steigung, das Ziel für den Anstieg und das Profil der Etappe.",
+      "Updraft: ein gelbes Flugzeug trägt den Radfahrer durch einen Ring, rechts eine Höhenanzeige.",
+      "Feed Zone: ein Radfahrer lässt eine Trinkflasche von einer Reihe Fans mit Eimern abprallen."
+    ],
+    "ownBig": "0 €",
+    "ownUnit": "pro Monat",
+    "ownPoints": [
+      "Kein Abo, keine Werbung, keine In-App-Käufe.",
+      "Kein Konto. Deine Fahrten bleiben auf deinem Gerät.",
+      "AGPL-3.0: Der Code ist öffentlich und bleibt es.",
+      "Fünf Sprachen. Einmal geladen, funktioniert die App offline.",
+      "Besuche dieser Website werden anonym gezählt; die App fragt, bevor sie irgendetwas zählt."
+    ],
+    "ownBtn": "Quellcode lesen",
+    "compatTitle": "Funktioniert mit",
+    "compatLead": "Zwei Rollentrainer sind am echten Gerät verifiziert, der Van Rysel D100 und der Wahoo KICKR CORE, ebenso die Tasten + und − eines Zwift Click. Der Rest ist nach öffentlichen Spezifikationen gebaut und mit simulierten Geräten getestet.",
+    "compatRows": [
+      [
+        "Van Rysel D100",
+        "FTMS",
+        "ok",
+        "Real getestet"
+      ],
+      [
+        "Wahoo KICKR CORE",
+        "FTMS",
+        "ok",
+        "Real getestet"
+      ],
+      [
+        "Andere FTMS-Rollentrainer",
+        "Die meisten seit 2020",
+        "maybe",
+        "Sollte funktionieren"
+      ],
+      [
+        "Tacx FE-C · Wahoo legacy",
+        "Ältere Firmware",
+        "sim",
+        "Nur im Simulator"
+      ],
+      [
+        "Zwift Click (v2)",
+        "Tasten + und −",
+        "ok",
+        "Real getestet"
+      ],
+      [
+        "Pfeiltasten des Zwift Click, Play, Ride",
+        "Fernbedienung und Schalter",
+        "sim",
+        "Nur im Simulator"
+      ],
+      [
+        "Garmin und andere Uhren",
+        "Sensor-Brücke, Android",
+        "maybe",
+        "Sollte funktionieren"
+      ]
+    ],
+    "compatBtn": "Vollständige Kompatibilitätsliste",
+    "compatReport": "Deinen Rollentrainer melden",
+    "faqTitle": "Fragen",
+    "finalTitle": "Klick ein.",
+    "finalText": "Web-App öffnen, Rollentrainer verbinden, losfahren. Das dauert etwa eine Minute.",
+    "gamesFollow": "Ein Spiel kann auch dem Training folgen, das du gerade fährst: Dessen Belastungen werden zu den Wellen des Spiels, und die Sterne messen, wie lange du innerhalb von 7 % der Ziel-Watt bleibst.",
+    "devTitle": "Spiel entwickeln",
+    "devLead": "Ein Spindro-Spiel besteht aus einem Ordner, einem Registry-Eintrag und seinen Texten. Im Repository liegen ein Vorlagenspiel, eine Anleitung, die dich in etwa 15 Minuten vom frischen Klon zum Spiel auf deinem Bildschirm bringt, eine API-Referenz, Designregeln und ein Bot, der dein Spiel prüft.",
+    "devPoints": [
+      "Kopiere den Vorlagenordner, ergänze eine Zeile in der Registry, füge deine Texte hinzu.",
+      "Ein gemeinsames Kit liefert dir Leistung und Trittfrequenz, das Menü, die Ergebnisse und den Trainingsmodus.",
+      "npm run game:check spielt dein Spiel auf vier Leistungsstufen und sagt dir, welche Regel es verletzt."
+    ],
+    "devBtn": "Loslegen",
+    "blogTitle": "Aus dem Blog",
+    "blogLead": "Warum wir Spindro gebaut haben, wie es funktioniert und was wir gelernt haben.",
+    "blogAll": "Alle Artikel",
+    "gamesAria": "Screenshots der sechs Spiele"
+  },
+  "compat": {
+    "title": "Kompatible Rollentrainer und Uhren | Spindro",
+    "description": "Smarttrainer, Zwift-Controller und Uhren, die mit Spindro funktionieren, und wie sicher wir sind: real getestet, sollte funktionieren, von Nutzern gemeldet.",
+    "h1": "Kompatible Rollentrainer und Uhren",
+    "lead": "Spindro wählt das Protokoll selbst: FTMS, dann Tacx FE-C über Bluetooth, dann Wahoo legacy, dann Cycling Power oder Speed & Cadence nur lesend. Unten steht, was wir unterstützen und wie sicher wir sind.",
+    "legendTitle": "Was die Kennzeichnungen bedeuten",
+    "status": {
+      "verified": "Verifiziert",
+      "expected": "Sollte funktionieren, ungeprüft",
+      "reported": "Von Nutzern gemeldet",
+      "partial": "Teilweise verifiziert"
+    },
+    "statusDesc": {
+      "verified": "Am echten Gerät getestet.",
+      "expected": "Der Code unterstützt das Protokoll, aber dieses Modell wurde noch nie ausprobiert.",
+      "reported": "Nutzer haben uns gesagt, dass es funktioniert. Bisher liegt keine Meldung vor.",
+      "partial": "Einige Funktionen wurden am echten Gerät getestet, die übrigen nicht."
+    },
+    "trainers": "Smarttrainer und Sensoren",
+    "controllers": "Controller und Herzfrequenz",
+    "watches": "Uhren und Radcomputer",
+    "cols": {
+      "device": "Gerät",
+      "protocol": "Protokoll",
+      "status": "Status",
+      "note": "Hinweise"
+    },
+    "reportTitle": "Spindro auf deinem Rollentrainer ausprobiert? Bestätige es in 30 Sekunden",
+    "reportText": "Nenn Marke und Modell und hak an, was funktioniert hat: Verbindung, Leistung, Trittfrequenz, ERG, Steigung. Deine Bestätigung bringt den Rollentrainer von „sollte funktionieren“ zu „verifiziert“. Wenn etwas nicht geklappt hat, sag es: So wird es behoben.",
+    "reportBtn": "Rollentrainer auf GitHub bestätigen",
+    "reportFine": "Dafür brauchst du ein GitHub-Konto. Ohne Konto nimmst du „Deinen Rollentrainer melden“ in den Einstellungen der App: Das ergänzt für dich den Bluetooth-Namen, die Dienste und das Protokoll des Rollentrainers.",
+    "reportOther": "Stattdessen ein Controller oder eine Uhr? Eröffne ein Issue.",
+    "reportBack": "Rollentrainer bestätigen",
+    "note": "Die Unterstützung für Tacx FE-C und Wahoo legacy wurde nur mit einem simulierten Rollentrainer getestet. Ein Rollentrainer, der nur eine Bluetooth-Verbindung annimmt, kann nicht gleichzeitig von Spindro und einer anderen App genutzt werden.",
+    "connectTitle": "So klappt die Verbindung",
+    "connectLead": "Spindro braucht Web Bluetooth oder die Android-App. Was wo funktioniert:",
+    "connect": [
+      [
+        "Android-App",
+        "Bluetooth ist eingebaut. Android fragt einmal nach der Berechtigung „Geräte in der Nähe“; bekannte Geräte verbinden sich von selbst wieder."
+      ],
+      [
+        "Chrome oder Edge auf Android",
+        "Web Bluetooth. Bluetooth an, dazu die Berechtigung „Geräte in der Nähe“ für den Browser."
+      ],
+      [
+        "Chrome, Edge oder Opera auf Windows, macOS, Linux, ChromeOS",
+        "Web Bluetooth. Die Seite muss über HTTPS ausgeliefert werden."
+      ],
+      [
+        "iPhone und iPad, jeder Browser",
+        "Kein Web Bluetooth, und es gibt keine Spindro-App für iOS. Ein Browser, der es nachrüstet, etwa Bluefy, sollte funktionieren; ausprobiert haben wir das nicht."
+      ],
+      [
+        "Safari auf dem Mac, Firefox",
+        "Kein Web Bluetooth. Nimm Chrome oder Edge."
+      ]
+    ],
+    "connectNote": "Der Verbindungsablauf (Vorschlag des nächsten Geräts, erneutes Verbinden, Abbrüche, „Widerstand testen“) wurde nur mit simulierten Bluetooth-Geräten durchgespielt.",
+    "connectLink": "Verbindungsanleitung auf GitHub lesen"
+  },
+  "compare": {
+    "title": "Spindro vs. Zwift, MyWhoosh und Rouvy im Vergleich | Spindro",
+    "description": "Kostenlose Zwift-Alternative? Spindro, Zwift, MyWhoosh und Rouvy im Vergleich: Preis, Konto, Geräte, Offline-Nutzung, nötiger Computer, Dateien und Quellcode. Jede Angabe mit Quelle, und wo jede App besser ist.",
+    "h1": "Spindro vs. Zwift, MyWhoosh und Rouvy",
+    "lead": "Vier Apps, die einen Smarttrainer steuern, verglichen anhand überprüfbarer Fakten. Spindro ist die einzige, die sich im Browser öffnet, ohne Konto und ohne Installation, und sie ist kostenlos und Open Source. Die anderen drei haben Online-Welten, Rennen und Videos echter Straßen, die Spindro nicht hat.",
+    "checked": "Was wir über die anderen Apps sagen, haben wir am {date} auf der Website des jeweiligen Herstellers geprüft. Preise und Anforderungen ändern sich und unterscheiden sich je nach Land: Die Links in jeder Zelle führen zu der Seite, die wir gelesen haben.",
+    "link": "Spindro im Vergleich mit Zwift, MyWhoosh und Rouvy",
+    "shortTitle": "Die kurze Antwort",
+    "short": [
+      "Nimm Zwift oder MyWhoosh, wenn du eine Online-Welt mit anderen Fahrern, Events und Rennen willst. MyWhoosh ist kostenlos nutzbar; Zwift ist ein Abo.",
+      "Nimm Rouvy, wenn du zu echten Videos von vor Ort gefilmten Strecken fahren willst.",
+      "Nimm eine dieser drei Apps, wenn du mit iPhone, iPad oder Apple TV fährst. Dort läuft Spindro nicht.",
+      "Nimm Spindro, wenn du ERG-Trainings, eine virtuelle Schaltung oder ein kurzes Spiel willst, ohne Konto, ohne Abo und ohne Installation, oder wenn du den Code lesen möchtest."
+    ],
+    "tableTitle": "Im direkten Vergleich",
+    "tableLabel": "Spindro, Zwift, MyWhoosh und Rouvy im direkten Vergleich",
+    "topic": "Thema",
+    "source": "Quelle",
+    "sources": "Quellen",
+    "tableNote": "Die Spalte Spindro verweist auf Dateien im eigenen Repository. Die anderen Spalten geben wieder, was auf der Website des jeweiligen Herstellers am oben genannten Datum stand. Wo eine Seite etwas nicht sagte, steht das in der Zelle.",
+    "losesTitle": "Wo die anderen besser sind",
+    "loses": [
+      "Andere Fahrer. Zwift und MyWhoosh sind Online-Welten mit Events und Rennen, und Rouvy hat Gruppenfahrten und Rennen. In Spindro fährst du allein.",
+      "Apple-Geräte. Alle drei haben Apps für iPhone, iPad und Apple TV. Spindro hat keine.",
+      "Echte Straßen. Rouvy zeigt echtes Video der Strecke und stellt den Widerstand nach ihrer Steigung ein. Spindro spielt ein YouTube-Video oder eine eigene Datei in deinem Tempo ab und folgt, getrennt davon, der Steigung einer GPX-Spur: Das Video enthält keine Steigung.",
+      "Zahl der Trainings. Zwift nennt über 1000. Spindro hat {workouts}.",
+      "Verbundene Dienste. Rouvy verbindet sich mit Strava, Garmin Connect und TrainingPeaks. Spindro hat einen optionalen Strava-Upload und exportiert .fit-Dateien."
+    ],
+    "winsTitle": "Wo Spindro besser ist",
+    "wins": [
+      "Kosten und Anmeldung. Spindro ist kostenlos und hat kein Konto. MyWhoosh ist ebenfalls kostenlos nutzbar, braucht aber ein Konto. Zwift und Rouvy sind Abos.",
+      "Nichts zu installieren. Spindro läuft in Chrome oder Edge, auch unter Linux und ChromeOS. Zwift sagt, dass Chrome OS nicht unterstützt wird, und Rouvy sagt, dass Chromebooks nicht unterstützt werden.",
+      "Offline. Einmal geladen, funktioniert Spindro ohne Verbindung. Zwift und Rouvy sagen, dass sie eine brauchen.",
+      "Speicherplatz. Der erste Besuch bei Spindro speichert etwa {precacheMB} MB. Die anderen verlangen 4 bis 10 GB freien Speicher auf einem Computer.",
+      "Computer. Spindro braucht einen Browser und hat keine Mindestanforderungen. Unter Windows verlangen die anderen drei mindestens Windows 10, 8 GB RAM und einen Core i3 oder einen gleichwertigen Prozessor.",
+      "Open Source. Der Code liegt auf GitHub unter der AGPL-3.0: Du kannst ihn lesen, ändern und selbst hosten.",
+      "Deine Daten. Ohne Konto liegen deine Fahrten nicht auf einem Server von uns: Sie bleiben auf deinem Gerät."
+    ],
+    "computerTitle": "Der Computer, den du brauchst",
+    "featuresTitle": "Was Spindro kann",
+    "limitsTitle": "Was Spindro nicht kann",
+    "usesTitle": "Für wen Spindro passt",
+    "othersTitle": "Weitere Apps, die man kennen sollte",
+    "othersLead": "Drei weitere Namen tauchen in denselben Suchen auf. Wir haben sie nicht Zeile für Zeile verglichen.",
+    "faqTitle": "Fragen",
+    "faq": [
+      {
+        "q": "Ist Spindro eine kostenlose Zwift-Alternative?",
+        "a": "Für das Training allein, ja: Spindro steuert den Rollentrainer im ERG-Modus, hat eine virtuelle Schaltung, {workouts} strukturierte Trainings, {plans} Pläne und {games} Spiele und kostet nichts. Die Online-Welt von Zwift ersetzt es nicht: Spindro hat keinen Multiplayer, keine Events und keine Rennen."
+      },
+      {
+        "q": "Was ist der Unterschied zwischen Spindro und MyWhoosh?",
+        "a": "Beide sind kostenlos. MyWhoosh ist eine App, die du installierst, mit Konto, virtueller Welt, Online-Events und Rennen sowie Versionen für iPhone, iPad und Apple TV. Spindro läuft in Chrome oder Edge ohne Installation und ohne Konto, funktioniert offline und ist Open Source, und du fährst allein."
+      },
+      {
+        "q": "Hat Spindro echte Videostrecken wie Rouvy?",
+        "a": "Nein. Rouvy hat echte Videos von vor Ort gefilmten Strecken und stellt den Widerstand nach der Steigung der Strecke ein. Spindro spielt ein YouTube-Video oder eine eigene Datei in dem Tempo ab, in dem du fährst; dieses Video enthält keine Steigung. Für die Steigung lädst du eine GPX-Strecke: Die Steigung folgt der Spur."
+      },
+      {
+        "q": "Läuft Spindro auf einem alten Computer?",
+        "a": "Spindro hat keine Mindestanforderungen: Es braucht Chrome oder Edge und Bluetooth am Computer, und es gibt nichts zu installieren. Fahrten und Trainings sind gewöhnliche Webseiten; die 3D-Spiele sind der aufwendigste Teil und haben eine Qualitätseinstellung (niedrig, mittel, hoch). Spindro ist kostenlos: Öffne es auf deinem Computer, und nach einer Minute weißt du es."
+      },
+      {
+        "q": "Kann ich ohne Internetverbindung fahren?",
+        "a": "Mit Spindro ja, sobald die App einmal geladen wurde: Sie bleibt auf dem Gerät gespeichert, deine Fahrten auch. Jedes Spiel muss einmal online geöffnet worden sein, weil seine 3D-Modelle bei der ersten Nutzung geladen werden. Zwift und Rouvy sagen, dass sie eine Verbindung brauchen. MyWhoosh sagt, dass die Fahrt bei einem Verbindungsabbruch in einem Offline-Modus weiterläuft."
+      },
+      {
+        "q": "Kann ich meine Trainings von einer App in die andere mitnehmen?",
+        "a": "Teilweise. Spindro importiert .zwo-Dateien und exportiert Trainings als .zwo oder als Garmin-.fit. Zwift importiert .zwo-Dateien. Rouvy importiert .mrc-, .erg- und .zwo-Dateien. MyWhoosh hat einen Web-Editor, der Trainings aus anderen Apps importiert, ohne die Formate zu nennen. Mit Spindro aufgezeichnete Fahrten lassen sich als .fit exportieren."
+      },
+      {
+        "q": "Kann ich Spindro zusammen mit einer dieser Apps nutzen?",
+        "a": "Ja, aber nicht gleichzeitig: Ein Rollentrainer nimmt immer nur eine Bluetooth-Verbindung an, schließ also zuerst die andere App. Nichts hindert dich daran, an einem Tag auf Zwift oder MyWhoosh ein Rennen zu fahren und am nächsten in Spindro ein ERG-Training."
+      }
+    ],
+    "compatBtn": "Deinen Rollentrainer prüfen",
+    "names": "Zwift, MyWhoosh, Rouvy, TrainerDay, BreakAway und QZ sind Namen von Produkten, die ihren Inhabern gehören. Sie werden hier nur zum Beschreiben und Vergleichen verwendet. Spindro steht mit keinem von ihnen in Verbindung.",
+    "fix": "Etwas Veraltetes gefunden?",
+    "fixLink": "Eröffne ein Issue, und wir korrigieren es."
+  },
+  "legal": {
+    "title": "{title} | Spindro",
+    "draft": "Entwurf: Dieser Text wird noch geprüft und enthält Platzhalter in eckigen Klammern.",
+    "back": "Zurück zur Startseite",
+    "description": "{title}: rechtliche Informationen zu Spindro, der kostenlosen Open-Source-App für Indoor Cycling."
+  },
+  "legalNames": {
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "account-deletion": "Konto löschen",
+    "licenses": "Lizenzen",
+    "trademarks": "Marken"
+  },
+  "footer": {
+    "legal": "Rechtliches",
+    "project": "Projekt",
+    "trademark": "Zwift, MyWhoosh, Rouvy, Kinomap, Garmin, Strava, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google Play, Android und Bluetooth sind Marken ihrer jeweiligen Inhaber. Spindro steht mit diesen Unternehmen in keiner Verbindung.",
+    "madeBy": "Kostenlos und Open Source. Gemacht von einem Radfahrer mit einem günstigen Rollentrainer.",
+    "source": "Quellcode",
+    "issues": "Problem melden",
+    "blog": "Blog",
+    "developers": "Spiel entwickeln",
+    "compare": "Vergleich",
+    "rss": "RSS-Feed"
+  },
+  "og": {
+    "alt": "Spindro: kostenlose Open-Source-App für Indoor Cycling. Handy-Bildschirme einer Fahrt und eines Spiels."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Diese Seite gibt es nicht.",
+    "home": "Zur Startseite"
+  },
+  "blog": {
+    "title": "Blog und Anleitungen: Smarttrainer ohne Abo nutzen | Spindro",
+    "description": "Anleitungen für den Rollentrainer ohne Abo: Van Rysel D100, Zwift Click, kostenlose App, die Protokolle FTMS, FE-C und Wahoo, .zwo-Trainings, YouTube und GPX, FTP-Rampentest. Dazu Notizen zur Entwicklung, auf Englisch.",
+    "h1": "Blog",
+    "lead": "Notizen aus der Entwicklung einer kostenlosen Indoor-Cycling-App: die Gründe, die technischen Details und die Designregeln, an die wir uns halten.",
+    "read": "Lesen",
+    "minutes": "Min. Lesezeit",
+    "published": "Veröffentlicht am",
+    "back": "Alle Artikel",
+    "tryTitle": "Probier es aus",
+    "tryText": "Web-App öffnen, Rollentrainer verbinden, losfahren.",
+    "more": "Weiterlesen",
+    "rss": "RSS-Feed",
+    "guidesTitle": "Anleitungen: Hier geht es los",
+    "allTitle": "Alle Artikel",
+    "faqHeading": "Fragen",
+    "onlyEnTitle": "Weitere Anleitungen und Artikel, auf Englisch"
+  },
+  "data": {
+    "compat": {
+      "van-rysel-d100": {
+        "note": "Vom Autor am echten Rollentrainer getestet: Verbindung, virtuelle Schaltung, ERG und Steigungsmodus. Er sendet keine Trittfrequenz, deshalb schätzt Spindro sie aus der Schwungradgeschwindigkeit; kalibriere sie in den Einstellungen."
+      },
+      "van-rysel-d500": {
+        "note": "Gleiches Protokoll wie der D100. Noch nicht getestet."
+      },
+      "elite-ftms": {
+        "note": "Standard-FTMS-Rollentrainer. Noch nicht getestet."
+      },
+      "wahoo-kickr-ftms": {
+        "name": "KICKR (aktuelle Firmware)",
+        "note": "Mit aktueller Firmware spricht er FTMS. Noch nicht getestet."
+      },
+      "wahoo-kickr-core": {
+        "note": "Funktioniert in der Android-App: Leistung, Trittfrequenz und ERG-Modus. Bestätigt am KICKR CORE, der zusammen mit dem Zwift Ride verkauft wird."
+      },
+      "zwift-hub": {
+        "note": "FTMS über Bluetooth. Noch nicht getestet."
+      },
+      "saris-h3-h4": {
+        "note": "Standard-FTMS-Rollentrainer. Noch nicht getestet."
+      },
+      "ftms-other": {
+        "name": "Andere FTMS-Rollentrainer (Magene, Thinkrider, JetBlack…)",
+        "note": "Jeder Rollentrainer, der den Bluetooth-Dienst FTMS anbietet, sollte sich verbinden. Meldungen sind willkommen."
+      },
+      "tacx-fec": {
+        "note": "Funktioniert auch bei Modellen ohne FTMS. Nur mit einem simulierten Rollentrainer geschrieben und getestet, noch nicht an einem echten Tacx."
+      },
+      "wahoo-legacy": {
+        "name": "KICKR, SNAP, CORE (ältere Firmware)",
+        "note": "Das ältere Steuerprotokoll von Wahoo. Nur mit einem simulierten Rollentrainer getestet, noch nicht an einem echten Wahoo."
+      },
+      "read-only-sensors": {
+        "name": "Rollentrainer mit Leistungsmesser oder Geschwindigkeits-/Trittfrequenzsensor",
+        "note": "Nur lesend: Spindro zeigt Leistung, Geschwindigkeit und Trittfrequenz, kann aber den Widerstand nicht ändern."
+      },
+      "zwift-click": {
+        "note": "Nur die Tasten + und − wurden an echter Hardware benutzt (ein Click, der einem Van Rysel D100 beilag). Die Pfeiltasten und A/B/Y/Z folgen Open-Source-Tabellen und sind nicht bestätigt: Mit der Tastenprüfung der App kannst du sie kontrollieren und zuordnen."
+      },
+      "zwift-play-ride": {
+        "note": "Experimentell. Nach Open-Source-Projekten geschrieben und nur mit simulierten Geräten getestet. Manche Firmware-Versionen verschlüsseln die Tasten, was nicht unterstützt wird; nimm die Buttons auf dem Bildschirm, wenn nichts passiert."
+      },
+      "heart-rate": {
+        "name": "Brustgurte und Uhren im Modus „Herzfrequenz senden“",
+        "protocol": "Herzfrequenz (BLE)",
+        "note": "Standard-Bluetooth-Dienst für die Herzfrequenz."
+      },
+      "garmin": {
+        "protocol": "BLE-Sensor-Brücke (Android-App)",
+        "note": "Das Handy erscheint als Sensor für Leistung, Trittfrequenz und Geschwindigkeit. Für Garmin-Uhren gebaut, aber von uns nicht an echter Hardware getestet, daher als „sollte funktionieren“ geführt. Ist die Uhr schon mit dem Handy gekoppelt, sind eventuell die Schritte aus der Hilfe der App nötig. Nur in der Android-App."
+      },
+      "other-watches": {
+        "protocol": "BLE-Sensor-Brücke (Android-App)",
+        "note": "Theoretisch jedes Gerät, das Bluetooth-Leistungssensoren annimmt. Noch nicht getestet. Nur in der Android-App."
+      }
+    },
+    "compare": {
+      "rows": {
+        "price": {
+          "label": "Preis",
+          "spindro": "Kostenlos. Kein Abo, keine Werbung, keine In-App-Käufe.",
+          "zwift": "19,99 EUR pro Monat oder 199,99 EUR pro Jahr in der Europäischen Union; 19,99 USD oder 199,99 USD in den USA. Im Monatstarif 14 Tage kostenlose Testphase. Die Mitgliedschaft Zwift Plus kostet mehr.",
+          "mywhoosh": "Laut Website kostenlos nutzbar. Ein optionales Abo bringt zusätzliche Plätze für eigene Trainings und Trainingspläne.",
+          "rouvy": "19,99 USD pro Monat oder 179,99 USD pro Jahr für einen Fahrer (die Website zeigte bei unserer Prüfung US-Dollar). 7 Tage kostenlose Testphase; danach fährst du ohne Abo kostenlos, mit Einschränkungen."
+        },
+        "account": {
+          "label": "Konto",
+          "spindro": "Keins. Fahrten und Einstellungen bleiben auf deinem Gerät.",
+          "zwift": "Nötig: Die Einstiegsanleitung beginnt mit dem Anlegen eines Zwift-Kontos.",
+          "mywhoosh": "Nötig: Laut Hilfe legst du in der App ein Konto an, verbindest dann den Rollentrainer und fährst.",
+          "rouvy": "Nötig: Laut FAQ brauchst du ein Konto, um Rouvy zu nutzen."
+        },
+        "browser": {
+          "label": "Läuft im Browser",
+          "spindro": "Ja: Chrome oder Edge mit Web Bluetooth, nichts zu installieren. Es gibt auch eine Android-App.",
+          "zwift": "Nein. Es ist eine App für Mac, iOS, Windows, Android und Apple TV. Chrome OS wird nicht unterstützt.",
+          "mywhoosh": "Nein. Es ist eine App für iOS, Android, Windows, macOS und Apple TV. Der Trainingseditor ist eine Webseite.",
+          "rouvy": "Nein. Es ist eine App für Windows, Mac, iOS, Android und Apple TV. Chromebooks werden nicht unterstützt."
+        },
+        "apple": {
+          "label": "iPhone, iPad, Apple TV",
+          "spindro": "Nein. Ihre Browser haben kein Web Bluetooth, und es gibt keine iOS-App.",
+          "zwift": "Ja.",
+          "mywhoosh": "Ja.",
+          "rouvy": "Ja."
+        },
+        "offline": {
+          "label": "Läuft offline",
+          "spindro": "Ja, nach dem ersten Laden. Ein Spiel muss einmal online geöffnet worden sein. YouTube-Videos und Strava-Uploads brauchen eine Verbindung.",
+          "zwift": "Nein: Laut FAQ brauchst du eine Internetverbindung, um zu fahren.",
+          "mywhoosh": "Es ist eine Online-App. Laut Website läuft die Fahrt bei einem Verbindungsabbruch in einem Offline-Modus weiter.",
+          "rouvy": "Nein: Laut FAQ braucht die App eine Internetverbindung."
+        },
+        "hardware": {
+          "label": "Nötiger Computer",
+          "spindro": "Jeder Computer mit Chrome oder Edge und Bluetooth. Keine Mindestanforderungen; die 3D-Spiele haben eine Qualitätseinstellung.",
+          "zwift": "Minimum unter Windows: Windows 10 64 Bit, Intel Core i3 oder AMD Athlon, 8 GB RAM, eine Grafikkarte mit 1 GB oder Intel HD 4000.",
+          "mywhoosh": "Minimum unter Windows: Windows 10 64 Bit, Intel Core i3 der 6. Generation oder AMD Ryzen 3 3xxx, 8 GB RAM, Grafik Intel UHD 630 oder Nvidia GT 710.",
+          "rouvy": "Minimum unter Windows: Windows 10 Version 21H1, Intel Core i3 der 11. Generation oder Ryzen 5 3500U, 8 GB RAM, Intel-UHD-Grafik der 11. Generation."
+        },
+        "download": {
+          "label": "Download und Speicher",
+          "spindro": "Nichts zu installieren. Der erste Besuch speichert etwa {precacheMB} MB. Ein Spiel lädt seine 3D-Modelle, wenn du es zum ersten Mal öffnest; alle Modelle zusammen sind etwa {modelsMB} MB groß.",
+          "zwift": "5 GB freier Speicher auf einem Computer, 4 GB auf einem Handy oder Tablet.",
+          "mywhoosh": "8 GB freier Speicher unter Windows, mindestens 10 GB unter macOS, 2 GB auf Android.",
+          "rouvy": "4 GB freier Speicher unter Windows."
+        },
+        "source": {
+          "label": "Quellcode",
+          "spindro": "Open Source, AGPL-3.0.",
+          "zwift": "Nicht Open Source: Die Nutzungsbedingungen verbieten Reverse Engineering.",
+          "mywhoosh": "Nicht Open Source: Die Bedingungen behalten alle Rechte vor.",
+          "rouvy": "Nicht Open Source: Die Nutzungsbedingungen verbieten Reverse Engineering und den Zugriff auf den Quellcode."
+        },
+        "files": {
+          "label": "Dateien für Training und Fahrt",
+          "spindro": "Importiert .zwo-Trainings. Exportiert Trainings als .zwo oder Garmin-.fit und Fahrten als .fit. Lädt GPX-Strecken.",
+          "zwift": "Importiert .zwo-Trainings. Fahrten lassen sich als .fit herunterladen.",
+          "mywhoosh": "Der Web-Editor importiert Trainings aus anderen Apps; die Seite nennt die Formate nicht. Fahrten lassen sich als .fit herunterladen.",
+          "rouvy": "Importiert .mrc-, .erg- und .zwo-Trainings. Verbindet sich mit Strava, Garmin Connect und TrainingPeaks."
+        },
+        "workouts": {
+          "label": "Trainings und Pläne",
+          "spindro": "{workouts} Trainings und {plans} mehrwöchige Pläne, dazu ein Editor.",
+          "zwift": "Über 1000 Trainings, laut Website.",
+          "mywhoosh": "Eine Trainingsbibliothek, eigene Trainings und Trainingspläne.",
+          "rouvy": "Trainings und mehrwöchige Trainingspläne, von Coaches entworfen, laut FAQ."
+        },
+        "world": {
+          "label": "Andere Fahrer, Welten, Video",
+          "spindro": "Du fährst allein. {games} 3D-Spiele für einen Spieler, GPX-Strecken und YouTube oder eigene Videos in deinem Tempo.",
+          "zwift": "Ja: ein Online-Multiplayer-Spiel, in dem du in 12 virtuellen Welten fährst, Rennen fährst und trainierst.",
+          "mywhoosh": "Ja: eine virtuelle Welt mit Online-Events und Rennen mit kostenloser Teilnahme.",
+          "rouvy": "Ja: echte Videos von vor Ort gefilmten Strecken, bei denen der Widerstand der Steigung der Strecke folgt, dazu Gruppenfahrten und Rennen."
+        }
+      },
+      "others": {
+        "trainerday": "Eine App für Trainings und Trainingspläne. Ihre Google-Play-Seite spricht von mehr als 20.000 Radtrainings. Die Preisseite konnten wir bei unserer Prüfung nicht öffnen: Tarife und Preise findest du auf der Website des Anbieters.",
+        "breakaway": "Eine App für iPhone, iPad, Apple Watch und Macs mit Apple-Chip. Laut ihrer App-Store-Seite ist sie kostenlos mit In-App-Käufen und braucht weder Konto noch Anmeldung.",
+        "qz": "Eine Open-Source-App (GPL-3.0), die Fahrräder, Laufbänder, Rudergeräte und Crosstrainer mit Trainings-Apps wie Zwift und Peloton verbindet."
+      }
+    }
+  }
+}
