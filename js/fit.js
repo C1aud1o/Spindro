@@ -129,6 +129,21 @@ export function encodeFit(all) {
   return out;
 }
 
+// Tipo del passo per l'orologio (campo "intensity" del .FIT): 2 riscaldamento, 3 defaticamento, 1 recupero, 0 attivo.
+// Un passo porta solo la sua etichetta, scritta nella lingua che l'app aveva quando l'allenamento è stato creato:
+// la si riconosce dall'inizio, in tutte e cinque le lingue (le voci sono workouts.step.* ed editor.label.* dei locales;
+// tests/fit-workout.spec.mjs controlla che ogni lingua dia gli stessi tipi dell'italiano).
+const STEP_INTENSITY = [
+  [2, ['riscald', 'warm', 'échauff', 'echauff', 'aufwärm', 'calent']],
+  [3, ['defatic', 'cool', 'retour au calme', 'ausfahr', 'vuelta a la calma']],
+  [1, ['recup', 'récup', 'recover', 'active recover', 'erhol', 'aktive erhol']],
+];
+export function stepIntensity(label) {
+  const l = String(label || '').trim().toLowerCase();
+  for (const [code, starts] of STEP_INTENSITY) if (starts.some((p) => l.startsWith(p))) return code;
+  return 0;
+}
+
 /**
  * Allenamento strutturato in formato .FIT (tipo "workout"): si copia sull'orologio/ciclocomputer Garmin
  * (cartella GARMIN/NewFiles via USB) oppure si importa in app che lo accettano.
@@ -144,9 +159,7 @@ export function encodeWorkoutFit(name, steps, ftp) {
     const watts = (f) => Math.round((x.w != null ? x.w : f * ftp)) + 1000;
     const lo = x.to != null ? Math.min(x.p, x.to) : x.p; const hi = x.to != null ? Math.max(x.p, x.to) : x.p;
     const low = x.w != null ? x.w + 1000 - 5 : watts(lo) - 5; const high = x.w != null ? x.w + 1000 + 5 : watts(hi) + 5;
-    const label = (x.label || '').toLowerCase();
-    const intensity = label.startsWith('riscald') ? 2 : label.startsWith('defatic') ? 3 : label.startsWith('recuper') ? 1 : 0;
-    w.write('workoutStep', [i, x.label || `Passo ${i + 1}`, 0, x.d * 1000, 4, 0, low, high, intensity]);
+    w.write('workoutStep', [i, x.label || `Passo ${i + 1}`, 0, x.d * 1000, 4, 0, low, high, stepIntensity(x.label)]);
   });
   const data = w.bytes;
   const header = new DataView(new ArrayBuffer(14));
