@@ -1043,3 +1043,39 @@ test('practical guide, video rides and GPX routes: filmed speeds, how the rate f
     it: [...refs, `tra ${comma(rate[2])} e ${rate[3]} volte`, `sotto i ${rate[1]} km/h`, `sui ${ahead} metri`, `tra −${-grade[1]}% e +${grade[2]}%`, `${realism[0]}, ${realism[1]} o ${realism[2]}`, `Parte dal ${p2Pct(startAt)}%`, `dal ${p2Pct(free)}% della FTP`],
   });
 });
+
+test('compatibility tables on a phone: every row reads whole at 390 and 320 px, nothing scrolls sideways and no label is cut; on a desktop they are still tables', async ({ browser }) => {
+  const { base, close } = await serveDist();
+  try {
+    for (const lang of LANGS) {
+      const url = `${pre(lang)}/compatibility/`;
+      for (const width of [390, 320, 1280]) {
+        const page = await browser.newPage({ viewport: { width, height: 844 } });
+        await page.goto(base + url);
+        const m = await page.evaluate(() => ({
+          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          wraps: [...document.querySelectorAll('.tablewrap')].map((e) => e.scrollWidth - e.clientWidth),
+          cut: [...document.querySelectorAll('.ctable .badge, .ctable td')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 0.5 || r.left < -0.5; }).length,
+          rowDisplay: getComputedStyle(document.querySelector('.ctable tbody tr')).display,
+          heads: document.querySelectorAll('.ctable thead th[scope="col"]').length, tables: document.querySelectorAll('.ctable').length,
+        }));
+        const at = `${url} ${width}px`;
+        expect(m.page, at).toBeLessThanOrEqual(0);
+        expect(m.wraps.every((x) => x <= 0), `${at}: ${m.wraps}`).toBe(true);
+        expect(m.cut, at).toBe(0);
+        expect(m.rowDisplay, at).toBe(width < 861 ? 'block' : 'table-row');
+        expect(m.heads, at).toBe(m.tables * 4); // the column headers stay in the page for screen readers
+        await page.close();
+      }
+    }
+  } finally { await close(); }
+});
+
+test('iPhone and iPad: the site says the same thing everywhere, and names no browser we have not tried', () => {
+  for (const lang of LANGS) {
+    const t = JSON.parse(readFileSync(join(root, `site/i18n/${lang}.json`), 'utf8'));
+    expect(JSON.stringify(t), lang).not.toContain('Bluefy');
+    expect(t.home.heroNote, lang).not.toMatch(/iPhone|iPad/);
+  }
+  for (const f of readdirSync(join(root, 'site/blog'))) expect(readFileSync(join(root, 'site/blog', f), 'utf8'), f).not.toContain('Bluefy');
+});

@@ -40,7 +40,7 @@ Alcuni rulli fissano la resistenza per la potenza richiesta alla velocità del m
 ## Limiti di browser e dispositivo
 
 - **Funziona:** Chrome o Edge su Android, Windows, macOS, Linux, ChromeOS, e l'app Android.
-- **Non funziona:** Safari e Firefox, perché non implementano il Web Bluetooth. Su iPhone e iPad nessun browser ha il Web Bluetooth; il browser Bluefy lo aggiunge e dovrebbe funzionare.
+- **Non funziona:** Safari e Firefox, perché non implementano il Web Bluetooth. iPhone e iPad: iOS non offre il Web Bluetooth.
 - La pagina deve essere servita in HTTPS, come lo è su spindro.fit.
 
 ## Domande

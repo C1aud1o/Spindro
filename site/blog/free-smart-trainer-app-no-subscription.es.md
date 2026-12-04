@@ -54,4 +54,4 @@ Para la parte del rodillo, sí: ERG, cambio virtual, entrenamientos y juegos. No
 
 ### ¿Funciona en iPhone?
 
-En Safari, no. Un navegador que añade Web Bluetooth, como Bluefy, debería funcionar.
+No. iOS no ofrece Web Bluetooth y no hay app de Spindro para iOS.

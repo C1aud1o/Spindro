@@ -29,7 +29,7 @@ Preferiamo dirlo chiaramente piuttosto che te ne accorga in una fredda sera di m
 - **Non c'è un mondo online.** Niente multigiocatore, niente altri ciclisti, niente strade virtuali con persone vere. I giochi sono per un giocatore solo e un video YouTube scorre alla tua velocità ma non è un percorso.
 - **Per ora i rulli verificati sono due.** Con un Van Rysel D100 e un Wahoo KICKR CORE si è pedalato davvero su Spindro, e così con i tasti + e − di uno Zwift Click. Tutto il resto è costruito sulle specifiche pubbliche e provato con dispositivi simulati. La maggior parte dei rulli smart degli ultimi anni parla il protocollo Bluetooth standard per le macchine fitness (FTMS), quindi ci aspettiamo che molti funzionino, ma aspettarsi non è sapere. La [pagina di compatibilità](/it/compatibility/) dice esattamente cosa sappiamo.
 - **Alcune cose sono sperimentali.** Il supporto ai protocolli Tacx e Wahoo più vecchi e ai controller Zwift Play e Ride è stato controllato solo con simulatori.
-- **Su iPhone e iPad serve un altro browser.** Safari non permette il Web Bluetooth. Un browser che lo aggiunge, come Bluefy, dovrebbe funzionare.
+- **Niente iPhone e iPad.** iOS non offre il Web Bluetooth e non esiste un'app Spindro per iOS.
 
 ## Com'è fatta
 

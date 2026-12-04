@@ -74,7 +74,7 @@
       },
       {
         "q": "¿Funciona en iPhone y iPad?",
-        "a": "En Safari no: Apple no permite Web Bluetooth ahí. Un navegador que añade Web Bluetooth, como Bluefy, debería funcionar. Puede que más adelante llegue una app nativa para iOS."
+        "a": "No. iOS no ofrece Web Bluetooth y no hay app de Spindro para iOS. Usa un teléfono Android o un ordenador con Chrome o Edge. Puede que más adelante llegue una app nativa para iOS."
       },
       {
         "q": "¿Qué navegador y qué dispositivo necesito?",
@@ -101,7 +101,7 @@
     "h1a": "Tu rodillo.",
     "h1b": "Sin suscripción.",
     "lead": "Spindro se conecta por Bluetooth a tu rodillo inteligente. Empieza una salida en ERG, sigue un entrenamiento estructurado o juega a juegos que se mueven con tus vatios reales. Funciona en el navegador y en Android, sin cuenta.",
-    "heroNote": "Android: Chrome o la app. PC y Mac: Chrome o Edge. iPhone: el navegador Bluefy.",
+    "heroNote": "Android: Chrome o la app. PC y Mac: Chrome o Edge.",
     "heroAlt": "La pantalla de inicio de Spindro con un rodillo conectado: una salida libre en ERG con un objetivo de 130 W y el botón Iniciar, y accesos directos a entrenamientos, juegos e historial.",
     "stickerTop": "0 €",
     "stickerBottom": "al mes, para siempre",
@@ -139,7 +139,7 @@
           ],
           [
             "Probar la resistencia",
-            "Nota que el rodillo obedece antes de empezar"
+            "Comprueba que el rodillo responde antes de empezar"
           ]
         ]
       },
@@ -189,7 +189,7 @@
         "rows": [
           [
             "Reloj",
-            "Garmin y otros deberían funcionar, aún sin verificar"
+            "Garmin y otros deberían funcionar"
           ],
           [
             "Archivo",
@@ -330,7 +330,7 @@
     "legendTitle": "Qué significan las etiquetas",
     "status": {
       "verified": "Verificado",
-      "expected": "Debería funcionar, sin verificar",
+      "expected": "Debería funcionar",
       "reported": "Comunicado por los usuarios",
       "partial": "Verificado en parte"
     },
@@ -354,6 +354,7 @@
     "reportBtn": "Confirma tu rodillo en GitHub",
     "reportFine": "Hace falta una cuenta de GitHub. Sin cuenta, usa «Informar sobre tu rodillo» en los Ajustes de la app: añade por ti el nombre Bluetooth del rodillo, sus servicios y el protocolo.",
     "reportOther": "¿Es un mando o un reloj? Abre una incidencia.",
+    "leadGuide": "En qué se diferencian FTMS, Tacx FE-C y Wahoo.",
     "reportBack": "Confirma tu rodillo",
     "note": "La compatibilidad con Tacx FE-C y Wahoo legacy solo se ha probado con un rodillo simulado. Un rodillo que acepta una sola conexión Bluetooth no puede usarse con Spindro y con otra app al mismo tiempo.",
     "connectTitle": "Cómo conectar",
@@ -373,7 +374,7 @@
       ],
       [
         "iPhone y iPad, cualquier navegador",
-        "Sin Web Bluetooth, y no hay app de Spindro para iOS. Un navegador que lo añade, como Bluefy, debería funcionar."
+        "No compatibles: iOS no ofrece Web Bluetooth y no hay app de Spindro para iOS."
       ],
       [
         "Safari en Mac, Firefox",

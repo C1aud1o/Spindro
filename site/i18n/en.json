@@ -74,7 +74,7 @@
       },
       {
         "q": "Does it work on iPhone and iPad?",
-        "a": "Not in Safari: Apple does not allow Web Bluetooth there. A browser that adds Web Bluetooth, such as Bluefy, should work. A native iOS app may come later."
+        "a": "No. iOS does not offer Web Bluetooth, and there is no Spindro app for iOS. Use an Android phone or a computer with Chrome or Edge. A native iOS app may come later."
       },
       {
         "q": "Which browser and device do I need?",
@@ -101,7 +101,7 @@
     "h1a": "Your trainer.",
     "h1b": "No subscription.",
     "lead": "Spindro connects to your smart trainer over Bluetooth. Start a ride in ERG, follow a structured workout, or play games that run on your real watts. It works in the browser and on Android, with no account.",
-    "heroNote": "Android: Chrome or the app. PC and Mac: Chrome or Edge. iPhone: the Bluefy browser.",
+    "heroNote": "Android: Chrome or the app. PC and Mac: Chrome or Edge.",
     "heroAlt": "The Spindro home screen with a trainer connected: a free ride in ERG with a 130 W target and a Start button, and shortcuts to workouts, games and history.",
     "stickerTop": "0 €",
     "stickerBottom": "per month, forever",
@@ -189,7 +189,7 @@
         "rows": [
           [
             "Watch",
-            "Garmin and others should work, not yet verified"
+            "Garmin and others should work"
           ],
           [
             "File",
@@ -330,7 +330,7 @@
     "legendTitle": "What the labels mean",
     "status": {
       "verified": "Verified",
-      "expected": "Should work, not yet verified",
+      "expected": "Should work",
       "reported": "Reported by users",
       "partial": "Partly verified"
     },
@@ -354,6 +354,7 @@
     "reportBtn": "Confirm your trainer on GitHub",
     "reportFine": "Needs a GitHub account. Without one, use “Report your trainer” in the app's Settings: it adds the trainer's Bluetooth name, services and protocol for you.",
     "reportOther": "A controller or a watch instead? Open an issue.",
+    "leadGuide": "How FTMS, Tacx FE-C and Wahoo differ.",
     "reportBack": "Confirm your trainer",
     "note": "Tacx FE-C and Wahoo legacy support have been tested only against a simulated trainer. A trainer that accepts only one Bluetooth connection cannot be used by Spindro and another app at the same time.",
     "connectTitle": "How to connect",
@@ -373,7 +374,7 @@
       ],
       [
         "iPhone and iPad, any browser",
-        "No Web Bluetooth, and there is no Spindro app for iOS. A browser that adds it, such as Bluefy, should work."
+        "Not supported: iOS does not offer Web Bluetooth, and there is no Spindro app for iOS."
       ],
       [
         "Safari on Mac, Firefox",

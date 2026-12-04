@@ -40,7 +40,7 @@ Some trainers fix the resistance for the requested power at the speed of the mom
 ## Browser and device limits
 
 - **Works:** Chrome or Edge on Android, Windows, macOS, Linux, ChromeOS, and the Android app.
-- **Does not work:** Safari and Firefox, because they do not implement Web Bluetooth. iPhone and iPad have no Web Bluetooth in any browser; the Bluefy browser adds it and should work.
+- **Does not work:** Safari and Firefox, because they do not implement Web Bluetooth. iPhone and iPad: iOS does not offer Web Bluetooth.
 - The page must be served over HTTPS, as it is at spindro.fit.
 
 ## Questions

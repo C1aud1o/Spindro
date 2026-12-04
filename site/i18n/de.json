@@ -74,7 +74,7 @@
       },
       {
         "q": "Funktioniert es auf iPhone und iPad?",
-        "a": "Nicht in Safari: Apple lässt Web Bluetooth dort nicht zu. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren. Eine native iOS-App kommt vielleicht später."
+        "a": "Nein. iOS bietet kein Web Bluetooth, und es gibt keine Spindro-App für iOS. Nimm ein Android-Handy oder einen Computer mit Chrome oder Edge. Eine native iOS-App kommt vielleicht später."
       },
       {
         "q": "Welchen Browser und welches Gerät brauche ich?",
@@ -101,7 +101,7 @@
     "h1a": "Dein Rollentrainer.",
     "h1b": "Ohne Abo.",
     "lead": "Spindro verbindet sich per Bluetooth mit deinem Smarttrainer. Starte eine Fahrt im ERG-Modus, folge einem strukturierten Training oder spiel Spiele, die mit deinen echten Watt laufen. Das geht im Browser und auf Android, ohne Konto.",
-    "heroNote": "Android: Chrome oder die App. PC und Mac: Chrome oder Edge. iPhone: der Browser Bluefy.",
+    "heroNote": "Android: Chrome oder die App. PC und Mac: Chrome oder Edge.",
     "heroAlt": "Der Startbildschirm von Spindro mit verbundenem Rollentrainer: die Karte „Heute“ mit einer freien Fahrt im ERG, 130 W Ziel und dem Start-Button, darunter die Kurzwahlen Trainings, Spiele und Verlauf.",
     "stickerTop": "0 €",
     "stickerBottom": "pro Monat, für immer",
@@ -139,7 +139,7 @@
           ],
           [
             "Widerstand testen",
-            "Spür vor dem Start, dass der Rollentrainer gehorcht"
+            "Spür vor dem Start, dass der Rollentrainer reagiert"
           ]
         ]
       },
@@ -189,7 +189,7 @@
         "rows": [
           [
             "Uhr",
-            "Garmin und andere sollten funktionieren, noch nicht verifiziert"
+            "Garmin und andere sollten funktionieren"
           ],
           [
             "Datei",
@@ -306,7 +306,7 @@
     "compatBtn": "Vollständige Kompatibilitätsliste",
     "compatReport": "Deinen Rollentrainer melden",
     "faqTitle": "Fragen",
-    "finalTitle": "Klick ein.",
+    "finalTitle": "Klick dich ein.",
     "finalText": "Web-App öffnen, Rollentrainer verbinden, losfahren. Das dauert etwa eine Minute.",
     "gamesFollow": "Ein Spiel kann auch dem Training folgen, das du gerade fährst: Dessen Belastungen werden zu den Wellen des Spiels, und die Sterne messen, wie lange du innerhalb von 7 % der Ziel-Watt bleibst.",
     "devTitle": "Spiel entwickeln",
@@ -330,7 +330,7 @@
     "legendTitle": "Was die Kennzeichnungen bedeuten",
     "status": {
       "verified": "Verifiziert",
-      "expected": "Sollte funktionieren, ungeprüft",
+      "expected": "Sollte funktionieren",
       "reported": "Von Nutzern gemeldet",
       "partial": "Teilweise verifiziert"
     },
@@ -354,6 +354,7 @@
     "reportBtn": "Rollentrainer auf GitHub bestätigen",
     "reportFine": "Dafür brauchst du ein GitHub-Konto. Ohne Konto nimmst du „Deinen Rollentrainer melden“ in den Einstellungen der App: Das ergänzt für dich den Bluetooth-Namen, die Dienste und das Protokoll des Rollentrainers.",
     "reportOther": "Stattdessen ein Controller oder eine Uhr? Eröffne ein Issue.",
+    "leadGuide": "Worin sich FTMS, Tacx FE-C und Wahoo unterscheiden.",
     "reportBack": "Rollentrainer bestätigen",
     "note": "Die Unterstützung für Tacx FE-C und Wahoo legacy wurde nur mit einem simulierten Rollentrainer getestet. Ein Rollentrainer, der nur eine Bluetooth-Verbindung annimmt, kann nicht gleichzeitig von Spindro und einer anderen App genutzt werden.",
     "connectTitle": "So klappt die Verbindung",
@@ -373,7 +374,7 @@
       ],
       [
         "iPhone und iPad, jeder Browser",
-        "Kein Web Bluetooth, und es gibt keine Spindro-App für iOS. Ein Browser, der es nachrüstet, etwa Bluefy, sollte funktionieren."
+        "Nicht unterstützt: iOS bietet kein Web Bluetooth, und es gibt keine Spindro-App für iOS."
       ],
       [
         "Safari auf dem Mac, Firefox",

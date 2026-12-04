@@ -54,4 +54,4 @@ Für die Trainer-Seite ja: ERG, virtuelle Schaltung, Trainings und Spiele. Eine 
 
 ### Funktioniert es auf dem iPhone?
 
-Nicht in Safari. Ein Browser, der Web Bluetooth nachrüstet, etwa Bluefy, sollte funktionieren.
+Nein. iOS bietet kein Web Bluetooth, und es gibt keine Spindro-App für iOS.

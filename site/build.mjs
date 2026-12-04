@@ -488,6 +488,7 @@ for (const lang of LANGS) {
     lastmod: gitDate(['site/data/compatibility.json', 'site/templates/compat.html', 'site/i18n']), jsonld: ldTag(appLd(lang, t.home.description)),
     extra: {
       guideLinks: guideLinks(lang),
+      protocolsUrl: linkTo(lang, 'blog/which-smart-trainers-work-with-spindro').href, // la guida ai protocolli esiste in ogni lingua del sito
       connectRows: c.connect.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
       connectDoc: `${cfg.github}/blob/main/docs/connecting-devices.md`,
       reportUrl: trainerReportUrl,

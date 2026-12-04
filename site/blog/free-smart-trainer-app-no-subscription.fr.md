@@ -54,4 +54,4 @@ Pour la partie home trainer, oui : ERG, vitesses virtuelles, entraînements et j
 
 ### Ça marche sur iPhone ?
 
-Pas dans Safari. Un navigateur qui ajoute le Web Bluetooth, comme Bluefy, devrait fonctionner.
+Non. iOS ne propose pas le Web Bluetooth, et il n'y a pas d'application Spindro pour iOS.

@@ -74,7 +74,7 @@
       },
       {
         "q": "Ça marche sur iPhone et iPad ?",
-        "a": "Pas dans Safari : Apple n'y autorise pas le Web Bluetooth. Un navigateur qui ajoute le Web Bluetooth, comme Bluefy, devrait fonctionner. Une application iOS native viendra peut-être plus tard."
+        "a": "Non. iOS ne propose pas le Web Bluetooth, et il n'y a pas d'application Spindro pour iOS. Utilise un téléphone Android ou un ordinateur avec Chrome ou Edge. Une application iOS native viendra peut-être plus tard."
       },
       {
         "q": "Quel navigateur et quel appareil me faut-il ?",
@@ -101,7 +101,7 @@
     "h1a": "Ton home trainer.",
     "h1b": "Sans abonnement.",
     "lead": "Spindro se relie en Bluetooth à ton home trainer connecté. Lance une sortie en mode ERG, suis un entraînement structuré ou joue à des jeux qui tournent sur tes vrais watts. Ça marche dans le navigateur et sur Android, sans compte.",
-    "heroNote": "Android : Chrome ou l'application. PC et Mac : Chrome ou Edge. iPhone : le navigateur Bluefy.",
+    "heroNote": "Android : Chrome ou l'application. PC et Mac : Chrome ou Edge.",
     "heroAlt": "L'écran d'accueil de Spindro avec un home trainer connecté : une sortie libre en ERG avec une cible de 130 W et un bouton Démarrer, et des raccourcis vers les séances, les jeux et l'historique.",
     "stickerTop": "0 €",
     "stickerBottom": "par mois, pour toujours",
@@ -139,7 +139,7 @@
           ],
           [
             "Tester la résistance",
-            "Sens le home trainer obéir avant de partir"
+            "Vérifie que le home trainer répond avant de partir"
           ]
         ]
       },
@@ -189,7 +189,7 @@
         "rows": [
           [
             "Montre",
-            "Garmin et les autres devraient fonctionner, pas encore vérifié"
+            "Garmin et les autres devraient fonctionner"
           ],
           [
             "Fichier",
@@ -306,7 +306,7 @@
     "compatBtn": "Liste de compatibilité complète",
     "compatReport": "Signale ton home trainer",
     "faqTitle": "Questions",
-    "finalTitle": "Chausse les pédales.",
+    "finalTitle": "En selle.",
     "finalText": "Ouvre l'application web, connecte le home trainer, roule. Ça prend environ une minute.",
     "gamesFollow": "Un jeu peut aussi suivre l'entraînement que tu es en train de faire : ses efforts deviennent les vagues du jeu, et les étoiles mesurent combien de temps tu restes à moins de 7 % des watts cibles.",
     "devTitle": "Créer un jeu",
@@ -330,7 +330,7 @@
     "legendTitle": "Ce que veulent dire les mentions",
     "status": {
       "verified": "Vérifié",
-      "expected": "Devrait fonctionner, pas encore vérifié",
+      "expected": "Devrait fonctionner",
       "reported": "Signalé par les utilisateurs",
       "partial": "Vérifié en partie"
     },
@@ -354,6 +354,7 @@
     "reportBtn": "Confirme ton home trainer sur GitHub",
     "reportFine": "Il faut un compte GitHub. Sans compte, utilise « Signaler ton home-trainer » dans les Réglages de l'application : il ajoute pour toi le nom Bluetooth, les services et le protocole du home trainer.",
     "reportOther": "Plutôt une manette ou une montre ? Ouvre un ticket.",
+    "leadGuide": "Ce qui distingue FTMS, Tacx FE-C et Wahoo.",
     "reportBack": "Confirme ton home trainer",
     "note": "La prise en charge de Tacx FE-C et de Wahoo legacy n'a été testée qu'avec un home trainer simulé. Un home trainer qui n'accepte qu'une seule connexion Bluetooth ne peut pas être utilisé par Spindro et par une autre application en même temps.",
     "connectTitle": "Comment se connecter",
@@ -373,7 +374,7 @@
       ],
       [
         "iPhone et iPad, tous les navigateurs",
-        "Pas de Web Bluetooth, et il n'y a pas d'application Spindro pour iOS. Un navigateur qui l'ajoute, comme Bluefy, devrait fonctionner."
+        "Non pris en charge : iOS ne propose pas le Web Bluetooth, et il n'y a pas d'application Spindro pour iOS."
       ],
       [
         "Safari sur Mac, Firefox",
