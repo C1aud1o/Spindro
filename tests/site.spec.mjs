@@ -917,7 +917,7 @@ const P2_GUIDES = [
     labels: ['welcome.connect', 'quick.workouts', 'workouts.start', 'workouts.ramp.name', 'home.start', 'workout.skip', 'workout.end', 'ui.ok', 'ftpAsk.title', 'ftpAsk.test', 'workout.ftpFound', 'workout.testTooShort',
       'settings.title', 'settings.you', 'ride.end'] },
 ];
-const p2Url = (g, lang) => `${lang === 'en' ? '' : '/it'}/blog/${g.slug}/`;
+const p2Url = (g, lang) => `${pre(lang)}/blog/${g.slug}/`;
 // what a reader sees of the guide itself: the article without the "try it" box and the cards of the other articles
 const p2Text = (g, lang) => { const html = pages[p2Url(g, lang)]; return visibleText(html.slice(html.indexOf('<article'), html.indexOf('<aside class="try">'))); };
 
@@ -956,14 +956,16 @@ test('practical guides: both languages, structured data, pictures, links to home
   }
 });
 
-test('practical guides: every app label they quote is the exact string the app shows, in both languages', () => {
+test('practical guides: every app label they quote is the exact string the app shows, in every language they are written in', () => {
   const app = readFileSync(join(root, 'js/app.js'), 'utf8');
-  for (const lang of ['en', 'it']) {
+  const plain = (x) => x.replace(/[\u00a0\u202f]/g, ' '); // the build puts non-breaking spaces where a language wants them
+  for (const lang of LANGS) {
     const dict = JSON.parse(readFileSync(join(root, `locales/${lang}.json`), 'utf8'));
     for (const g of P2_GUIDES) {
-      const text = p2Text(g, lang);
+      if (!pages[p2Url(g, lang)]) { expect(['en', 'it'], `${g.slug} must exist in ${lang}`).not.toContain(lang); continue; }
+      const text = plain(p2Text(g, lang));
       for (const key of g.labels) {
-        const label = String(dict[key] ?? '').split('{')[0].trim(); // a label with a value in it ("Imported: {name}") is quoted up to the value
+        const label = plain(String(dict[key] ?? '')).split('{')[0].trim(); // a label with a value in it ("Imported: {name}") is quoted up to the value
         expect(label.length, `${key} in locales/${lang}.json`).toBeGreaterThan(1);
         expect(text, `${p2Url(g, lang)}: the label "${label}" (${key})`).toContain(label);
       }

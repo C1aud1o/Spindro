@@ -49,6 +49,7 @@ const NBSP = '\u00a0';
 const TYPO = {
   fr: (s) => s.replace(/ (?=[:;?!»])/g, NBSP).replace(/« /g, `«${NBSP}`).replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NBSP}`)
     .replace(/([\d}]) (?=(?:%|€|W|kJ|Go|Mo|GB|MB|EUR|USD|min|km\/h|tr\/min)(?![\wÀ-ÿ]))/g, `$1${NBSP}`),
+  de: (s) => s.replace(/([\d}]) (?=(?:%|€|W|kJ|GB|MB|EUR|USD|km\/h|U\/min|Min\.)(?![\wÀ-ÿ]))/g, `$1${NBSP}`),
 };
 const typo = (lang, s) => (TYPO[lang] ? TYPO[lang](s) : s);
 /** Ritocchi alle date che Intl non fa: in francese il primo del mese si scrive «1er». */

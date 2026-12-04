@@ -202,6 +202,7 @@ details p { margin: 0 0 18px; max-width: 46em; color: #2c2b27; }
 .prose hr { border: 0; border-top: 2px solid var(--ink); margin: 36px 0; }
 .note { color: var(--mute); font-size: .95rem; }
 .legend { list-style: none; padding: 0; display: grid; gap: 10px; }
+@media (max-width: 480px) { .legend .badge { white-space: normal; } } /* etichette lunghe (it, fr): a capo invece di uscire dallo schermo */
 .tablewrap { overflow-x: auto; border-block: 2px solid var(--ink); margin: 0 0 12px; }
 .tablewrap table { width: 100%; border-collapse: collapse; font-size: .97rem; }
 .tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; }
