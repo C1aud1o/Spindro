@@ -11,7 +11,7 @@ How Spindro connects a trainer, a controller, a heart-rate strap, a power meter 
 | **Android app** (Spindro / Spindro Beta) | Yes, native plugin | Android asks once for “Nearby devices”: tap Allow. Known devices reconnect by themselves. |
 | **Chrome or Edge on Android** | Yes, Web Bluetooth | Needs Bluetooth on and the “Nearby devices” permission for the browser. |
 | **Chrome, Edge, Opera on Windows, macOS, Linux, ChromeOS** | Yes, Web Bluetooth | Needs the page on `https`. |
-| **iPhone / iPad (any browser)** | **No** | Every iOS browser uses Apple's WebKit, which has no Web Bluetooth, and there is no Spindro app for iOS. The free *Bluefy* browser adds Web Bluetooth; or ride from an Android phone or a PC. |
+| **iPhone / iPad (any browser)** | **No** | Every iOS browser uses Apple's WebKit, which has no Web Bluetooth, and there is no Spindro app for iOS. Ride from an Android phone or a PC. |
 | **Safari (Mac)**, **Firefox (any system)** | **No** | These browsers do not implement Web Bluetooth. Use Chrome or Edge. |
 
 Spindro detects each case in code (`detectSupport` in `js/connect.js`) and says which one applies, instead of showing a generic error.

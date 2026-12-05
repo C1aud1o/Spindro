@@ -34,6 +34,14 @@ const OP = {
 };
 
 const RESULT = { 1: 'ok', 2: 'not supported', 3: 'invalid parameter', 4: 'fallito', 5: 'control not granted' };
+const NOT_PERMITTED = 5;
+// Fitness Machine Status (0x2ADA): what the trainer says about itself. Written in the log, so a report shows it.
+const STATUS = {
+  0x01: 'reset', 0x02: 'stopped or paused by the user', 0x03: 'stopped by the safety key', 0x04: 'started or resumed by the user',
+  0x07: 'target resistance changed', 0x08: 'target power changed', 0x12: 'simulation parameters changed', 0xff: 'control permission lost',
+};
+const CONTROL_LOST = 0xff;
+const MAX_REGAINS = 3; // a trainer that keeps refusing control is not asked forever
 
 export class Trainer extends EventTarget {
   constructor() {
@@ -86,8 +94,10 @@ export class Trainer extends EventTarget {
         this.cp = await ftms.getCharacteristic(CH.controlPoint);
         listen(this, 'cp', this.cp, 'characteristicvaluechanged', (e) => { this.dbg.raw('rx', CH.controlPoint, e.target.value); this.onControlPointResponse(e.target.value); });
         await this.cp.startNotifications();
+        this.regain = false; this.regains = 0;
         await this.command([OP.requestControl]);
         await this.command([OP.startResume]).catch(() => {});
+        await this.setupStatus(ftms);
       } catch (err) {
         this.cp = null;
         this.emit('log', `Resistance control not available: ${err.message}`);
@@ -126,6 +136,23 @@ export class Trainer extends EventTarget {
       const v = await (await ftms.getCharacteristic(CH.resistanceRange)).readValue();
       this.ranges.resistance = [v.getInt16(0, true) / 10, v.getInt16(2, true) / 10, (v.getUint16(4, true) || 10) / 10];
     } catch { /* opzionale */ }
+  }
+
+  // The trainer's own status messages: only read. One of them matters: "control permission lost" means the trainer no longer
+  // accepts targets until control is requested again (FTMS 4.16.2.1), so the next command asks for it first.
+  async setupStatus(ftms) {
+    try {
+      const st = await ftms.getCharacteristic(CH.status);
+      listen(this, 'st', st, 'characteristicvaluechanged', (e) => { this.dbg.raw('rx', CH.status, e.target.value); this.onStatus(e.target.value); });
+      await st.startNotifications();
+    } catch (err) { this.dbg.log(`Trainer status not available: ${err.message}`); }
+  }
+
+  onStatus(v) {
+    if (!v?.byteLength) return;
+    const code = v.getUint8(0);
+    this.dbg.log(`Trainer status 0x${code.toString(16)}: ${STATUS[code] || 'other'}`);
+    if (code === CONTROL_LOST) this.regain = true;
   }
 
   async setupCyclingPower(server) {
@@ -260,13 +287,17 @@ export class Trainer extends EventTarget {
     this.pending = null;
     clearTimeout(p.timer);
     this.dbg.log(`Command response 0x${op.toString(16)}: ${RESULT[result] || result}`);
-    if (result === 1) p.resolve();
-    else p.reject(new Error(`Command 0x${op.toString(16)}: ${RESULT[result] || result}`));
+    if (result === 1) { if (op !== OP.requestControl && op !== OP.startResume) this.regains = 0; p.resolve(); }
+    else {
+      // "control not granted" to a target: the trainer wants to be asked for control again (it happens after its own pause or reset)
+      if (result === NOT_PERMITTED && op !== OP.requestControl && op !== OP.startResume) this.regain = true;
+      p.reject(new Error(`Command 0x${op.toString(16)}: ${RESULT[result] || result}`));
+    }
   }
 
   // Le scritture GATT vanno serializzate: una alla volta, attendendo la risposta.
   command(bytes) {
-    const run = () => new Promise((resolve, reject) => {
+    const send = (bytes) => new Promise((resolve, reject) => {
       if (!this.cp) return reject(new Error('Trainer is not controllable'));
       const op = bytes[0];
       const timer = setTimeout(() => { this.pending = null; resolve(); }, 1500); // alcuni rulli non rispondono sempre
@@ -276,6 +307,19 @@ export class Trainer extends EventTarget {
         clearTimeout(timer); this.pending = null; reject(err);
       });
     });
+    const run = async () => {
+      // Only when the trainer itself said it no longer accepts targets: ask for control again, then send the command.
+      // A trainer that answers "ok" never gets here, so nothing changes for it.
+      if (this.regain && this.cp && bytes[0] !== OP.requestControl && bytes[0] !== OP.startResume) {
+        this.regain = false;
+        if ((this.regains || 0) < MAX_REGAINS) {
+          this.regains = (this.regains || 0) + 1;
+          this.dbg.log(`The trainer withdrew control: asking for it again (${this.regains} of ${MAX_REGAINS})`);
+          try { await send([OP.requestControl]); await send([OP.startResume]).catch(() => {}); } catch (err) { this.dbg.log(`Control not given back: ${err.message}`); }
+        }
+      }
+      return send(bytes);
+    };
     const p = this.queue.then(run, run);
     this.queue = p.catch(() => {});
     return p;

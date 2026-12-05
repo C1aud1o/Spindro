@@ -2,8 +2,9 @@
 // Ogni guasto del plugin deve diventare un errore "da Web Bluetooth" con un messaggio che js/connect.js sa spiegare,
 // senza promesse appese, senza ascoltatori rimasti e senza collegamenti nativi lasciati aperti.
 import { test, expect } from '@playwright/test';
-import { createBluetooth, normalizeError } from '../js/native.js';
-import { explainError } from '../js/connect.js';
+import { createBluetooth, normalizeError, scanRequest } from '../js/native.js';
+import { explainError, KIND_FILTERS } from '../js/connect.js';
+import { detectModel } from '../js/click.js';
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -239,4 +240,76 @@ test('writes reach the plugin as plain hex, whatever their length: a trainer tar
   await cp.writeValue(new DataView(new Uint8Array([9, 0x11, 0x00, 0xff]).buffer, 1, 2)); // a DataView with an offset keeps only its own bytes
   expect(ble.bytes).toEqual([[0x00], [0x05, 0xc8, 0x00], [...new TextEncoder().encode('RideOn')], [0x11, 0x00]]);
   for (const c of ble.calls.filter((x) => x[0].startsWith('write'))) expect(c[1].value).toMatch(/^([0-9a-f]{2})+$/);
+});
+
+// ---------- the search for Zwift controllers in the Android app ----------
+const U = (n) => `0000${n.toString(16).padStart(4, '0')}-0000-1000-8000-00805f9b34fb`;
+const FEC = '6e40fec1-b5a3-f393-e0a9-e50e24dcca9e';
+const ZWIFT_OLD = '00000001-19ca-4651-86e5-fa29dcdd09d1';
+// what "Add a device" asks for (REQUEST in js/devices.js, which cannot be imported here: it loads the translations)
+const ADD_DEVICE = {
+  filters: [{ services: [0x1826] }, { services: [0x1818] }, { services: [0x1816] }, { services: [0x180d] }, { services: [FEC] },
+    { services: [0xfc82] }, { namePrefix: 'Zwift' }, { namePrefix: 'Tacx' }, { namePrefix: 'D100' }, { namePrefix: 'VANRYSEL' }],
+  optionalServices: [0x1826, 0x1818, 0x1816, 0x180d, 0x180f, FEC, ZWIFT_OLD, 0xfc82, 'device_information'],
+};
+const BEFORE = [U(0x1826), U(0x1818), U(0x1816), U(0x180d), FEC, U(0xfc82)]; // the service filters the app has always sent
+
+test('"Add a device" in the Android app: every filter sent before is still sent, and Zwift controllers are also found by what they advertise', async () => {
+  const req = scanRequest(ADD_DEVICE);
+  expect(req.services.slice(0, BEFORE.length)).toEqual(BEFORE); // nothing found before is lost
+  expect(req.services.slice(BEFORE.length)).toEqual([ZWIFT_OLD]); // controllers with firmware from before 2025 (the Ride as "Zwift SF2")
+  expect(req.serviceData).toBeUndefined();
+  expect(req.manufacturerData).toEqual([{ companyIdentifier: 0x094a, dataPrefix: '' }]); // Zwift, Inc.: any payload
+  expect(req.namePrefix).toBeUndefined(); // the plugin applies a name prefix to every result: it would hide the trainers
+  expect(req.optionalServices).toEqual([U(0x1826), U(0x1818), U(0x1816), U(0x180d), U(0x180f), FEC, ZWIFT_OLD, U(0xfc82), U(0x180a)]);
+  // the plugin reads dataPrefix two hex digits at a time: an empty string is "no bytes", anything else must be even
+  for (const m of req.manufacturerData) expect(m.dataPrefix).toMatch(/^([0-9a-f]{2})*$/);
+});
+
+test('"Add your controller" in the Android app: the same extra filters', async () => {
+  const req = scanRequest({ filters: KIND_FILTERS.click, optionalServices: ADD_DEVICE.optionalServices });
+  expect(req.services).toEqual([U(0xfc82), ZWIFT_OLD]);
+  expect(req.serviceData).toBeUndefined();
+  expect(req.manufacturerData).toEqual([{ companyIdentifier: 0x094a, dataPrefix: '' }]);
+});
+
+test('requests that do not ask for Zwift controllers reach the plugin exactly as before', async () => {
+  expect(scanRequest({ filters: KIND_FILTERS.hr, optionalServices: [0x180d] })).toEqual({ services: [U(0x180d)], optionalServices: [U(0x180d)] });
+  expect(scanRequest({ filters: [{ services: ['heart_rate'] }] })).toEqual({ services: [U(0x180d)], optionalServices: [] });
+  expect(scanRequest({ filters: [{ services: [0x1818] }, { services: [0x1816] }], optionalServices: [0x1818, 0x1816, 0x180f] }))
+    .toEqual({ services: [U(0x1818), U(0x1816)], optionalServices: [U(0x1818), U(0x1816), U(0x180f)] });
+  expect(scanRequest({ filters: [{ namePrefix: 'Tacx' }] })).toEqual({ namePrefix: 'Tacx', optionalServices: [] });
+  expect(scanRequest({ filters: [{ name: 'Van Rysel D100' }], optionalServices: [0x1826] })).toEqual({ optionalServices: [U(0x1826)] });
+  expect(scanRequest({})).toEqual({ optionalServices: [] });
+  // and with the extras switched off the Zwift request is the old one too
+  expect(scanRequest(ADD_DEVICE, { zwiftExtras: false })).toEqual({ services: BEFORE, optionalServices: scanRequest(ADD_DEVICE).optionalServices });
+});
+
+test('the phone refuses the extra filters: the search runs again as it always did, and the person still gets the list', async () => {
+  for (const msg of ['Invalid or malformed filter data provided.', 'Invalid UUID or Manufacturer data provided.', 'dataPrefix is required when specifying manufacturerData.', 'Scan failed to start: IllegalArgumentException invalid filter']) {
+    const { ble, bluetooth, log } = setup({ requestDevice: (req) => { if (req.manufacturerData) throw new Error(msg); return { deviceId: 'AA:BB:CC:DD:EE:FF', name: 'Van Rysel D100' }; } });
+    const dev = await bluetooth.requestDevice(ADD_DEVICE);
+    expect(dev.name, msg).toBe('Van Rysel D100');
+    const sent = ble.calls.filter((c) => c[0] === 'requestDevice').map((c) => c[1]);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual({ services: BEFORE, optionalServices: sent[0].optionalServices });
+    expect(log.join('\n')).toContain('filtri rifiutati');
+  }
+});
+
+test('a cancelled list, Bluetooth off or a missing permission are not "refused filters": no second search', async () => {
+  for (const msg of ['requestDevice cancelled.', 'Bluetooth is turned off or the BLE scanner is unavailable.', 'Native error in BluetoothLe.requestDevice (SecurityException: Need android.permission.BLUETOOTH_SCAN)', 'No device found.']) {
+    const { ble, bluetooth } = setup({ requestDevice: () => { throw new Error(msg); } });
+    const err = await bluetooth.requestDevice(ADD_DEVICE).catch((e) => e);
+    expect(err, msg).toBeInstanceOf(DOMException);
+    expect(ble.count('requestDevice'), msg).toBe(1);
+  }
+  // a request without the extra filters is never repeated, whatever the plugin says
+  const { ble, bluetooth } = setup({ requestDevice: () => { throw new Error('Invalid or malformed filter data provided.'); } });
+  await bluetooth.requestDevice(FTMS_REQ).catch((e) => e);
+  expect(ble.count('requestDevice')).toBe(1);
+});
+
+test('the controller model from its Bluetooth name: a Ride is a Ride also under its earlier name "Zwift SF2"', async () => {
+  expect(['Zwift Ride', 'Zwift SF2', 'Zwift Play', 'Zwift Click', '', undefined].map((n) => detectModel(n))).toEqual(['ride', 'ride', 'play', 'click', 'click', 'click']);
 });

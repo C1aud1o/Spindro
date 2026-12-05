@@ -24,7 +24,7 @@ export const RIDE_ON = [0x52, 0x69, 0x64, 0x65, 0x4f, 0x6e];
 // Modelli riconosciuti. Il nome BLE è "Zwift Click", "Zwift Play …", "Zwift Ride …".
 export const MODELS = { click: 'Zwift Click', play: 'Zwift Play', ride: 'Zwift Ride' };
 export function detectModel(name = '') {
-  if (/ride/i.test(name)) return 'ride';
+  if (/ride|sf2/i.test(name)) return 'ride'; // "Zwift SF2": the name a Ride advertises with firmware from before 2025
   if (/play/i.test(name)) return 'play';
   return 'click'; // anche nome mancante/sconosciuto: comportamento di sempre
 }

@@ -45,6 +45,36 @@ const toHex = (v) => {
 };
 export const _toHex = toHex; // for the tests
 
+// Zwift controllers (Click, Play, Ride). In Chrome the request finds them by name ("Zwift…") or by the 0xFC82 service. Android's
+// scan filters cannot do "this service OR a name that starts with": the plugin applies one name prefix to every result, so with
+// service filters the name was dropped, and a controller that does not list 0xFC82 among its advertised services never appeared
+// in the list (report: the two Zwift Ride controllers, visible in the phone's Bluetooth settings, missing in "Add a device").
+// So a request that asks for Zwift controllers also accepts what they put in their advertisement instead: the earlier Zwift
+// service (controllers with firmware from before 2025 advertise that one, the Ride then under the name "Zwift SF2") and Zwift's
+// manufacturer data (company 0x094A: every Click, Play and Ride sends it). Each is one more filter (a device needs to match
+// only one), so everything found before is still found. Not tried on a real Ride: see docs/zwift-controller.md.
+const ZWIFT_SERVICE = uuid(0xfc82);
+const ZWIFT_OLD_SERVICE = '00000001-19ca-4651-86e5-fa29dcdd09d1';
+const ZWIFT_COMPANY = 0x094a; // Bluetooth company identifier of Zwift, Inc.
+/** From a Web Bluetooth request (filters, optionalServices) to the plugin's requestDevice options. Pure, for the tests. */
+export function scanRequest(opts = {}, { zwiftExtras = true } = {}) {
+  const services = []; let namePrefix = null; let zwift = false;
+  for (const f of opts.filters || []) {
+    if (f.services) services.push(...f.services.map(uuid));
+    if (f.namePrefix && !namePrefix) namePrefix = f.namePrefix;
+    if (/^Zwift/i.test(f.namePrefix || '')) zwift = true;
+  }
+  if (services.includes(ZWIFT_SERVICE)) zwift = true;
+  const req = services.length ? { services: [...new Set(services)] } : namePrefix ? { namePrefix } : {};
+  if (zwift && zwiftExtras && req.services) {
+    if (!req.services.includes(ZWIFT_SERVICE)) req.services.push(ZWIFT_SERVICE);
+    if (!req.services.includes(ZWIFT_OLD_SERVICE)) req.services.push(ZWIFT_OLD_SERVICE);
+    req.manufacturerData = [{ companyIdentifier: ZWIFT_COMPANY, dataPrefix: '' }]; // any data from that company (the plugin wants the field)
+  }
+  req.optionalServices = (opts.optionalServices || []).map(uuid);
+  return req;
+}
+
 /** Dal messaggio del plugin (o di Capacitor) a un errore "da Web Bluetooth" con un messaggio che connect.js sa spiegare. */
 export function normalizeError(err, fallbackName = 'NetworkError') {
   if (err instanceof DOMException) return err;
@@ -207,16 +237,19 @@ export function createBluetooth(BLE, { log = nativeLog, crumb = defaultCrumb, st
     async requestDevice(opts = {}) {
       await init();
       await ensureEnabled();
-      const services = []; let namePrefix = null;
-      for (const f of opts.filters || []) {
-        if (f.services) services.push(...f.services.map(uuid));
-        if (f.namePrefix && !namePrefix) namePrefix = f.namePrefix;
-      }
-      const req = services.length ? { services: [...new Set(services)] } : namePrefix ? { namePrefix } : {};
-      req.optionalServices = (opts.optionalServices || []).map(uuid);
+      const req = scanRequest(opts);
       step('requestDevice: selettore dei dispositivi');
       let d;
-      try { d = await BLE.requestDevice(req); } catch (e) {
+      try {
+        try { d = await BLE.requestDevice(req); } catch (e) {
+          // The extra Zwift filters must never cost anyone the list of devices: if the phone or the plugin refuses the filters
+          // themselves, the search runs again exactly as it did before they existed.
+          const refused = req.manufacturerData && /invalid|malformed|dataPrefix is required|scan failed to start/i.test(String(e?.message ?? e));
+          if (!refused) throw e;
+          step(`requestDevice: filtri rifiutati (${e?.message || e}), nuova ricerca senza i filtri Zwift in più`);
+          d = await BLE.requestDevice(scanRequest(opts, { zwiftExtras: false }));
+        }
+      } catch (e) {
         const err = normalizeError(e, 'NotFoundError');
         step(`requestDevice: ${err.name}: ${err.message}`);
         throw err;

@@ -289,7 +289,8 @@ trainer.addEventListener('connected', (e) => {
   const { name, ftms, protocol, features } = e.detail;
   $('connectHelp').hidden = true;
   const proto = protocol && protocol !== 'CP/CSC' ? protocol : ftms ? 'FTMS' : '';
-  setStatus('trainerStatus', `${name || t('home.trainer')}${proto ? ` · ${proto}` : ''}`, true);
+  // a trainer that only sends its numbers says so next to its name: nobody should wait for a resistance that will not change
+  setStatus('trainerStatus', `${name || t('home.trainer')}${proto ? ` · ${proto}` : ''}${trainer.controllable ? '' : ` · ${t('home.trainerDataOnly')}`}`, true);
   log(`Features: ERG ${features.power ? '✓' : '✗'} · Grade ${features.simulation ? '✓' : '✗'} · Resistance ${features.resistance ? '✓' : '✗'}`);
   if (!trainer.controllable) log('Trainer is read-only (no resistance control).');
   state.lastSent = null;

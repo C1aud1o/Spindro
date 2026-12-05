@@ -19,7 +19,12 @@ These were consulted from memory, not re-read line by line: anything marked “u
 
 ## What is implemented
 - One “Click” button in the app connects every model (name filter `Zwift*` or service `0xfc82`).
-- Model recognised from the BLE name (`Ride` → Zwift Ride, `Play` → Zwift Play, otherwise Click) and refined by the message type
+- **Android app**: Android scan filters cannot combine “this service” with “a name that starts with”, so there the search
+  (`scanRequest` in `js/native.js`) also accepts what the controllers advertise: the earlier Zwift service
+  `00000001-19ca-4651-86e5-fa29dcdd09d1` (firmware from before 2025) and Zwift's manufacturer data
+  (company `0x094A`; first payload byte = device type: 2 / 3 Play right / left, 7 / 8 Ride right / left, 9 Click, 0x0A / 0x0B
+  Click v2 right / left, as documented by the projects above). If a phone refuses those filters the search runs again without them.
+- Model recognised from the BLE name (`Ride` or `SF2` → Zwift Ride, `Play` → Zwift Play, otherwise Click) and refined by the message type
   (`0x37` = Click v1, `0x23` = Click v2 or Ride, `0x07` = Play). UI status: “Zwift Click / Zwift Play / Zwift Play ×2 / Zwift Ride”.
 - **Two Plays together**: after the first, tapping the button again offers the second. Each device has its own key state; `hold` and
   the combo are computed on the union.
@@ -52,5 +57,11 @@ Click menu. Roles can be changed from the key check or the debug page (“Use as
    it behaves as a two-key controller.
 4. **Left / right Play controller**: the two send the same fields, so the app cannot tell them apart and both get the same roles.
 5. Analog levers of the Play (fields 8–9) and the Ride's power-up keys: ignored.
-6. Android app (Capacitor): the `0xfc82` service filter and two simultaneous BLE connections were not tried.
+6. Android app (Capacitor): the scan filters above and two simultaneous BLE connections were **not tried on a real Play or Ride**. A user
+   reported that the two Ride controllers did not appear in “Add a device” with the `0xfc82` service filter alone (issue #1); the wider
+   search was written for that report and waits for confirmation.
 7. Long-press lengths (0.65 s / 0.8 s) and spatial navigation on a real controller.
+8. **Zwift Ride, which side to connect.** The open-source descriptions say all keys travel through the **left** controller over one
+   connection (the right one relays to it). The app lists both and does not choose for the person: unverified.
+9. **Zwift Ride with firmware 1.3 or later**: reported by the same projects to hide its Zwift service until it has been unlocked in Zwift.
+   Not handled.

@@ -97,7 +97,8 @@ test.describe('1 · prima volta, solo rullo', () => {
     await page.goto('/index.html');
     await expect(page.locator('#unsupported')).toBeVisible();
     await expect(page.locator('#unsupported')).toContainText('iPhone and iPad');
-    await expect(page.locator('#unsupported')).toContainText('Bluefy');
+    await expect(page.locator('#unsupported')).toContainText('Android phone');
+    await expect(page.locator('#unsupported')).not.toContainText('Bluefy');
     await page.click('#welcomeConnect');
     await expect(page.locator('#connectHelp')).toBeHidden(); // non si ripete il testo già in alto
     await ctx.close();

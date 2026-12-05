@@ -71,8 +71,11 @@ export function initDevicesUi({ hub, trainer, hrm, click, src, prefs, setPref, a
   const nextTryText = (at) => t('devices.nextTry', { s: Math.max(0, Math.ceil(((at || Date.now()) - Date.now()) / 1000)) });
   // Stato in una o due parole: Connesso (lime), Cerco… (grigio, pulsa), Serve un tocco (ambra).
   const simpleState = (e) => (e.state === 'connected' ? { cls: 'ok', text: t('devices.connected') } : e.state === 'tap' ? { cls: 'tap', text: t('devices.needsTap') } : { cls: 'search', text: t('devices.searching') });
+  // a trainer that accepts no command: said on its card, not only in the advanced options, or the person waits for a resistance that never changes
+  const dataOnly = (entry) => !!entry && entry.roles.includes('trainer') && trainer.device === entry.device && trainer.connected && !trainer.controllable;
   const card = (id, name, battery, roles, entry, st, canReconnect) => `<div class="dev-card" data-dev="${esc(id)}"><div class="dev-top"><b class="dev-name">${esc(name || t('devices.unnamed'))}</b>${battery != null ? `<span class="dev-bat" title="${esc(t('devices.battery'))}">${battery}%</span>` : ''}</div>
-      <div class="dev-sub"><span class="dev-type">${esc(typeOf(roles, entry))}</span><span class="dev-state ${st.cls}"><i class="dev-dot" aria-hidden="true"></i>${esc(st.text)}</span></div>
+      <div class="dev-sub"><span class="dev-type">${esc(typeOf(roles, entry))}</span><span class="dev-state ${st.cls}"><i class="dev-dot" aria-hidden="true"></i>${esc(st.text)}</span></div>${dataOnly(entry) ? `
+      <p class="fine dev-why">${esc(t('devices.why.trainerReadOnly'))}</p>` : ''}
       <div class="dev-actions">${canReconnect ? `<button class="ghost" data-reconnect="${esc(id)}"${hub.busy ? ' disabled' : ''}>${esc(t('devices.reconnect'))}</button>` : ''}<button class="ghost" data-forget="${esc(id)}">${esc(t('devices.forget'))}</button></div></div>`;
 
   // Il pannello si ridisegna ogni secondo: se il testo non cambia non si tocca il DOM (un tocco a metà non si perde).

@@ -97,7 +97,8 @@
   const ibd = new Char(0x2ad2, { notify: true });
   const cp = new Char(0x2ad9, { notify: true }, (bytes) => {
     state.controlLog.push(Array.from(bytes));
-    setTimeout(() => cp.push([0x80, bytes[0], 0x01]), 5); // risposta "OK"
+    // risposta "OK"; a test can make the trainer refuse: __fakeBle.cpResult = (op) => code (5 = control not permitted)
+    setTimeout(() => cp.push([0x80, bytes[0], window.__fakeBle.cpResult?.(bytes[0]) ?? 0x01]), 5);
   });
   const feature = new Char(0x2acc, {}, null, () => {
     // fitness machine features (u32) + target setting features (u32): resistenza (bit 2), potenza (bit 3), simulazione (bit 13)
@@ -107,6 +108,7 @@
   const powerRange = new Char(0x2ad8, {}, null, () => dv([...u16(0), ...u16(600), ...u16(1)]));
   const status = new Char(0x2ada, { notify: true });
   const ftms = new Service(FTMS, [feature, powerRange, ibd, cp, status]);
+  const ftmsDataOnly = new Service(FTMS, [feature, ibd]); // a trainer that sends its numbers and accepts no command
 
   function sendBikeData() {
     // flags 0x0044: velocità presente (bit 0 = 0), cadenza (bit 2), potenza (bit 6)
@@ -146,6 +148,7 @@
     if (kind === 'weird') return mk('fake-weird', 'Mystery Gadget', [weirdSvc]);
     if (kind === 'trainer-hr') { state.trainer = mk('fake-trainer-hr', 'Fake Combo Trainer', [ftms, hrSvc]); return state.trainer; }
     if (kind === 'hr2') return mk('fake-hr2', 'Fake HRM 2', [hrSvc]);
+    if (kind === 'trainer-ro') { state.trainer = mk('fake-trainer-ro', 'Old Smart Bike', [ftmsDataOnly]); if (!state.timer) state.timer = setInterval(() => { if (state.trainer?.gatt.connected) sendBikeData(); }, 250); return state.trainer; }
     if (kind === 'dumb') return mk('fake-dumb', 'Old Spin Bike', [cscSvc]);
     if (kind === 'click') { state.click = mk(window.__fakeBle.clickModel && window.__fakeBle.clickModel !== 'click' ? `fake-click-${window.__fakeBle.clickModel}` : 'fake-click', NAMES[window.__fakeBle.clickModel || 'click'], [zwift]); return state.click; }
     if (kind === 'hr') return mk('fake-hr', 'Fake HRM', [hrSvc]);
@@ -198,6 +201,8 @@
     pushCps(power, crank) {
       cpsChar.push([...u16(crank ? 0x20 : 0), ...u16(power & 0xffff), ...(crank ? [...u16(crank.revs), ...u16(crank.t)] : [])]);
     },
+    /** Fitness Machine Status from the trainer (0xff = control permission lost, 0x02 = stopped or paused by the user…). */
+    pushStatus(bytes) { status.push(bytes); },
     disconnectTrainer() { state.trainer?.gatt.disconnect(); },
     /** Fa cadere un dispositivo (kind come in `next`) come se si allontanasse o si spegnesse. */
     drop(kind) { make(kind).gatt.disconnect(); },
