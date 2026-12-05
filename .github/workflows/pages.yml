@@ -109,6 +109,8 @@ jobs:
       # role "Firebase Hosting Admin"). The hosting rules are the "hosting" block of firebase.json on main.
       - name: Deploy the same folder to Firebase Hosting
         if: vars.FIREBASE_PROJECT != ''
+        # while spindro.fit is still served by Pages, a failure here must not stop the Pages deploy: the step shows as failed, the job goes on
+        continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
