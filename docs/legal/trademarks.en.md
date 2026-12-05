@@ -1,6 +1,6 @@
 # Trademark notice
 
-*Last updated: 3 December 2026*
+*Last updated: 5 December 2026*
 
 **Zwift, Zwift Click, Zwift Play, Zwift Ride, Zwift Cog, MyWhoosh, Rouvy, Kinomap, TrainerDay, BreakAway, Garmin, ANT+, Strava, intervals.icu, Tacx, Wahoo, Van Rysel, Decathlon, YouTube, Google, Google Play, Android, Bluetooth and Meshy are trademarks of their respective owners.** The Bluetooth® word mark is owned by Bluetooth SIG, Inc.
 
@@ -12,7 +12,7 @@ Spindro's own name, icons and games are original. They do not copy the logos, ch
 
 ## How each name is used
 
-- **Zwift:** Spindro does not use Zwift's software, keys, images or logos. Support for the Zwift Click, Play and Ride remotes comes from open-source projects that describe their Bluetooth protocol for interoperability (see [Licences](licenses.en.md)); it works without any Zwift app. Spindro is not a Zwift product and is not connected to the Zwift service.
+- **Zwift:** Spindro does not use Zwift's software, keys, images or logos. Support for the Zwift Click, Play and Ride remotes comes from third-party projects that describe their Bluetooth protocol for interoperability (see [Licences](licenses.en.md)); it works without any Zwift app. Spindro is not a Zwift product and is not connected to the Zwift service.
 - **Garmin:** the optional watch bridge makes the phone look like a standard Bluetooth cycling sensor, and ride files use the public .FIT format. Spindro uses no Garmin SDK, code or logo.
 - **Strava:** Spindro uses the public Strava API to upload rides you choose to upload. It says "Works with Strava" in plain text, with a not-affiliated note, only to describe that it works with Strava, and uses no Strava logo or button artwork. It is not an official Strava app.
 - **YouTube:** videos are played by YouTube's own embedded player, unchanged and fully visible, subject to YouTube's terms. Spindro does not download or separate the audio.
@@ -24,6 +24,6 @@ Spindro's own name, icons and games are original. They do not copy the logos, ch
 
 ## The Spindro name and logo
 
-The licence covers the code, not the name. "Spindro" and the Spindro logo identify the official project: you can use the
-name to say truthfully that your work is based on or works with Spindro, but a modified or redistributed version must use
-its own name and logo and must not suggest that it is the official Spindro app or service.
+"Spindro" and the Spindro logo belong to the Spindro project and identify its official app and service. You can use the
+name to say truthfully that your product works with Spindro. You may not use the name or the logo in a way that suggests
+your product is the official Spindro app or service.

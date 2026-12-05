@@ -6,7 +6,7 @@ order: 3
 kind: guide
 image: home
 ---
-Du hast einen Smarttrainer und suchst eine kostenlose App dafür, ohne Abo und ohne Konto? Hier steht, was Spindro kann und wo Schluss ist. Die App verbindet sich per Bluetooth mit deinem Rollentrainer, steuert den Widerstand und zeichnet die Fahrt auf. Sie läuft im Browser (Chrome oder Edge) und als Android-App und kostet nichts: keine Monatsgebühr, keine Werbung, keine In-App-Käufe. Der Quellcode liegt offen auf GitHub, unter der Lizenz AGPL-3.0.
+Du hast einen Smarttrainer und suchst eine kostenlose App dafür, ohne Abo und ohne Konto? Hier steht, was Spindro kann und wo Schluss ist. Die App verbindet sich per Bluetooth mit deinem Rollentrainer, steuert den Widerstand und zeichnet die Fahrt auf. Sie läuft im Browser (Chrome oder Edge) und als Android-App und kostet nichts: keine Monatsgebühr, keine Werbung, keine In-App-Käufe.
 
 Viele suchen nach „Zwift-Alternative kostenlos“. Was das hier heißt, soll klar sein: Spindro übernimmt die Trainer-Hälfte der Aufgabe. Eine virtuelle Welt voller anderer Fahrer hat es nicht. [Der Vergleich mit Zwift, MyWhoosh und Rouvy](/de/compare/) stellt die Fakten nebeneinander, jeweils mit Quelle.
 
@@ -42,7 +42,7 @@ Ein Android-Handy mit Chrome oder der App, oder einen PC, Mac, Linux- oder Chrom
 
 ### Ist Spindro wirklich kostenlos?
 
-Ja. Es gibt kein Abo, keine Werbung und keine In-App-Käufe, und der Code ist Open Source.
+Ja. Es gibt kein Abo, keine Werbung und keine In-App-Käufe.
 
 ### Brauche ich ein Konto?
 

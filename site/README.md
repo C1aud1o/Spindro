@@ -11,7 +11,7 @@ node site/make-og.mjs            # immagine social site/assets/og.png (1200x630)
 
 | Cosa | Dove |
 |---|---|
-| Dominio, link GitHub / APK / Play Store, lingue previste | `config.json` (`siteUrl`, `apk`, `playStore`, `playStoreLive`, `langs`) |
+| Dominio, link APK / Play Store, lingue previste | `config.json` (`siteUrl`, `apk`, `playStore`, `playStoreLive`, `langs`) |
 | Testi di ogni lingua (home, compatibilità, confronto, blog, footer, SEO) e traduzioni dei file di dati | `i18n/<lingua>.json` |
 | Tabella rulli, controller e orologi | `data/compatibility.json` (stati: `verified`, `partial`, `expected`, `reported`), solo in inglese. Ogni riga ha un `id` stabile. `name` e `protocol` sono una stringa quando sono nomi di prodotto o di protocollo, uguali in ogni lingua, oppure `{ "en": … }` quando sono una descrizione da tradurre; `note` è sempre `{ "en": … }`. Le altre lingue traducono in `i18n/<lingua>.json`, sotto `data.compat.<id>` |
 | Numeri dell'app citati nei testi (allenamenti, piani, giochi, rapporti, lingue, megabyte salvati) | `data/facts.json`: nei testi `app.*` e `compare.*` e in `data/compare.json` si scrivono `{workouts}`, `{plans}`…; `tests/site.spec.mjs` li riconta dal codice dell'app e fallisce se non coincidono |
@@ -25,14 +25,14 @@ Il sito è in inglese (alla radice, la lingua di riferimento) e nelle lingue di 
 
 **Dove stanno le traduzioni.** Tutto ciò che è di una lingua sta in file di quella lingua, così due persone che lavorano a due lingue non toccano gli stessi file:
 
-- `i18n/<lingua>.json`: gli stessi testi di `i18n/en.json`, con le stesse chiavi e gli elenchi della stessa lunghezza, più `data` con le traduzioni dei file in `data/` (vedi la tabella sopra). `dev` è l'unica sezione facoltativa: senza, la pagina `/developers/` non esiste in quella lingua.
+- `i18n/<lingua>.json`: gli stessi testi di `i18n/en.json`, con le stesse chiavi e gli elenchi della stessa lunghezza, più `data` con le traduzioni dei file in `data/` (vedi la tabella sopra).
 - `blog/<slug>.<lingua>.md`: gli articoli tradotti. Stesso `date`, `order`, `kind` e `image` del file inglese; il titolo della sezione delle domande è quello di `blog.faqHeading` nei testi della lingua.
 - `docs/legal/<pagina>.<lingua>.md` (nella radice del repository): le pagine legali, oggi solo in inglese e in italiano.
 
 **Cosa succede a ciò che manca.**
 
 - Un **testo** che manca in `i18n/<lingua>.json` o in `data` ripiega sull'inglese: la build prosegue (serve mentre si traduce) e lo elenca in fondo, `tests/site.spec.mjs` fallisce. Una lingua il cui file esiste è dichiarata completa.
-- Una **pagina** che in una lingua non ha il suo testo non viene costruita in quella lingua: niente segnaposto e niente testo inglese sotto `/fr/`. Vale per gli articoli senza file `.md`, per le pagine legali senza documento, per `/developers/` senza `dev`, per blog e feed RSS se la lingua non ha articoli.
+- Una **pagina** che in una lingua non ha il suo testo non viene costruita in quella lingua: niente segnaposto e niente testo inglese sotto `/fr/`. Vale per gli articoli senza file `.md`, per le pagine legali senza documento, per blog e feed RSS se la lingua non ha articoli.
 - I **link** a una pagina che manca vanno alla versione inglese e lo dicono: nel menu e nel piè di pagina con la sigla «EN» (per i lettori di schermo «(in inglese)», testo `x.inEnglish`) e `hreflang="en"`; negli articoli, dove chi traduce scrive sempre il link nella propria lingua (`/fr/blog/virtual-gears-and-erg/`), la build lo porta alla pagina inglese e aggiunge «(en anglais)» dopo il link. Quando la pagina viene tradotta i link si aggiornano da soli. L'indice del blog elenca in fondo gli articoli che esistono solo in inglese, sotto `blog.onlyEnTitle`.
 - **hreflang**, `og:locale:alternate` e `sitemap.xml` elencano per ogni pagina solo le lingue in cui quella pagina esiste, più `x-default` verso l'inglese; la canonical è sempre l'indirizzo della pagina stessa. Il **menu delle lingue** (un `<details>` nella testata, senza JavaScript) ha tutte le lingue: porta alla stessa pagina se esiste in quella lingua, altrimenti alla home di quella lingua.
 - `llms.txt` ha una riga per lingua (home, compatibilità, confronto, articoli tradotti); `llms-full.txt` resta in inglese.

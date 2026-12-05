@@ -1,4 +1,4 @@
-Spindro trasforma il telefono in un'app da ciclismo gratuita e open source per il tuo rullo smart. Nessun abbonamento, nessun account obbligatorio. I tuoi dati restano sul dispositivo.
+Spindro trasforma il telefono in un'app da ciclismo gratuita per il tuo rullo smart. Nessun abbonamento, nessun account obbligatorio. I tuoi dati restano sul dispositivo.
 
 COLLEGA IL RULLO
 • Bluetooth con scelta automatica del protocollo: FTMS (il protocollo Bluetooth standard usato dalla maggior parte dei rulli smart recenti), Tacx FE-C su Bluetooth e Wahoo legacy (sperimentali: finora provati solo con un rullo simulato, non con rulli veri) oppure sola lettura Cycling Power / Speed & Cadence.
@@ -29,9 +29,6 @@ STORICO ED ESPORTAZIONE
 • Storico con minuti settimanali, record di potenza (5 s, 1, 5, 20 min), FTP stimata e grafico di ogni uscita. Scheda da condividere a fine uscita.
 • Avvio e pausa automatici, obiettivo settimanale, zone cardio, backup dei dati.
 • Coach vocale nella lingua dell'app: annuncia tratti, watt, ultimi secondi e salite in arrivo.
-
-OPEN SOURCE
-Il codice è pubblico con licenza AGPL-3.0.
 
 Consiglio: il rullo accetta una sola connessione Bluetooth alla volta, quindi chiudi le altre app di ciclismo.
 

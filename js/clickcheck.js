@@ -71,7 +71,7 @@ export function createClickCheck({ click, t, playing = () => false }) {
       'Roles (role = raw id):',
       ...ROLES.filter((r) => d.rows[r]).map((r) => `  ${r} = ${d.rows[r].map((id) => (id === d.learned[r] ? `${id} (learned)` : id)).join(', ')}`),
       `Unknown ids seen: ${d.unknown.join(', ') || 'none'}`,
-      'Only + (ride:12) and − (ride:8) of the Click v2 bitmask are verified on real hardware; every other name is from an open-source table.',
+      'Only + (ride:12) and − (ride:8) of the Click v2 bitmask are verified on real hardware; every other name comes from third-party projects.',
     ];
     return lines.join('\n');
   }

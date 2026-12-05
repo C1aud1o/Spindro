@@ -6,7 +6,7 @@ order: 3
 kind: guide
 image: home
 ---
-Si tu as un home trainer connecté et que tu cherches une application gratuite pour l'utiliser, sans abonnement et sans compte, voici ce que fait Spindro et où il s'arrête. Il se connecte à ton home trainer en Bluetooth, pilote la résistance et enregistre la sortie. Il tourne dans le navigateur (Chrome ou Edge) et en application Android, et il ne coûte rien : pas de mensualité, pas de publicité, pas d'achats intégrés. Le code source est ouvert sur GitHub, sous licence AGPL-3.0.
+Si tu as un home trainer connecté et que tu cherches une application gratuite pour l'utiliser, sans abonnement et sans compte, voici ce que fait Spindro et où il s'arrête. Il se connecte à ton home trainer en Bluetooth, pilote la résistance et enregistre la sortie. Il tourne dans le navigateur (Chrome ou Edge) et en application Android, et il ne coûte rien : pas de mensualité, pas de publicité, pas d'achats intégrés.
 
 Beaucoup cherchent une « alternative gratuite à Zwift ». Soyons clairs sur ce que ça veut dire ici : Spindro fait la moitié home trainer du travail. Il n'a pas de monde virtuel rempli d'autres cyclistes. [Le comparatif avec Zwift, MyWhoosh et Rouvy](/fr/compare/) met les faits côte à côte, chacun avec sa source.
 
@@ -42,7 +42,7 @@ Un téléphone Android avec Chrome ou l'application, ou un ordinateur PC, Mac, L
 
 ### Spindro est-il vraiment gratuit ?
 
-Oui. Il n'y a ni abonnement, ni publicité, ni achat intégré, et le code est open source.
+Oui. Il n'y a ni abonnement, ni publicité, ni achat intégré.
 
 ### Faut-il un compte ?
 

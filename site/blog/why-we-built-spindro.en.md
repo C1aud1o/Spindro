@@ -35,14 +35,12 @@ We would rather say this plainly than have you find out on a cold Tuesday evenin
 
 Spindro is a static web app: plain JavaScript files, no bundler, no server of our own that your rides pass through. The Android app is the same code in a Capacitor shell. Your rides, records and settings stay on your device; there is no account to create. Data leaves the device only if you choose to use Strava, play a YouTube video or export a file. This website counts visits anonymously, without cookies, and the app asks before it counts anything.
 
-The code is public under the AGPL-3.0 licence, which means it stays public, including in anyone's modified version.
-
 ## About subscriptions
 
 The best-known indoor-cycling platforms are paid subscriptions. That is a legitimate way to fund a large service with live worlds and servers. It is also not what everyone wants to pay for when they own the trainer and want to follow a workout. Spindro is a different trade: less spectacle, no recurring bill. [The comparison with Zwift, MyWhoosh and Rouvy](/compare/) puts the facts side by side, with their sources. Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel and the other names we mention are trademarks of their owners, and we are not affiliated with them.
 
 ## Help us make the table honest
 
-The most useful thing you can do is ride it and tell us. If you try your trainer, open the app's "Report your trainer" option or an issue on GitHub with the model, what worked and what did not. Every report turns a "should work" in our table into something real. If you can write code, there is [a page about building a game](/developers/) too.
+The most useful thing you can do is ride it and tell us. If you try your trainer, open the app's "Report your trainer" option and tell us the model, what worked and what did not. Every report turns a "should work" in our table into something real.
 
 Open the web app, connect the trainer, ride. It takes about a minute.

@@ -36,7 +36,7 @@ El ERG es la página de datos `0x31`, en unidades de 0,25 W. La pendiente es la 
 
 ## Wahoo legacy
 
-Los KICKR, KICKR SNAP y KICKR CORE con firmware anterior a FTMS (aproximadamente, antes de 2020) reciben órdenes en una característica propietaria dentro del servicio estándar Cycling Power. Potencia y cadencia llegan como Cycling Power Measurement normal (`0x2A63`). No hay documentación pública oficial: los formatos vienen de código abierto.
+Los KICKR, KICKR SNAP y KICKR CORE con firmware anterior a FTMS (aproximadamente, antes de 2020) reciben órdenes en una característica propietaria dentro del servicio estándar Cycling Power. Potencia y cadencia llegan como Cycling Power Measurement normal (`0x2A63`). No hay documentación pública oficial: los formatos vienen de proyectos de terceros.
 
 La app desbloquea el control con `0x20 0xEE 0xFC`. El ERG es `0x42` más los vatios. La pendiente es `0x43` (peso, resistencia a la rodadura, coeficiente de viento) y después `0x46` con la pendiente. El rodillo responde `0x01` más el opcode; algunos firmware no responden.
 

@@ -3,7 +3,7 @@
 // Se è vuoto, l'app usa la modalità "personale" (ognuno inserisce la propria app Strava).
 export const STRAVA_PROXY = '';
 
-// ---- Monitoraggio (D1). Vuoti = spento: i fork e le build locali non inviano nulla. ----
+// ---- Monitoraggio (D1). Vuoti = spento: le build locali non inviano nulla. ----
 // Anche per Sentry/GoatCounter con un altro host: aggiorna la Content-Security-Policy di index.html (script-src, connect-src, img-src).
 // Sentry (errori JavaScript), regione UE: il DSN termina con ".de.sentry.io". Esempio: 'https://chiave@o123.ingest.de.sentry.io/456'
 // Il DSN è pubblico per natura (compare in ogni app che usa Sentry), non è un segreto.
@@ -13,11 +13,11 @@ export const GOATCOUNTER_URL = 'https://c1laud1o.goatcounter.com/count';
 
 // ---- Segnalazioni. ----
 // Indirizzo a cui vanno "Segnala un problema", "Segnala il tuo rullo" e "Segnala questo dispositivo": l'app apre il programma di posta
-// della persona con il messaggio già compilato (mailto:), niente passa da un server. Vuoto = come prima, una issue GitHub precompilata (fork).
+// della persona con il messaggio già compilato (mailto:), niente passa da un server. Vuoto = i pulsanti di segnalazione non si mostrano.
 export const REPORT_EMAIL = 'report@spindro.fit';
 
 // ---- Account facoltativo (E3/E4, docs/account-architettura.md). ----
-// FIREBASE_CONFIG = null → nessun login, nessuna richiesta di rete verso Google: è il comportamento di fork e build foss.
+// FIREBASE_CONFIG = null → nessun login, nessuna richiesta di rete verso Google: è il comportamento della build foss.
 // ATTENZIONE: la Content-Security-Policy di index.html non ammette i siti di Firebase/Google. Prima di attivare l'account aggiungi
 // a script-src e connect-src gli host che servono (gstatic.com/firebasejs, *.googleapis.com, il dominio Cloud Functions, reCAPTCHA).
 // Per attivarlo incolla qui l'oggetto `firebaseConfig` dell'app web (valori pubblici).
@@ -36,6 +36,6 @@ export const FIREBASE_REGION = 'europe-west1';
 export const SITE_URL = 'https://spindro.fit';
 export const TERMS_URL = `${SITE_URL}/terms/`;
 export const PRIVACY_URL = `${SITE_URL}/privacy/`;
-export const TERMS_VERSION = '2026-11';
+export const TERMS_VERSION = '2026-12';
 export const PRIVACY_VERSION = '2026-11';
 export const HR_CONSENT_VERSION = '2026-11';

@@ -30,6 +30,21 @@ git push origin origin/beta:main     # fails unless it is a fast-forward: that i
 `pages.yml` checks out `main` and `beta` side by side, builds each from its own code and publishes one Pages artifact
 (`/` + `/app/` from main, `/beta/` from beta). If `beta` does not exist, only production is published.
 
+## What is published
+
+- **Minified code.** `scripts/copy-web.mjs` minifies every module of `js/` in the published copy (`MINIFY=1` in the Pages and
+  Android workflows): same file names and paths, so `sw.js` and the imports do not change. The sources in the repository stay
+  as they are, and the tests run on them; `tests/pwa.spec.mjs` builds the minified copy and rides it.
+- **Downloads.** The APK and `spindro-remote.zip` are copied from the releases into `/app/` and `/beta/`: the site never links
+  to GitHub.
+
+## Firebase Hosting
+
+`pages.yml` can deploy the same folder to Firebase Hosting (the `hosting` block of `firebase.json`: same paths, same cache
+time as Pages, redirects for removed pages). The step runs once the repository has the variable `FIREBASE_PROJECT` and the
+secret `FIREBASE_SERVICE_ACCOUNT`. Order of the move: deploy to Firebase next to Pages, compare `<project>.web.app` with
+spindro.fit, connect the domain in the Firebase console, then remove the Pages steps and make the repository private.
+
 ## How beta stays separate from production
 
 - **Web storage.** `/app/` and `/beta/` share the origin `spindro.fit`, so beta replaces `window.localStorage` with a view on

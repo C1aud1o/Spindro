@@ -8,7 +8,7 @@ export const PROTOCOL = 1;
 export const COMMANDS = ['playPause', 'seekBack', 'seekFwd', 'volumeUp', 'volumeDown', 'mute', 'next', 'prev', 'skip', 'fullscreen',
   'scrollUp', 'scrollDown', 'focusNext', 'focusPrev', 'focusUp', 'focusDown', 'focusLeft', 'focusRight', 'activate', 'back',
   'nextTab', 'prevTab', 'focusSpindro', 'focusTarget'];
-export const GUIDE_URL = 'https://github.com/C1aud1o/Spindro/blob/main/docs/extension.md';
+export const GUIDE_URL = 'https://spindro.fit/blog/spindro-remote-extension/'; // guida pubblicata sul sito (site/blog/spindro-remote-extension.*.md)
 const TIMEOUT = 4000;
 
 /**

@@ -6,7 +6,7 @@ order: 4
 kind: guide
 image: devices
 ---
-Der Van Rysel D100 ist der Smarttrainer von Decathlon. Viele, die einen haben, suchen dafür eine App, die ohne Zwift und ohne Abo auskommt. Spindro ist eine kostenlose Open-Source-App für genau diesen Rollentrainer: Es ist der, den wir an echter Hardware getestet haben. Diese Seite sagt, was wir geprüft haben, wie du ihn verbindest und was der D100 als Einziges anders macht.
+Der Van Rysel D100 ist der Smarttrainer von Decathlon. Viele, die einen haben, suchen dafür eine App, die ohne Zwift und ohne Abo auskommt. Spindro ist eine kostenlose App für genau diesen Rollentrainer: Es ist der, den wir an echter Hardware getestet haben. Diese Seite sagt, was wir geprüft haben, wie du ihn verbindest und was der D100 als Einziges anders macht.
 
 ![Das Fenster „Geräte“ mit einem verbundenen Van Rysel D100.](shot:devices)
 

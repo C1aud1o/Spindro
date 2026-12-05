@@ -1,4 +1,4 @@
-Spindro turns your phone into a free, open-source cycling app for your smart trainer. No subscription. No account needed. Your data stays on your device.
+Spindro turns your phone into a free cycling app for your smart trainer. No subscription. No account needed. Your data stays on your device.
 
 CONNECT YOUR TRAINER
 • Bluetooth with automatic protocol choice: FTMS (the standard Bluetooth protocol most recent smart trainers use), Tacx FE-C over Bluetooth and Wahoo legacy (experimental: so far tested only against a simulated trainer, not on real hardware), or read-only Cycling Power / Speed & Cadence.
@@ -28,9 +28,6 @@ HISTORY AND EXPORT
 • Records every ride as a .FIT file you can import into Garmin Connect, Strava and other services.
 • History with weekly minutes, power records (5 s, 1, 5, 20 min), estimated FTP and a chart for every ride. Share card at the end of the ride.
 • Auto-start and pause, weekly goal, heart-rate zones, data backup.
-
-OPEN SOURCE
-The full source code is public under the AGPL-3.0 licence.
 
 Tip: your trainer accepts one Bluetooth connection at a time, so close other cycling apps first.
 

@@ -4,7 +4,7 @@
 
 > **BOZZA da far rivedere** (vedi `docs/legal/README.md`) prima della pubblicazione.
 
-Spindro è un'app gratuita e open source per rulli smart. Funziona nel browser e come app Android.
+Spindro è un'app gratuita per rulli smart. Funziona nel browser e come app Android.
 
 Questa informativa spiega quali dati tratta Spindro, perché, per quanto tempo e quali diritti hai. Vale per l'app e per il sito di Spindro.
 
@@ -228,7 +228,7 @@ Usiamo connessioni cifrate (HTTPS). Le regole del database permettono a ogni ute
 
 ## 13. Modifiche
 
-Se cambiamo questa informativa, aggiorniamo la data in alto. Per le modifiche importanti ti avvisiamo nell'app o sul sito. Le versioni precedenti sono nella cronologia pubblica del repository del progetto.
+Se cambiamo questa informativa, aggiorniamo la data in alto. Per le modifiche importanti ti avvisiamo nell'app o sul sito.
 
 ## 14. Contatti
 

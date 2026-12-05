@@ -6,7 +6,7 @@ order: 4
 kind: guide
 image: devices
 ---
-Le Van Rysel D100 est le home trainer connecté vendu par Decathlon, et beaucoup de ses propriétaires cherchent une application pour l'utiliser sans Zwift et sans abonnement. Spindro est une application gratuite et open source faite pour ce home trainer : c'est celui que nous avons testé sur le vrai matériel. Cette page dit ce que nous avons vérifié, comment le connecter, et la seule chose que le D100 fait autrement.
+Le Van Rysel D100 est le home trainer connecté vendu par Decathlon, et beaucoup de ses propriétaires cherchent une application pour l'utiliser sans Zwift et sans abonnement. Spindro est une application gratuite faite pour ce home trainer : c'est celui que nous avons testé sur le vrai matériel. Cette page dit ce que nous avons vérifié, comment le connecter, et la seule chose que le D100 fait autrement.
 
 ![La fenêtre Appareils avec un Van Rysel D100 connecté.](shot:devices)
 

@@ -1,12 +1,12 @@
 # Licenze e crediti
 
-*Ultimo aggiornamento: 15 novembre 2026*
+*Ultimo aggiornamento: 5 dicembre 2026*
 
-Spindro si basa sul lavoro di altri. Questa pagina elenca ciò che è nel repository o caricato dall'app, con la licenza. È stata controllata sui file del repository (`package.json`, `vendor/`, `assets/`, `site/assets/fonts/`, `android/`, `index.html`). I testi completi delle licenze richiesti dalle licenze stesse sono in [`THIRD-PARTY-NOTICES.md`](https://github.com/C1aud1o/Spindro/blob/main/THIRD-PARTY-NOTICES.md) nella radice del repository.
+Spindro si basa sul lavoro di altri. Questa pagina elenca i componenti di terzi che sono nell'app o che l'app carica, ciascuno con la sua licenza. È stata controllata sui file del progetto (`package.json`, `vendor/`, `assets/`, `site/assets/fonts/`, `android/`, `index.html`). I testi completi delle licenze richiesti dalle licenze stesse sono nelle [note sui componenti di terzi](https://spindro.fit/third-party-notices.txt), in inglese.
 
-## Licenza di Spindro
+## Spindro
 
-Il codice di Spindro è rilasciato con licenza **GNU AGPL-3.0**. Il testo completo è nel file `LICENSE` del repository: https://github.com/C1aud1o/Spindro. Il copyright appartiene ai contributori di Spindro.
+Il codice, i testi, la grafica e i giochi di Spindro: © Spindro. Tutti i diritti riservati. Vedi i [Termini d'uso](terms.it.md).
 
 ## Librerie incluse nell'app
 
@@ -18,7 +18,7 @@ Il codice di Spindro è rilasciato con licenza **GNU AGPL-3.0**. Il testo comple
 | **@capacitor/android** (Drifty Co.) | 7.6.10 | MIT | il guscio Android |
 | **@capacitor/local-notifications** (Ionic) | 7.0.7 | MIT | notifiche locali dell'app Android |
 | **@capacitor-community/bluetooth-le** | 7.3.2 | MIT | Bluetooth dell'app Android |
-| **Spindro Remote** (codice proprio, questo progetto) | 0.1 | AGPL-3.0 | estensione facoltativa per Chrome/Edge in `extension/`: nessun codice di terzi, nessuna libreria inclusa; le icone della barra sono generate da `icons/icon.svg` |
+| **Spindro Remote** (codice proprio, questo progetto) | 0.1 | © Spindro. Tutti i diritti riservati. | estensione facoltativa per Chrome/Edge in `extension/`: nessun codice di terzi, nessuna libreria inclusa; le icone della barra sono generate da `icons/icon.svg` |
 
 Solo per costruire e collaudare (non fanno parte di ciò che installi): **@capacitor/cli** (MIT), **Playwright** (Apache 2.0) e **axe-core** (MPL-2.0, controlli di accessibilità).
 
@@ -60,12 +60,12 @@ I modelli in `assets/3d/meshy/` (edifici, veicoli, personaggi e scenari) sono st
 
 ## Altre risorse
 
-- **Icone e interfaccia** (`icons/`, `css/`): opere originali del progetto, stessa licenza del codice.
+- **Icone e interfaccia** (`icons/`, `css/`): opere originali del progetto, © Spindro.
 - **Icona dell'app e grafiche degli store** (`icons/`, `store/`, icone di avvio e splash di Android, `site/assets/favicon.svg`): opere originali realizzate per il progetto, ridisegnate da `scripts/icons.mjs` a partire da `icons/icon.svg`.
 - **Giochi**: originali. Non usano nomi o personaggi di altri giochi.
 - **File FIT**: il codice che li scrive (`js/fit.js`) è stato scritto dalla specifica pubblica del formato di file di Garmin. Non include l'SDK di Garmin.
 - **Protocolli dei rulli**: Tacx FE-C su Bluetooth (`js/trainers/fec.js`) segue il documento pubblico Tacx "FE-C over BLE" e il profilo ANT+ FE-C; il protocollo Wahoo legacy (`js/trainers/wahoo.js`) è stato confrontato con i progetti open source GoldenCheetah (AGPL-3.0), SwiftySensors e incyclist. Sono stati usati solo fatti di protocollo (identificatori, formato dei messaggi); il codice è di Spindro.
-- **Zwift Click, Play e Ride**: il supporto (`js/click.js`) nasce dalla ricostruzione open source del protocollo Bluetooth, fatta a fini di interoperabilità: ajchellew/zwiftplay, SwiftControl e qdomyos-zwift (AGPL-3.0). **Non è incluso alcun codice, chiave o immagine di Zwift** e Spindro non si collega al servizio Zwift. Dettagli e punti aperti: `docs/zwift-controller.md`.
+- **Zwift Click, Play e Ride**: il supporto (`js/click.js`) nasce dalla ricostruzione open source del protocollo Bluetooth, fatta a fini di interoperabilità: ajchellew/zwiftplay, SwiftControl e qdomyos-zwift (GPL-3.0). **Non è incluso alcun codice, chiave o immagine di Zwift** e Spindro non si collega al servizio Zwift.
 - **Effetti sonori**: i suoni dei giochi sono generati dal codice; gli unici file audio sono i jingle di Kenney qui sopra.
 
 ## Servizi esterni

@@ -51,21 +51,7 @@
       <h2>{{ownTitle}}</h2>
       <p class="zero" aria-label="{{home.ownBig}} {{home.ownUnit}}"><b>{{home.ownBig}}</b><span>{{home.ownUnit}}</span></p>
     </div>
-    <div>
-      <ul class="pledge">{{{ownPoints}}}</ul>
-      <div class="btns"><a class="btn primary" href="{{github}}" rel="noopener">{{home.ownBtn}}</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="dev" id="build">
-  <div class="wrap dev-grid">
-    <div>
-      <h2>{{home.devTitle}}</h2>
-      <p class="lead">{{home.devLead}}</p>
-      <div class="btns"><a class="btn primary" href="{{devUrl}}"{{{devLang}}}>{{home.devBtn}}{{{devMark}}}</a></div>
-    </div>
-    <ul class="pledge">{{{devPoints}}}</ul>
+    <ul class="pledge">{{{ownPoints}}}</ul>
   </div>
 </section>
 
@@ -74,7 +60,7 @@
     <div>
       <h2>{{home.compatTitle}}</h2>
       <p class="lead">{{home.compatLead}}</p>
-      <div class="btns"><a class="btn" href="{{compatUrl}}">{{home.compatBtn}}</a><a class="btn ghost" href="{{issues}}" rel="noopener">{{home.compatReport}}</a></div>
+      <div class="btns"><a class="btn" href="{{compatUrl}}">{{home.compatBtn}}</a><a class="btn ghost" href="{{compatUrl}}#confirm">{{home.compatReport}}</a></div>
     </div>
     <table class="mini"><tbody>{{{compatRows}}}</tbody></table>
   </div>

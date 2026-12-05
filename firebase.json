@@ -1,4 +1,43 @@
 {
+  "hosting": {
+    "public": "pub",
+    "ignore": [
+      "**/.*",
+      "CNAME"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=600"
+          }
+        ]
+      },
+      {
+        "source": "**/*.apk",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/vnd.android.package-archive"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/developers{,/**}",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/it/developers{,/**}",
+        "destination": "/it/",
+        "type": 301
+      }
+    ]
+  },
   "firestore": {
     "database": "(default)",
     "rules": "firebase/firestore.rules",

@@ -4,7 +4,7 @@
 
 > **DRAFT to be reviewed** (see `docs/legal/README.md`) before publication.
 
-Spindro is a free, open source app for smart trainers. It runs in the browser and as an Android app.
+Spindro is a free app for smart trainers. It runs in the browser and as an Android app.
 
 This policy explains what data Spindro processes, why, for how long, and what rights you have. It covers the app and the Spindro website.
 
@@ -228,7 +228,7 @@ We use encrypted connections (HTTPS). The database rules let each user read and 
 
 ## 13. Changes
 
-If we change this policy, we update the date at the top. For important changes we notify you in the app or on the site. Earlier versions are in the public history of the project's repository.
+If we change this policy, we update the date at the top. For important changes we notify you in the app or on the site.
 
 ## 14. Contact
 

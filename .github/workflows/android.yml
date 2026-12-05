@@ -45,6 +45,7 @@ jobs:
       - run: npm run build:web && npx cap sync android
         env:
           VERSION_CODE: ${{ github.run_number }}
+          MINIFY: '1'   # the code inside the APK is minified, like the web app
       # the browser extension "Spindro Remote" (extension/, docs/extension.md) travels next to the APK: same release, stable download URL
       - name: Build the Spindro Remote extension zip
         run: npm run ext:zip

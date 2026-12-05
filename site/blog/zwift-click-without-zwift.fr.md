@@ -6,13 +6,13 @@ order: 5
 kind: guide
 image: keycheck
 ---
-Un Zwift Click est une petite manette Bluetooth avec des touches + et −. Tu peux l'utiliser sans Zwift, pour changer de vitesse et comme télécommande dans Spindro, une application gratuite et open source pour home trainer connecté. Elle fonctionne sans compte Zwift, sans l'application Zwift et sans aucune connexion aux serveurs de Zwift. C'est vrai aussi, en théorie, pour le Zwift Play et le Zwift Ride. Cette page dit ce que nous avons réellement testé, c'est-à-dire moins que la manette entière.
+Un Zwift Click est une petite manette Bluetooth avec des touches + et −. Tu peux l'utiliser sans Zwift, pour changer de vitesse et comme télécommande dans Spindro, une application gratuite pour home trainer connecté. Elle fonctionne sans compte Zwift, sans l'application Zwift et sans aucune connexion aux serveurs de Zwift. C'est vrai aussi, en théorie, pour le Zwift Play et le Zwift Ride. Cette page dit ce que nous avons réellement testé, c'est-à-dire moins que la manette entière.
 
 ![La vérification des touches : elle montre quelle touche l'application reçoit d'un Zwift Click.](shot:keycheck)
 
 ## Ce que nous avons testé sur du vrai matériel
 
-Seules les **touches + et − d'un Click v2** ont été utilisées sur un vrai appareil, un Click livré avec un Van Rysel D100. Elles fonctionnent. Les flèches et les touches A, B, Y et Z suivent des tables open source et ne sont pas confirmées. Le Zwift Play et le Zwift Ride ont été écrits à partir de projets open source et testés uniquement avec des appareils simulés.
+Seules les **touches + et − d'un Click v2** ont été utilisées sur un vrai appareil, un Click livré avec un Van Rysel D100. Elles fonctionnent. Les flèches et les touches A, B, Y et Z suivent des tables de projets tiers et ne sont pas confirmées. Le Zwift Play et le Zwift Ride ont été écrits à partir de projets tiers et testés uniquement avec des appareils simulés.
 
 Donc : utilise les touches + et − en confiance, et considère tout le reste comme « devrait fonctionner, à vérifier ».
 
@@ -40,7 +40,7 @@ Comme la plupart des touches ne sont pas confirmées, Spindro intègre une **vé
 - **Play gauche et droit.** Les deux manettes Play envoient les mêmes champs : l'application ne peut pas les distinguer et leur donne les mêmes rôles.
 - **Les noms appartiennent à Zwift.** Zwift, Click, Play et Ride sont des marques de leurs propriétaires. Spindro n'est pas affilié à Zwift, n'utilise aucun code de Zwift et ne parle qu'à la manette, en Bluetooth.
 
-La prise en charge de ces manettes vient de travaux open source sur le protocole Bluetooth, utilisés pour que du matériel qui t'appartient fonctionne avec une application gratuite.
+La prise en charge de ces manettes vient de travaux de tiers sur le protocole Bluetooth, utilisés pour que du matériel qui t'appartient fonctionne avec une application gratuite.
 
 ## Questions
 

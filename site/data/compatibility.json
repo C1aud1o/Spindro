@@ -128,7 +128,7 @@
       "protocol": "Zwift BLE",
       "status": "partial",
       "note": {
-        "en": "Only the + and − keys were used on real hardware (a Click that came with a Van Rysel D100). The arrows and A/B/Y/Z follow open-source tables and are not confirmed: the key check in the app lets you verify and map them."
+        "en": "Only the + and − keys were used on real hardware (a Click that came with a Van Rysel D100). The arrows and A/B/Y/Z follow tables from third-party projects and are not confirmed: the key check in the app lets you verify and map them."
       }
     },
     {
@@ -138,7 +138,7 @@
       "protocol": "Zwift BLE",
       "status": "expected",
       "note": {
-        "en": "Experimental. Written from open-source projects and tested only against simulated devices. Some firmware versions encrypt the buttons, which is not implemented; use the on-screen buttons if nothing happens."
+        "en": "Experimental. Written from third-party projects and tested only against simulated devices. Some firmware versions encrypt the buttons, which is not implemented; use the on-screen buttons if nothing happens."
       }
     },
     {

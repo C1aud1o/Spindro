@@ -36,7 +36,7 @@ ERG is data page `0x31`, in units of 0.25 W. Slope is page `0x33`, grade in unit
 
 ## Wahoo legacy
 
-KICKR, KICKR SNAP and KICKR CORE trainers with firmware from before FTMS (roughly before 2020) take commands on a proprietary characteristic inside the standard Cycling Power service. Power and cadence arrive as ordinary Cycling Power Measurement (`0x2A63`). There is no official public documentation: the formats come from open-source code.
+KICKR, KICKR SNAP and KICKR CORE trainers with firmware from before FTMS (roughly before 2020) take commands on a proprietary characteristic inside the standard Cycling Power service. Power and cadence arrive as ordinary Cycling Power Measurement (`0x2A63`). There is no official public documentation: the formats come from third-party projects.
 
 The app unlocks control with `0x20 0xEE 0xFC`. ERG is `0x42` plus the watts. Slope is `0x43` (weight, rolling resistance, wind coefficient), then `0x46` with the grade. The trainer answers `0x01` plus the opcode; some firmware skips the answer.
 

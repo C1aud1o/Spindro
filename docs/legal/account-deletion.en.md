@@ -14,6 +14,6 @@ Spindro keeps your data on your device. The account is optional: if you don't cr
 
 Rides already uploaded to Strava are managed in Strava (you can also revoke access in your Strava settings).
 
-If a Spindro trainer report on GitHub contains something you want removed, contact GitHub or ask in the issue: https://github.com/C1aud1o/Spindro/issues
+If a report you sent us by e-mail contains something you want removed, write to report@spindro.fit.
 
 See also the [Privacy Policy](privacy.en.md).

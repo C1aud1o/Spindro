@@ -1,6 +1,6 @@
 ---
 title: Games that are workouts
-description: Spindro's six games follow a few design rules so that playing is training: sessions in percent of FTP, three levels, something to do every few seconds. And an invitation to build one.
+description: Spindro's six games follow a few design rules so that playing is training: sessions in percent of FTP, three levels, something to do every few seconds.
 date: 2026-11-15
 order: 3
 image: game-racer
@@ -52,7 +52,3 @@ Breakaway is a timed stage with a breakaway, a sprint and a climb that loads you
 Our rules say a game is not finished because it looks good. It has to be checked with a bot at four power levels, 0.6, 0.8, 1.0 and 1.2 times FTP, over a five-minute session at normal level, recording the stars earned, the time to the first event, the longest gap with no event and the events per minute. The expected result is one star at 0.6 times FTP and three at 1.2 times. The rules also ask for frame strips of real play, looked at by a person, to catch visual defects: objects popping in near the camera, models passing through each other, flicker.
 
 All of this uses simulated trainers. We cannot tell you how a game runs on your phone, and the visuals depend on its graphics.
-
-## Build one
-
-The games are small JavaScript modules on a shared kit that provides the menu, results, HUD, cyclist, environment and quality settings. If you have an idea for a game that works as a workout, the [Build a game page](/developers/) shows the three steps: copy the template game, add one registry entry, add your strings. The guide takes about 15 minutes from a fresh clone to your game on screen, and a bot plays it at four power levels and tells you which rule it breaks. We would like to see yours.

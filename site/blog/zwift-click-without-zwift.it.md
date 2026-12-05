@@ -6,13 +6,13 @@ order: 5
 kind: guide
 image: keycheck
 ---
-Lo Zwift Click è un piccolo controller Bluetooth con i tasti + e −. Si può usare senza Zwift, come cambio e telecomando per Spindro, un'app gratuita e open source di indoor cycling. Funziona senza account Zwift, senza l'app Zwift e senza alcuna connessione ai server di Zwift. In teoria lo stesso vale per Zwift Play e Zwift Ride. Questa pagina dice cosa abbiamo davvero provato, che è meno dell'intero controller.
+Lo Zwift Click è un piccolo controller Bluetooth con i tasti + e −. Si può usare senza Zwift, come cambio e telecomando per Spindro, un'app gratuita di indoor cycling. Funziona senza account Zwift, senza l'app Zwift e senza alcuna connessione ai server di Zwift. In teoria lo stesso vale per Zwift Play e Zwift Ride. Questa pagina dice cosa abbiamo davvero provato, che è meno dell'intero controller.
 
 ![La verifica tasti: mostra quale tasto riceve l'app da uno Zwift Click.](shot:keycheck)
 
 ## Cosa abbiamo provato su hardware vero
 
-Solo i **tasti + e − di un Click v2** sono stati usati su un dispositivo vero, un Click arrivato con un Van Rysel D100. Funzionano. Le frecce e i tasti A, B, Y e Z seguono tabelle open source e non sono confermati. Zwift Play e Zwift Ride sono stati scritti a partire da progetti open source e provati solo con dispositivi simulati.
+Solo i **tasti + e − di un Click v2** sono stati usati su un dispositivo vero, un Click arrivato con un Van Rysel D100. Funzionano. Le frecce e i tasti A, B, Y e Z seguono tabelle di progetti di terze parti e non sono confermati. Zwift Play e Zwift Ride sono stati scritti a partire da progetti di terze parti e provati solo con dispositivi simulati.
 
 Quindi: usa i tasti + e − con fiducia, considera tutto il resto «dovrebbe funzionare, ma controlla».
 
@@ -40,7 +40,7 @@ Poiché la maggior parte dei tasti non è confermata, Spindro include una **veri
 - **Play sinistro e destro.** I due controller Play inviano gli stessi campi, quindi l'app non li distingue e dà a entrambi gli stessi ruoli.
 - **I nomi sono di Zwift.** Zwift, Click, Play e Ride sono marchi dei rispettivi proprietari. Spindro non è affiliato a Zwift, non usa codice Zwift e parla con il controller solo via Bluetooth.
 
-Il supporto a questi controller nasce da lavoro open source sul protocollo Bluetooth, usato perché l'hardware che possiedi funzioni con un'app gratuita.
+Il supporto a questi controller nasce dal lavoro di terze parti sul protocollo Bluetooth, usato perché l'hardware che possiedi funzioni con un'app gratuita.
 
 ## Domande
 

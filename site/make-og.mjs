@@ -32,7 +32,7 @@ h1 mark{background:#d9ff3d;color:#131311;padding:0 14px;margin-left:-14px;box-de
 <img class="ic" src="${b64('../icons/icon.svg', 'image/svg+xml')}">
 <div class="wm">Spin<b>dro</b></div>
 <h1>Your trainer.<br><mark>No subscription.</mark></h1>
-<div class="k">Free · Open source</div>
+<div class="k">Indoor cycling app · free</div>
 <div class="phone b"><img src="${b64('assets/shots/home-en.webp', 'image/webp')}"></div>
 <div class="phone"><img src="${b64('assets/shots/game-racer-en.webp', 'image/webp')}"></div>
 <div class="st"><b>0 €</b><span>per month</span></div>`;

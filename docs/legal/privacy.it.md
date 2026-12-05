@@ -2,7 +2,7 @@
 
 *Ultimo aggiornamento: 28 novembre 2026*
 
-Spindro è un'app gratuita e open source per rulli smart. Funziona nel browser e come app Android. È curata dal progetto Spindro, un progetto open source curato da volontari.
+Spindro è un'app gratuita per rulli smart. Funziona nel browser e come app Android. È curata dal progetto Spindro.
 
 ## In breve
 
@@ -48,7 +48,7 @@ L'app Android può anche ricevere un link condiviso da un'altra app (per esempio
 ## Finestra mini e l'estensione facoltativa "Spindro Remote"
 
 - **Finestra mini.** Su Chrome ed Edge per computer Spindro può mostrare i numeri dell'allenamento in una piccola finestra sempre in primo piano (la funzione Picture-in-Picture del browser). La disegna l'app sul tuo dispositivo; non viene inviato nulla.
-- **Spindro Remote** è un'estensione del browser separata e facoltativa (vedi `docs/extension.md`). Permette al Zwift Click di comandare un video in un'altra scheda. **Non raccoglie, non salva e non invia nulla**: niente statistiche, niente codice remoto, niente account. Parla soltanto con la pagina di Spindro nello stesso browser e con le schede che scegli tu, sul tuo dispositivo. Le sue uniche impostazioni (la scheda fissata, i siti consentiti, l'interruttore "modalità forte") restano nella memoria dell'estensione nel browser. Concedi l'accesso sito per sito e puoi togliere un sito, o l'estensione, in qualsiasi momento. La "modalità forte" facoltativa usa l'interfaccia di debug del browser e Chrome mostra il suo avviso finché è attiva.
+- **Spindro Remote** è un'estensione del browser separata e facoltativa (vedi la [guida](https://spindro.fit/it/blog/spindro-remote-extension/)). Permette al Zwift Click di comandare un video in un'altra scheda. **Non raccoglie, non salva e non invia nulla**: niente statistiche, niente codice remoto, niente account. Parla soltanto con la pagina di Spindro nello stesso browser e con le schede che scegli tu, sul tuo dispositivo. Le sue uniche impostazioni (la scheda fissata, i siti consentiti, l'interruttore "modalità forte") restano nella memoria dell'estensione nel browser. Concedi l'accesso sito per sito e puoi togliere un sito, o l'estensione, in qualsiasi momento. La "modalità forte" facoltativa usa l'interfaccia di debug del browser e Chrome mostra il suo avviso finché è attiva.
 
 ## Cosa caricano dalla rete l'app e il sito
 
@@ -56,7 +56,7 @@ L'app Android può anche ricevere un link condiviso da un'altra app (per esempio
 - **Caratteri:** tutti i caratteri sono serviti dall'app e dal sito stessi. Non si carica nulla da Google Fonts né da altri servizi di caratteri.
 - **Contatore di visite, sito:** lo script di GoatCounter (`gc.zgo.at`), vedi sotto.
 - **Contatore di visite, app:** solo dopo il tuo sì, vedi sotto.
-- **YouTube, Strava, GitHub:** solo quando usi quelle funzioni, vedi sotto.
+- **YouTube, Strava:** solo quando usi quelle funzioni, vedi sotto.
 - I link verso altri siti (per esempio Garmin Connect, le pagine di assistenza dei produttori di orologi, la ricerca su YouTube) si aprono nel browser solo se li tocchi.
 
 ## Statistiche anonime
@@ -79,7 +79,6 @@ Partono solo quando agisci tu. Hanno le proprie informative.
 - **YouTube.** Se avvii un'uscita con video, il lettore e il suo script vengono caricati da YouTube (`www.youtube.com`). YouTube può usare cookie e raccogliere dati, come per ogni video incorporato. Usando questa funzione sei soggetto anche ai [Termini di servizio di YouTube](https://www.youtube.com/t/terms) e alla [Privacy Policy di Google](https://policies.google.com/privacy). Spindro non registra, non scarica e non separa l'audio dei video di YouTube.
 - **Strava.** Se colleghi Strava usi la "modalità personale": crei la tua applicazione API di Strava e inserisci le sue credenziali, e l'app parla direttamente con Strava (`www.strava.com`). Il file dell'uscita (`.FIT`, che include il battito se usi una fascia), il nome e la descrizione dell'attività vanno dal tuo dispositivo a Strava. Il token di accesso resta sul tuo dispositivo. Il progetto Spindro non ha alcun server in mezzo. Puoi scollegarti nell'app (l'app chiede anche a Strava di revocare il token) e revocare l'accesso dalle impostazioni di Strava.
 - **Segnalazioni per email.** Se tocchi "Segnala un problema", "Segnala il tuo rullo" o "Segnala questo dispositivo", l'app apre il tuo programma di posta con un messaggio già scritto per `report@spindro.fit`. Contiene nome Bluetooth del dispositivo, servizi, protocollo, piattaforma, versione dell'app, browser o modello di telefono, lingua e gli ultimi passi del collegamento. Tu scrivi cosa è successo, puoi cancellare quello che vuoi, e non viene inviato nulla finché non premi invia. Se lo invii, riceviamo il tuo indirizzo email e quello che hai scritto, come per qualsiasi email: li usiamo solo per capire il problema e risponderti, e non li pubblichiamo né li cediamo. La casella è gestita dal nostro fornitore di posta.
-- **GitHub.** Puoi anche aprire una segnalazione su https://github.com/C1aud1o/Spindro/issues. Le segnalazioni su GitHub sono pubbliche.
 
 ## I tuoi diritti
 
@@ -91,7 +90,7 @@ Spindro non è pensata per i minori di 14 anni.
 
 ## Sicurezza
 
-Tutte le connessioni usano HTTPS. Il codice è pubblico: chiunque può verificare cosa fa l'app. https://github.com/C1aud1o/Spindro
+Tutte le connessioni usano HTTPS.
 
 ## Modifiche
 
@@ -99,4 +98,4 @@ Se qualcosa cambia, per esempio con account o statistiche, aggiorneremo questa p
 
 ## Contatti
 
-Domande: scrivi a report@spindro.fit, oppure apri una segnalazione su https://github.com/C1aud1o/Spindro/issues. Per questioni riservate usa le segnalazioni private di sicurezza di GitHub, nello stesso repository. Non scrivere dati personali nelle segnalazioni pubbliche.
+Domande: scrivi a report@spindro.fit.

@@ -6,7 +6,7 @@ order: 3
 kind: guide
 image: home
 ---
-Si tienes un rodillo inteligente y buscas una app gratis para usarlo, sin suscripción y sin cuenta, esto es lo que hace Spindro y hasta dónde llega. Se conecta a tu rodillo por Bluetooth, controla la resistencia y graba la salida. Funciona en el navegador (Chrome o Edge) y como app para Android, y no cuesta nada: sin cuota mensual, sin publicidad, sin compras dentro de la app. El código fuente está abierto en GitHub con licencia AGPL-3.0.
+Si tienes un rodillo inteligente y buscas una app gratis para usarlo, sin suscripción y sin cuenta, esto es lo que hace Spindro y hasta dónde llega. Se conecta a tu rodillo por Bluetooth, controla la resistencia y graba la salida. Funciona en el navegador (Chrome o Edge) y como app para Android, y no cuesta nada: sin cuota mensual, sin publicidad, sin compras dentro de la app.
 
 Mucha gente busca una «alternativa gratis a Zwift». Conviene dejar claro qué significa aquí: Spindro hace la mitad del trabajo, la del rodillo. No tiene un mundo virtual lleno de otros ciclistas. [La comparativa con Zwift, MyWhoosh y Rouvy](/es/compare/) pone los datos cara a cara, cada uno con su fuente.
 
@@ -42,7 +42,7 @@ Un teléfono Android con Chrome o la app, o un ordenador (PC, Mac, Linux o Chrom
 
 ### ¿De verdad Spindro es gratis?
 
-Sí. No hay suscripción, ni publicidad, ni compras dentro de la app, y el código es abierto.
+Sí. No hay suscripción, ni publicidad, ni compras dentro de la app.
 
 ### ¿Necesito una cuenta?
 

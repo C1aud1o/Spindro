@@ -169,7 +169,7 @@ test.describe('con l\'emulatore Firebase', () => {
     expect(uid).toBeTruthy();
     // profilo con data e versione dei consensi, battito non consentito
     const prof = (await fsGet(`users/${uid}`)).fields;
-    expect(prof.consents.mapValue.fields.terms.mapValue.fields.v.stringValue).toBe('2026-11');
+    expect(prof.consents.mapValue.fields.terms.mapValue.fields.v.stringValue).toBe('2026-12');
     expect(prof.consents.mapValue.fields.terms.mapValue.fields.at.timestampValue).toBeTruthy();
     expect(prof.consents.mapValue.fields.hrCloud).toBeUndefined();
     expect(prof.displayName.stringValue).toBe('Ciclista Test');

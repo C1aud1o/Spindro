@@ -142,7 +142,8 @@ test('sito: CSP in ogni pagina, nessun Google Fonts, link legali ovunque', async
     expect(h, f).not.toMatch(/fonts\.g(oogleapis|static)\.com/);
     if (f.endsWith('404.html')) continue;
     for (const slug of ['privacy', 'terms', 'licenses', 'trademarks']) expect(h, `${f} → ${slug}`).toMatch(new RegExp(`href="/(it/)?${slug}/"`));
-    expect(h, f).toContain('github.com/C1aud1o/Spindro');
+    expect(h, f).toContain('href="mailto:report@spindro.fit"'); // il contatto è un'email
+    expect(h.toLowerCase(), f).not.toContain('github.com/c1aud1o'); // nessun link al repository
   }
 });
 

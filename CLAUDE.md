@@ -1,6 +1,6 @@
 # Spindro: rules for anyone (human or AI) working in this repository
 
-Spindro is a free, open-source indoor cycling app: a static web app (`index.html`, ES modules in `js/`, no bundler),
+Spindro is a free indoor cycling app: a static web app (`index.html`, ES modules in `js/`, no bundler),
 an Android shell (Capacitor, `android/`) and a showcase site (`site/`, built by `node site/build.mjs`).
 
 ## Branches and environments
@@ -28,4 +28,4 @@ Every file listed in `ASSETS` in `sw.js` must exist; bump the cache name when sh
 - User-facing text goes through `js/i18n.js` and must exist in all five `locales/*.json`.
 - Games follow `docs/games/DESIGN-RULES.md` (session = workout in % of FTP, always something to do, verified with bots and frame strips).
 - Never claim a device is "verified" unless it was tested on real hardware (`site/data/compatibility.json`).
-- Assets must have a clear licence (CC0/MIT/OFL or generated for the project) and be credited in `README.md` and `docs/legal/licenses.*.md`.
+- Assets must have a clear licence (CC0/MIT/OFL or generated for the project) and be credited in `docs/legal/licenses.*.md`.

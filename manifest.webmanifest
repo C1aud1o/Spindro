@@ -2,7 +2,7 @@
   "id": "/app/",
   "name": "Spindro: Smart Trainer Cycling",
   "short_name": "Spindro",
-  "description": "Free, open-source indoor cycling for smart trainers: structured workouts, virtual gears, games and FIT export.",
+  "description": "Free indoor cycling for smart trainers: structured workouts, virtual gears, games and FIT export.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

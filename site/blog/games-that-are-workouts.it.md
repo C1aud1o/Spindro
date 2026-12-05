@@ -1,6 +1,6 @@
 ---
 title: Giochi che sono allenamenti
-description: I sei giochi di Spindro seguono poche regole di design perché giocare sia allenarsi: sessioni in percentuale della FTP, tre livelli, qualcosa da fare ogni pochi secondi. E un invito a crearne uno.
+description: I sei giochi di Spindro seguono poche regole di design perché giocare sia allenarsi: sessioni in percentuale della FTP, tre livelli, qualcosa da fare ogni pochi secondi.
 date: 2026-11-15
 order: 3
 image: game-racer
@@ -52,7 +52,3 @@ Breakaway è una tappa a tempo con una fuga, una volata e una salita che carica 
 Le nostre regole dicono che un gioco non è finito perché è bello da vedere. Va verificato con un bot a quattro livelli di potenza, 0,6, 0,8, 1,0 e 1,2 volte la FTP, su una sessione di cinque minuti a livello normale, registrando le stelle ottenute, il tempo al primo evento, l'intervallo più lungo senza eventi e gli eventi al minuto. Il risultato atteso è una stella a 0,6 volte la FTP e tre a 1,2 volte. Le regole chiedono anche strisce di fotogrammi di gioco vero, guardate da una persona, per scovare i difetti visivi: oggetti che compaiono di colpo vicino alla camera, modelli che si attraversano, sfarfallii.
 
 Tutto questo usa rulli simulati. Non possiamo dirti come gira un gioco sul tuo telefono, e la resa grafica dipende dalla sua scheda.
-
-## Creane uno
-
-I giochi sono piccoli moduli JavaScript su un kit comune che fornisce menu, risultati, HUD, ciclista, ambiente e qualità grafica. Se hai un'idea per un gioco che funzioni come allenamento, la pagina [Crea un gioco](/it/developers/) mostra i tre passi: copia il gioco modello, aggiungi una voce al registro, aggiungi le tue stringhe. La guida porta in circa 15 minuti da un clone nuovo al tuo gioco sullo schermo, e un bot lo fa giocare a quattro livelli di potenza e ti dice quale regola non rispetta. Ci piacerebbe vedere il tuo.

@@ -6,13 +6,13 @@ order: 5
 kind: guide
 image: keycheck
 ---
-Un Zwift Click es un pequeño mando Bluetooth con teclas + y −. Puedes usarlo sin Zwift, como cambio y mando a distancia de Spindro, una app de ciclismo indoor gratis y de código abierto. Funciona sin cuenta de Zwift, sin la app de Zwift y sin conexión alguna con los servidores de Zwift. Lo mismo vale, en teoría, para el Zwift Play y el Zwift Ride. Esta página dice qué hemos probado de verdad, que es menos que el mando entero.
+Un Zwift Click es un pequeño mando Bluetooth con teclas + y −. Puedes usarlo sin Zwift, como cambio y mando a distancia de Spindro, una app de ciclismo indoor gratis. Funciona sin cuenta de Zwift, sin la app de Zwift y sin conexión alguna con los servidores de Zwift. Lo mismo vale, en teoría, para el Zwift Play y el Zwift Ride. Esta página dice qué hemos probado de verdad, que es menos que el mando entero.
 
 ![La comprobación de teclas: muestra qué tecla recibe la app de un Zwift Click.](shot:keycheck)
 
 ## Qué hemos probado en hardware real
 
-Solo las **teclas + y − de un Click v2** se han usado en un dispositivo real, un Click que venía con un Van Rysel D100. Funcionan. Las flechas y las teclas A, B, Y y Z se han asignado a partir de tablas de código abierto y no están confirmadas. El Zwift Play y el Zwift Ride se escribieron a partir de proyectos de código abierto y solo se han probado con dispositivos simulados.
+Solo las **teclas + y − de un Click v2** se han usado en un dispositivo real, un Click que venía con un Van Rysel D100. Funcionan. Las flechas y las teclas A, B, Y y Z se han asignado a partir de tablas de proyectos de terceros y no están confirmadas. El Zwift Play y el Zwift Ride se escribieron a partir de proyectos de terceros y solo se han probado con dispositivos simulados.
 
 Así que usa las teclas + y − con confianza y trata todo lo demás como «debería funcionar, compruébalo».
 
@@ -40,7 +40,7 @@ Como la mayoría de las teclas están sin confirmar, Spindro incluye una **compr
 - **Play izquierdo y derecho.** Los dos mandos Play envían los mismos campos, así que la app no puede distinguirlos y da a los dos las mismas funciones.
 - **Los nombres son de Zwift.** Zwift, Click, Play y Ride son marcas de sus propietarios. Spindro no está afiliado a Zwift, no usa código de Zwift y solo habla con el mando por Bluetooth.
 
-La compatibilidad con estos mandos viene de trabajo de código abierto sobre el protocolo Bluetooth, usado para que un hardware que es tuyo funcione con una app gratis.
+La compatibilidad con estos mandos viene del trabajo de terceros sobre el protocolo Bluetooth, usado para que un hardware que es tuyo funcione con una app gratis.
 
 ## Preguntas
 

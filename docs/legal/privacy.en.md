@@ -2,7 +2,7 @@
 
 *Last updated: 28 November 2026*
 
-Spindro is a free, open source app for smart trainers. It runs in the browser and as an Android app. It is maintained by the Spindro project, an open-source project maintained by volunteers.
+Spindro is a free app for smart trainers. It runs in the browser and as an Android app. It is maintained by the Spindro project.
 
 ## In short
 
@@ -48,7 +48,7 @@ The Android app can also receive a link shared from another app (for example "Sh
 ## Mini window and the optional "Spindro Remote" extension
 
 - **Mini window.** On Chrome and Edge for computers, Spindro can show your workout numbers in a small always-on-top window (the browser's Picture-in-Picture feature). It is drawn by the app on your device; nothing is sent anywhere.
-- **Spindro Remote** is a separate, optional browser extension (see `docs/extension.md`). It lets the Zwift Click control a video in another tab. It **collects, stores and sends nothing**: no analytics, no remote code, no account. It talks only to the Spindro page in the same browser and to the tabs you choose, on your device. Its only saved settings (the tab you pinned, the sites you allowed, the "strong mode" switch) stay in the browser's own extension storage. You grant it access site by site and can remove any site, or the extension, at any time. The optional "strong mode" uses the browser's debugging interface, and Chrome shows its warning banner while it is on.
+- **Spindro Remote** is a separate, optional browser extension (see the [guide](https://spindro.fit/blog/spindro-remote-extension/)). It lets the Zwift Click control a video in another tab. It **collects, stores and sends nothing**: no analytics, no remote code, no account. It talks only to the Spindro page in the same browser and to the tabs you choose, on your device. Its only saved settings (the tab you pinned, the sites you allowed, the "strong mode" switch) stay in the browser's own extension storage. You grant it access site by site and can remove any site, or the extension, at any time. The optional "strong mode" uses the browser's debugging interface, and Chrome shows its warning banner while it is on.
 
 ## What the app and the website load from the internet
 
@@ -56,7 +56,7 @@ The Android app can also receive a link shared from another app (for example "Sh
 - **Fonts:** all fonts are served from the app and the site themselves. Nothing is loaded from Google Fonts or any other font service.
 - **Visit counter, website:** the script from GoatCounter (`gc.zgo.at`), see below.
 - **Visit counter, app:** only after you say yes, see below.
-- **YouTube, Strava, GitHub:** only when you use those features, see below.
+- **YouTube, Strava:** only when you use those features, see below.
 - Links to other sites (for example Garmin Connect, the support pages of watch makers, YouTube search) open in your browser only when you tap them.
 
 ## Anonymous statistics
@@ -79,7 +79,6 @@ These start only when you act. They have their own privacy policies.
 - **YouTube.** If you start a video ride, the player and its script are loaded from YouTube (`www.youtube.com`). YouTube may set cookies and collect data, as it does for any embedded video. By using this feature you are also subject to the [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy). Spindro does not record, download or separate the audio of YouTube videos.
 - **Strava.** If you connect Strava, you use "personal mode": you create your own Strava API application and enter its credentials, and the app talks directly to Strava (`www.strava.com`). Your ride file (`.FIT`, which includes heart rate if you used a strap), the activity name and description go from your device to Strava. The access token stays on your device. Spindro's project has no server in between. You can disconnect in the app (the app also asks Strava to revoke the token) and revoke access in your Strava settings.
 - **E-mail reports.** If you tap "Report a problem", "Report your trainer" or "Report this device", the app opens your own e-mail program with a message already written to `report@spindro.fit`. It contains the device's Bluetooth name, its services, the protocol, the platform, the app version, your browser or phone model, the language and the last connection steps. You write what happened, you can delete anything, and nothing is sent until you press send. If you send it, we receive your e-mail address and what you wrote, like any e-mail: we use them only to understand the problem and to answer you, and we do not publish them or pass them on. The mailbox is run by our e-mail provider.
-- **GitHub.** You can also open an issue at https://github.com/C1aud1o/Spindro/issues. Issues on GitHub are public.
 
 ## Your rights
 
@@ -91,7 +90,7 @@ Spindro is not meant for children under 14.
 
 ## Security
 
-All connections use HTTPS. The code is public, so anyone can check what the app does: https://github.com/C1aud1o/Spindro
+All connections use HTTPS.
 
 ## Changes
 
@@ -99,4 +98,4 @@ If this changes, for example if accounts or statistics are added, we will update
 
 ## Contact
 
-Questions: write to report@spindro.fit, or open an issue at https://github.com/C1aud1o/Spindro/issues. For private matters, use GitHub's private security reporting on the same repository. Please do not post personal data in public issues.
+Questions: write to report@spindro.fit.

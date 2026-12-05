@@ -5,7 +5,7 @@ date: 2026-11-15
 order: 2
 image: ride
 ---
-A smart trainer is a flywheel with a brake and a radio. The brake can be told what to do. This article explains how Spindro tells it, using the parts of the code that do the work, so that every claim here can be checked in the repository.
+A smart trainer is a flywheel with a brake and a radio. The brake can be told what to do. This article explains how Spindro tells it.
 
 ## FTMS in simple terms
 
@@ -29,7 +29,7 @@ In ERG the trainer holds a power. You ask for 150 W, and the brake adjusts so th
 
 Some trainers, and the Van Rysel D100 we use is one of them, appear to fix the resistance for the requested power at the speed of the moment, and do not recalculate it until they receive a new command. If you accelerate, the resistance stays where it was and the power drifts away from the target.
 
-So the app repeats the command about every two seconds even when the value has not changed. Concretely, the one-second main loop clears the "last sent" memory when more than 1.8 seconds have passed, and the next pass sends the target again. The cost is a few Bluetooth writes. The benefit is that resistance follows your cadence and the watts stay on target. A test in the repository checks that the same value is re-sent as time passes.
+So the app repeats the command about every two seconds even when the value has not changed. Concretely, the one-second main loop clears the "last sent" memory when more than 1.8 seconds have passed, and the next pass sends the target again. The cost is a few Bluetooth writes. The benefit is that resistance follows your cadence and the watts stay on target. An automated test checks that the same value is re-sent as time passes.
 
 ## Virtual gears
 
@@ -47,10 +47,10 @@ That is what the calibration in Settings does. The trainer holds a light, consta
 
 Cadence and watts tell the app what you do with your legs. A controller lets your hands talk too. A Zwift Click has + and − keys, and in gears mode they shift up and down; in ERG they change the target by 5 W, and during a workout they raise or lower the intensity by 5%. The app can also use the keys to move around its menus, so you do not need to touch the phone on the handlebars.
 
-We are careful about what we claim. Only the + and − keys of one Click v2 have been used on real hardware. The other keys are mapped from open-source tables, so the app includes a key check: it shows which key it receives, lets you map it, and produces a short report you can send us.
+We are careful about what we claim. Only the + and − keys of one Click v2 have been used on real hardware. The other keys follow tables from third-party projects, so the app includes a key check: it shows which key it receives, lets you map it, and produces a short report you can send us.
 
 ![The key check: it shows which key the app receives from a Zwift Click.](shot:keycheck)
 
 ## Limits
 
-All of this has been ridden on one trainer. Other trainers may behave differently, for example by answering control commands differently or ignoring some of them. If yours does something odd, tell us: the app has a report option that includes the technical log. The code is in `js/ftms.js`, `js/gears.js` and `js/calibrate.js`, short enough to read in an evening.
+All of this has been ridden on one trainer. Other trainers may behave differently, for example by answering control commands differently or ignoring some of them. If yours does something odd, tell us: the app has a report option that includes the technical log.

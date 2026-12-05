@@ -6,7 +6,7 @@ order: 4
 kind: guide
 image: devices
 ---
-El Van Rysel D100 es el rodillo inteligente que vende Decathlon, y muchos de quienes lo tienen buscan una app para usarlo sin Zwift y sin suscripción. Spindro es una app gratis y de código abierto pensada para este rodillo: es el que hemos probado en hardware real. Esta página cuenta qué hemos comprobado, cómo conectarlo y lo único que el D100 hace distinto.
+El Van Rysel D100 es el rodillo inteligente que vende Decathlon, y muchos de quienes lo tienen buscan una app para usarlo sin Zwift y sin suscripción. Spindro es una app gratis pensada para este rodillo: es el que hemos probado en hardware real. Esta página cuenta qué hemos comprobado, cómo conectarlo y lo único que el D100 hace distinto.
 
 ![El panel Dispositivos con un Van Rysel D100 conectado.](shot:devices)
 

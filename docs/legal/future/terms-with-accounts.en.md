@@ -8,7 +8,7 @@ By using Spindro you accept these terms. If you do not accept them, do not use t
 
 ## 1. Who we are
 
-Spindro is a free, open source project by [NAME], an individual ([ADDRESS], [CONTACT EMAIL]). In these terms, "we" means the project's owner.
+Spindro is a free project by [NAME], an individual ([ADDRESS], [CONTACT EMAIL]). In these terms, "we" means the project's owner.
 
 ## 2. What Spindro is
 
@@ -71,15 +71,13 @@ Spindro can connect to other people's services. They are independent of us and h
 
 We are not responsible for third-party services, sites or content.
 
-## 8. Licence of the software and content
+## 8. Ownership of the software and content
 
-Spindro's code is **open source**, under the [AGPL-3.0] licence. The licence gives you the right to use, study, modify and redistribute the code under its conditions. The full text is in the repository.
+The app, its code, texts, graphics and games belong to the Spindro project. All rights reserved. You may use the app for your personal use. You may not copy, modify, redistribute or resell it, except where the law allows.
 
-Some parts use other people's materials under their own licences, listed on the "Licences and credits" page.
+Some parts use other people's materials under their own licences, listed on the "Licences" page.
 
-These terms cover the use of the **service** (the official app and its accounts and servers). They do not limit the rights the GPL licence gives you over the code.
-
-The "Spindro" name and icon are not licensed for products or services that could be confused with the official service. A fork must use a different name.
+The "Spindro" name and icon belong to the Spindro project. They are not licensed for products or services that could be confused with the official service.
 
 ## 9. How we ask you to use the service
 

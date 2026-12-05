@@ -36,7 +36,7 @@ ERG ist Datenseite `0x31`, in Schritten von 0,25 W. Steigung ist Seite `0x33`, i
 
 ## Wahoo legacy
 
-KICKR, KICKR SNAP und KICKR CORE mit Firmware aus der Zeit vor FTMS (ungefähr vor 2020) nehmen Befehle auf einer proprietären Charakteristik im Standarddienst Cycling Power entgegen. Leistung und Trittfrequenz kommen als gewöhnliches Cycling Power Measurement (`0x2A63`). Eine offizielle öffentliche Dokumentation gibt es nicht: Die Formate stammen aus Open-Source-Code.
+KICKR, KICKR SNAP und KICKR CORE mit Firmware aus der Zeit vor FTMS (ungefähr vor 2020) nehmen Befehle auf einer proprietären Charakteristik im Standarddienst Cycling Power entgegen. Leistung und Trittfrequenz kommen als gewöhnliches Cycling Power Measurement (`0x2A63`). Eine offizielle öffentliche Dokumentation gibt es nicht: Die Formate stammen aus Projekten Dritter.
 
 Die App schaltet die Steuerung mit `0x20 0xEE 0xFC` frei. ERG ist `0x42` plus die Watt. Steigung ist `0x43` (Gewicht, Rollwiderstand, Windkoeffizient), dann `0x46` mit der Steigung. Der Rollentrainer antwortet mit `0x01` plus dem Opcode; manche Firmware lässt die Antwort aus.
 

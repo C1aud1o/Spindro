@@ -10,11 +10,9 @@
     "es"
   ],
   "appPath": "/app/",
-  "github": "https://github.com/C1aud1o/Spindro",
   "apk": "https://spindro.fit/app/spindro.apk",
   "playStore": "https://play.google.com/store/apps/details?id=com.spindro.app",
   "playStoreLive": false,
-  "contactIssues": "https://github.com/C1aud1o/Spindro/issues",
   "legalPages": [
     "privacy",
     "terms",

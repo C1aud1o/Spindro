@@ -2,7 +2,7 @@
 
 Spindro Remote lets a **Zwift Click** that is connected to Spindro control **another browser tab** (YouTube, Netflix, any HTML5 video page) while the trainer keeps running in ERG. Desktop Chrome / Edge only. No extra hardware, no install besides the extension.
 
-Source: [`extension/`](../extension) · tests: [`tests/ext/`](../tests/ext) · zip: `npm run ext:zip` → `dist/spindro-remote.zip`.
+Source: [`extension/`](../extension) · tests: [`tests/ext/`](../tests/ext) · zip: `npm run ext:zip` → `dist/spindro-remote.zip`. The guide for users is on the site: https://spindro.fit/blog/spindro-remote-extension/ (`site/blog/spindro-remote-extension.*.md`).
 
 ## What it does
 
@@ -23,7 +23,7 @@ Errors come back to Spindro as `{ code, message }`: `no-target`, `permission-mis
 
 ## Install by hand (until it is in a store)
 
-1. Download `spindro-remote.zip` from the Spindro release page (assets of `app-android` / `app-android-beta`) and unzip it, or use the `extension/` folder of the repository.
+1. Download `spindro-remote.zip` from https://spindro.fit/app/spindro-remote.zip and unzip it (the beta is at https://spindro.fit/beta/spindro-remote.zip). When working in the repository, use the `extension/` folder.
 2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the unzipped folder (a `.zip` can also be dragged onto the page on recent versions; if your browser refuses, unzip it).
 4. Open Spindro (spindro.fit/app), connect trainer and Click, switch the Click to **Remote** mode.
@@ -98,4 +98,4 @@ Verified (automated, `npm test` runs `tests/ext`, Chromium + unpacked extension,
 
 ## Credits
 
-All code was written for this project; no code from other extensions was copied or read. The protocol idea and the spatial-focus algorithm follow the in-app Click navigation (`js/clicknav.js`). Icons are generated from `icons/icon.svg` (`scripts/ext-icons.mjs`). Spindro Remote is licensed like the rest of the repository (AGPL-3.0-only).
+All code was written for this project; no code from other extensions was copied or read. The protocol idea and the spatial-focus algorithm follow the in-app Click navigation (`js/clicknav.js`). Icons are generated from `icons/icon.svg` (`scripts/ext-icons.mjs`). Spindro Remote is © Spindro, all rights reserved, like the rest of the project (see `LICENSE`).

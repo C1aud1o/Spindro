@@ -14,6 +14,6 @@ I dati di Spindro stanno sul tuo dispositivo. L'account è facoltativo: se non l
 
 Le uscite già caricate su Strava si gestiscono su Strava (puoi anche revocare l'accesso dalle impostazioni di Strava).
 
-Se una segnalazione di un rullo su GitHub contiene qualcosa che vuoi far rimuovere, contatta GitHub o chiedilo nella segnalazione: https://github.com/C1aud1o/Spindro/issues
+Se una segnalazione che ci hai mandato per email contiene qualcosa che vuoi far rimuovere, scrivi a report@spindro.fit.
 
 Vedi anche l'[Informativa sulla privacy](privacy.it.md).

@@ -1,4 +1,4 @@
-Spindro transforme votre téléphone en une application de cyclisme gratuite et open source pour votre home trainer connecté. Pas d'abonnement, pas de compte obligatoire. Vos données restent sur votre appareil.
+Spindro transforme votre téléphone en une application de cyclisme gratuite pour votre home trainer connecté. Pas d'abonnement, pas de compte obligatoire. Vos données restent sur votre appareil.
 
 CONNECTEZ VOTRE HOME TRAINER
 • Bluetooth avec choix automatique du protocole : FTMS (le protocole Bluetooth standard utilisé par la plupart des home trainers connectés récents), Tacx FE-C sur Bluetooth et Wahoo legacy (expérimentaux : testés jusqu'ici seulement avec un home trainer simulé, pas sur du matériel réel) ou lecture seule Cycling Power / Speed & Cadence.
@@ -28,9 +28,6 @@ HISTORIQUE ET EXPORT
 • Enregistre chaque sortie dans un fichier .FIT à importer dans Garmin Connect, Strava et d'autres services.
 • Historique : minutes par semaine, records de puissance (5 s, 1, 5, 20 min), FTP estimée et graphique de chaque sortie. Carte à partager en fin de sortie.
 • Démarrage et pause automatiques, objectif hebdomadaire, zones cardio, sauvegarde des données.
-
-OPEN SOURCE
-Le code source est public sous licence AGPL-3.0.
 
 Astuce : le home trainer n'accepte qu'une connexion Bluetooth à la fois, fermez les autres applications de cyclisme.
 

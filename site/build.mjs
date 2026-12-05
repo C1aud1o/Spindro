@@ -29,10 +29,10 @@ const compat = json(join(here, 'data/compatibility.json'));
 const compare = json(join(here, 'data/compare.json'));
 // Numeri dell'app ({workouts}, {plans}…) usati nei testi app.* e compare.*: un solo posto, controllato dai test contro il codice dell'app.
 const facts = json(join(here, 'data/facts.json'));
-// Il modulo per segnalare un rullo è quello che apre l'app (js/report.js: stesso repository, stesso template di .github/ISSUE_TEMPLATE).
-const REPORT_TEMPLATE = read(join(repo, 'js/report.js')).match(/export const TEMPLATE = '([^']+)'/)[1];
-if (!existsSync(join(repo, '.github/ISSUE_TEMPLATE', REPORT_TEMPLATE))) throw new Error(`manca .github/ISSUE_TEMPLATE/${REPORT_TEMPLATE}`);
-const trainerReportUrl = `${cfg.github}/issues/new?template=${encodeURIComponent(REPORT_TEMPLATE)}`;
+// Le segnalazioni arrivano per e-mail allo stesso indirizzo dell'app (REPORT_EMAIL in js/config.js): un link mailto: con oggetto e testo già pronti.
+const REPORT_EMAIL = read(join(repo, 'js/config.js')).match(/export const REPORT_EMAIL = '([^']*)'/)?.[1];
+if (!REPORT_EMAIL) throw new Error('js/config.js: REPORT_EMAIL è vuoto, il sito non ha un indirizzo per le segnalazioni');
+const mailto = (subject = '', body = '') => `mailto:${REPORT_EMAIL}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}${subject && body ? `&body=${encodeURIComponent(body.replace(/\u00a0/g, ' '))}` : ''}`;
 // Le lingue dell'app (non del sito): i file in locales/
 const APP_LANGS = readdirSync(join(repo, 'locales')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).sort();
 
@@ -56,8 +56,6 @@ const typo = (lang, s) => (TYPO[lang] ? TYPO[lang](s) : s);
 /** Ritocchi alle date che Intl non fa: in francese il primo del mese si scrive «1er». */
 const DATE_FIX = { fr: (d) => d.replace(/^1 /, '1er ') };
 const mapStrings = (o, fn) => (typeof o === 'string' ? fn(o) : Array.isArray(o) ? o.map((x) => mapStrings(x, fn)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, mapStrings(v, fn)])) : o);
-/** Sezioni di en.json che una lingua può non avere: senza "dev" la pagina /developers/ non esiste in quella lingua e i link vanno a quella inglese. */
-const OPTIONAL = ['dev'];
 /** Un testo che manca in una lingua ripiega sull'inglese (gli elenchi si prendono interi). Ogni ripiego è annotato in FALLBACKS:
  *  la build li elenca in fondo e tests/site.spec.mjs fallisce, così non restano nascosti. */
 const FALLBACKS = Object.fromEntries(LANGS.map((l) => [l, []]));
@@ -65,7 +63,7 @@ function withFallback(ref, own, lang, path = '') {
   if (own === undefined) { FALLBACKS[lang].push(path); return ref; }
   if (!ref || typeof ref !== 'object' || Array.isArray(ref)) return own;
   const o = { ...own };
-  for (const k of Object.keys(ref)) if (!(path === '' && OPTIONAL.includes(k) && own[k] === undefined)) o[k] = withFallback(ref[k], own?.[k], lang, path ? `${path}.${k}` : k);
+  for (const k of Object.keys(ref)) o[k] = withFallback(ref[k], own?.[k], lang, path ? `${path}.${k}` : k);
   return o;
 }
 const T = {};
@@ -73,7 +71,7 @@ T[DEF] = mapStrings(json(join(here, `i18n/${DEF}.json`)), (s) => typo(DEF, s));
 for (const l of LANGS) if (l !== DEF) T[l] = withFallback(T[DEF], mapStrings(json(join(here, `i18n/${l}.json`)), (s) => typo(l, s)), l);
 /** I numeri di facts.json nei testi, scritti come li scrive la lingua della pagina. */
 const fill = (s, lang = DEF) => String(s).replace(/\{(\w+)\}/g, (m, k) => (typeof facts[k] === 'number' ? facts[k].toLocaleString(T[lang].htmlLang) : m));
-const tpl = Object.fromEntries(['base', 'home', 'compat', 'compare', 'legal', 'notfound', 'dev', 'blogindex', 'post'].map((n) => [n, read(join(here, `templates/${n}.html`))]));
+const tpl = Object.fromEntries(['base', 'home', 'compat', 'compare', 'legal', 'notfound', 'blogindex', 'post'].map((n) => [n, read(join(here, `templates/${n}.html`))]));
 const cssVersion = createHash('sha1').update(read(join(here, 'assets/style.css'))).digest('hex').slice(0, 8);
 
 // ---------- utilità ----------
@@ -215,7 +213,6 @@ function md(src, lang) {
 
 // ---------- blog: site/blog/<slug>.<lang>.md con intestazione "chiave: valore" tra due righe ---
 const HAS_WORKOUT_PLAN = existsSync(join(repo, 'js/games/kit/workout-plan.js'));
-const docsGames = existsSync(join(repo, 'docs/games')) ? readdirSync(join(repo, 'docs/games')).filter((f) => f.endsWith('.md')) : [];
 const readTime = (text) => Math.max(1, Math.round(text.split(/\s+/).length / 200));
 function parsePost(file) {
   const raw = read(file).replace(/\r/g, '');
@@ -239,12 +236,11 @@ for (const f of existsSync(blogDir) ? readdirSync(blogDir).filter((x) => x.endsW
 }
 
 // ---------- quali pagine esistono in quale lingua ----------
-// Home, compatibilità e confronto esistono in ogni lingua. /developers/ dove i testi hanno "dev", il blog dove c'è almeno un articolo,
+// Home, compatibilità e confronto esistono in ogni lingua. Il blog dove c'è almeno un articolo,
 // ogni articolo dove c'è il suo file, le pagine legali dove c'è docs/legal/<pagina>.<lingua>.md.
 // Da qui vengono hreflang, sitemap, menu delle lingue e la destinazione di ogni link interno.
 const hasLegal = (p, l) => existsSync(join(repo, `docs/legal/${p}.${l}.md`));
 const PAGES = Object.fromEntries(LANGS.map((l) => [l, new Set(['', 'compatibility', 'compare',
-  ...(T[l].dev ? ['developers'] : []),
   ...(POSTS[l].length ? ['blog', ...POSTS[l].map((p) => `blog/${p.slug}`)] : []),
   ...cfg.legalPages.filter((p) => hasLegal(p, l))])]));
 const langsOf = (pslug) => LANGS.filter((l) => PAGES[l].has(pslug));
@@ -287,7 +283,6 @@ const written = []; // { path, url, alternates, index }
 function ctxFor(lang, extra) {
   const t = T[lang];
   const androidLive = cfg.playStoreLive;
-  const releases = `${cfg.github}/releases`;
   return {
     ...t, ...extra,
     htmlLang: t.htmlLang, cssVersion,
@@ -296,17 +291,16 @@ function ctxFor(lang, extra) {
     verification: [['google-site-verification', cfg.searchVerification?.google], ['msvalidate.01', cfg.searchVerification?.bing]]
       .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n'),
     homeUrl: pageUrl(lang), compatUrl: pageUrl(lang, 'compatibility'), compareUrl: pageUrl(lang, 'compare'), appUrl: cfg.appPath,
-    // blog e /developers/ possono non esistere in questa lingua: il link va alla versione inglese, con hreflang e l'etichetta «EN»
+    // il blog può non esistere in questa lingua: il link va alla versione inglese, con hreflang e l'etichetta «EN»
     blogUrl: linkTo(lang, 'blog').href, blogLang: linkTo(lang, 'blog').attrs, blogMark: linkTo(lang, 'blog').mark,
-    devUrl: linkTo(lang, 'developers').href, devLang: linkTo(lang, 'developers').attrs, devMark: linkTo(lang, 'developers').mark,
     // il feed RSS c'è solo dove c'è un blog in questa lingua
     feedUrl: `${pageUrl(lang, 'blog')}feed.xml`,
     footRss: PAGES[lang].has('blog') ? `<li><a href="${pageUrl(lang, 'blog')}feed.xml">${esc(t.footer.rss)}</a></li>` : '',
-    github: cfg.github, issues: cfg.contactIssues,
+    contactUrl: mailto(), // «Segnala un problema» nel piè di pagina e nella pagina di confronto
     androidUrl: androidLive ? cfg.playStore : cfg.apk,
     androidNote: androidLive
       ? `<a href="${esc(cfg.apk)}" rel="noopener">${esc(t.cta.apk)}</a>`
-      : `${esc(t.cta.soon)} · <a href="${esc(releases)}" rel="noopener">${esc(t.cta.apk)}</a>`,
+      : `${esc(t.cta.soon)} · <a href="${esc(cfg.apk)}" rel="noopener">${esc(t.cta.apk)}</a>`,
     ogImage: abs('/assets/og.png'), ogAlt: t.og.alt,
     icon: Object.fromEntries(['app', 'download', 'code'].map((n) => [n, svg(n)])),
     legalLinks: cfg.legalPages.map((p) => { const to = linkTo(lang, p); return `<li><a href="${to.href}"${to.attrs}>${esc(t.legalNames[p])}${to.mark}</a></li>`; }).join(''),
@@ -355,7 +349,7 @@ function writePage({ lang, slug: pslug = '', tplName, extra, title, description,
     canonical: abs(path), alternates: alternates.join('\n'), langLinks,
     ogLocaleAlt: langsAvailable.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${T[l].ogLocale}">`).join('\n'),
     compatCurrent: pslug === 'compatibility' ? ' aria-current="page"' : '',
-    blogCurrent: pslug.startsWith('blog') ? ' aria-current="page"' : '', devCurrent: pslug === 'developers' ? ' aria-current="page"' : '',
+    blogCurrent: pslug.startsWith('blog') ? ' aria-current="page"' : '',
     jsonld, csp: '<!--CSP-->', ogType, headExtra,
   };
   const outFile = file || join(out, path, 'index.html');
@@ -375,6 +369,8 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, 'assets'), join(out, 'assets'), { recursive: true });
 // icone alla radice del dominio: Google e i browser cercano /favicon.ico e /apple-touch-icon.png lì
 for (const f of ['favicon.ico', 'apple-touch-icon.png']) cpSync(join(here, f), join(out, f));
+// testi delle licenze dei componenti di terzi: la pagina delle licenze li collega qui (le licenze chiedono di pubblicarli insieme all'app)
+cpSync(join(repo, 'THIRD-PARTY-NOTICES.md'), join(out, 'third-party-notices.txt'));
 
 // profilo altimetrico della pagina: cinque "tappe" = cinque sezioni
 const ROUTE = [[0, 128], [60, 124], [120, 116], [180, 120], [240, 100], [300, 108], [360, 84], [420, 96], [480, 70], [540, 88], [600, 60], [660, 78], [720, 52], [780, 70], [840, 44], [900, 66], [960, 36], [1020, 48], [1080, 18], [1140, 40], [1200, 34]];
@@ -397,8 +393,8 @@ function shotImg(key, lang, alt, { eager = false } = {}) {
   return `<img src="/assets/shots/${file}" width="${w}" height="${h}" alt="${esc(alt)}" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
 }
 
-/** SoftwareApplication: gratis, web + Android, categoria, licenza, elenco delle funzioni. Una sola definizione per home, compatibilità, confronto e guide.
- *  Il nome è «Spindro» e basta: altri prodotti e account si chiamano così, quindi categoria, descrizione breve, licenza e repository dicono di quale si parla.
+/** SoftwareApplication: gratis, web + Android, categoria, elenco delle funzioni. Una sola definizione per home, compatibilità, confronto e guide.
+ *  Il nome è «Spindro» e basta: altri prodotti e account si chiamano così, quindi categoria, descrizione breve e sito dicono di quale si parla.
  *  featureList viene da app.features dei testi (gli stessi elenchi che si leggono nella pagina di confronto e in llms-full.txt). */
 const appFeatures = (lang) => T[lang].app.features.map((x) => fill(x, lang));
 /** Limiti, usi adatti e nota sull'hardware: gli stessi testi per la pagina di confronto e per llms-full.txt. I rulli verificati vengono da compatibility.json. */
@@ -413,11 +409,11 @@ const appLd = (lang, description) => ({
   url: `${SITE_URL}/`, downloadUrl: cfg.apk, inLanguage: APP_LANGS, isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
   featureList: appFeatures(lang),
-  image: abs('/assets/og.png'), sameAs: [cfg.github], license: 'https://www.gnu.org/licenses/agpl-3.0.html', publisher: orgRef(),
+  image: abs('/assets/og.png'), publisher: orgRef(),
 });
 /** Il nome del sito e il logo per i motori di ricerca ("Spindro" invece del dominio, il logo accanto al risultato). Solo sulle home. */
 const siteLd = (lang) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Spindro', alternateName: ['Spindro.fit', 'spindro.fit'], url: `${SITE_URL}/`, inLanguage: lang, publisher: { '@id': `${SITE_URL}/#org` } });
-const orgLd = (lang) => ({ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/`, disambiguatingDescription: T[lang].app.disambiguation, logo: { '@type': 'ImageObject', url: abs('/assets/logo-512.png'), width: 512, height: 512 }, sameAs: [cfg.github] });
+const orgLd = (lang) => ({ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Spindro', url: `${SITE_URL}/`, disambiguatingDescription: T[lang].app.disambiguation, logo: { '@type': 'ImageObject', url: abs('/assets/logo-512.png'), width: 512, height: 512 } });
 const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 /** Testo visibile di un pezzo di HTML già generato: senza tag, con le entità riportate ai caratteri. */
 const textOf = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -467,7 +463,6 @@ for (const lang of LANGS) {
         bibOwn: bib(4), ownTitle: h.stages[4].title,
         games: h.games.map(([name, text], i) => `<li><figure><div class="phone">${shotImg(gameShots[i], lang, h.gamesAlt[i])}</div><figcaption><b>${esc(name)}</b><span>${esc(text)}</span></figcaption></figure></li>`).join(''),
         gamesFollow: HAS_WORKOUT_PLAN ? ` ${h.gamesFollow}` : '',
-        devPoints: h.devPoints.map((p) => `<li>${esc(p)}</li>`).join(''),
         blogCards: blogCards(lang, 3),
         ownPoints: h.ownPoints.map((p) => `<li>${esc(p)}</li>`).join(''),
         compatRows: h.compatRows.map(([name, what, st, label]) => `<tr><th scope="row">${esc(name)}<small>${esc(what)}</small></th><td><span class="chip ${st}">${esc(label)}</span></td></tr>`).join(''),
@@ -490,8 +485,9 @@ for (const lang of LANGS) {
       guideLinks: guideLinks(lang),
       protocolsUrl: linkTo(lang, 'blog/which-smart-trainers-work-with-spindro').href, // la guida ai protocolli esiste in ogni lingua del sito
       connectRows: c.connect.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
-      connectDoc: `${cfg.github}/blob/main/docs/connecting-devices.md`,
-      reportUrl: trainerReportUrl,
+      // lo stesso oggetto che usa l'app per «Segnala il tuo rullo» (js/report.js), poi le domande nella lingua della pagina
+      reportUrl: mailto('[Trainer] My trainer', `${c.reportMail.join('\n\n')}\n`),
+      deviceReportUrl: mailto('[Device] Controller or watch'),
       legend: ['verified', 'partial', 'expected', 'reported'].map((k) => `<li><span class="badge ${k}">${esc(c.status[k])}</span> ${esc(c.statusDesc[k])}</li>`).join(''),
       tableTrainers: table(compat.trainers), tableControllers: table(compat.controllers), tableWatches: table(compat.watches),
     },
@@ -543,29 +539,6 @@ for (const lang of LANGS) {
   }
 }
 
-
-// ---------- sviluppatori ----------
-// Le guide vivono nel repository (docs/games/*.md); i link ci sono solo per i file che esistono davvero.
-const DEV_COMMANDS = ['git clone https://github.com/C1aud1o/Spindro.git && cd Spindro', 'git checkout -b game/mygame beta', 'npm ci', 'npm run dev', '# then open  http://127.0.0.1:5173/index.html?game=tempo&demo=1', '', 'mkdir js/games/mygame', 'cp js/games/template/tempo.js js/games/mygame/index.js', '# add one line to js/games/registry.js, add games.mygame.* to the 5 locale files', '', 'npm run game:check -- mygame'].join('\n');
-for (const lang of langsOf('developers')) {
-  const d = T[lang].dev;
-  const ghBlob = (f) => `${cfg.github}/blob/main/${f}`;
-  const DOCS = [['CREATE-A-GAME.md', d.docsGuide], ['API.md', d.docsApi], ['DESIGN-RULES.md', d.docsRules]];
-  const docLinks = DOCS.filter(([f]) => existsSync(join(repo, 'docs/games', f))).map(([f, label], i) => `<a class="btn${i ? '' : ' primary'}" href="${ghBlob(`docs/games/${f}`)}" rel="noopener">${esc(label)}</a>`);
-  writePage({
-    lang, slug: 'developers', tplName: 'dev', title: d.title, description: d.description, lastmod: gitDate(['site/templates/dev.html', 'site/i18n']),
-    jsonld: `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'TechArticle', headline: d.h1, description: d.description, inLanguage: lang, url: abs(pageUrl(lang, 'developers')), publisher: { '@type': 'Organization', name: 'Spindro', url: SITE_URL } }).replace(/</g, '\\u003c')}</script>`,
-    extra: {
-      kit: d.kit.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(''),
-      rules: d.rules.map((r) => `<li>${esc(r)}</li>`).join(''),
-      three: d.three.map((r) => `<li>${esc(r)}</li>`).join(''),
-      ship: d.ship.map((r) => `<li>${esc(r)}</li>`).join(''),
-      commands: esc(DEV_COMMANDS),
-      docLinks: docLinks.join(''),
-      tempoShot: shotImg('tempo-menu', lang, d.tempoAlt),
-    },
-  });
-}
 
 // ---------- blog ----------
 // Indice, articoli e feed RSS solo nelle lingue che hanno almeno un articolo. Un articolo senza file in una lingua non viene costruito in quella lingua.
@@ -628,18 +601,16 @@ writeFileSync(join(out, 'robots.txt'), `${['*', ...AI_BOTS].map((u) => `User-age
 
 > ${en.home.description}
 
-${en.app.disambiguation} It is free and open source (AGPL-3.0), with no account and no subscription. The web app runs in Chrome or Edge on Android, Windows, macOS, Linux and ChromeOS; there is also an Android app. iPhone and iPad are not supported, because their browsers have no Web Bluetooth. Trainers verified on real hardware: ${verified}. Other FTMS, Tacx FE-C and Wahoo trainers are expected to work but are not verified.
+${en.app.disambiguation} It is free, with no account and no subscription. The web app runs in Chrome or Edge on Android, Windows, macOS, Linux and ChromeOS; there is also an Android app. iPhone and iPad are not supported, because their browsers have no Web Bluetooth. Trainers verified on real hardware: ${verified}. Other FTMS, Tacx FE-C and Wahoo trainers are expected to work but are not verified.
 
 ## Use it
 - [Web app](${abs(cfg.appPath)}): open it in Chrome or Edge and connect the trainer over Bluetooth
 - [Android app (APK)](${cfg.apk})
-- [Source code](${cfg.github})
 
 ## Facts
 - [Facts about Spindro](${SITE_URL}/llms-full.txt): what it is, where it runs, protocols, verified hardware, features, limits and who it suits, in short sentences, followed by the full text of the guides
 - [Compatible trainers, controllers and watches](${page('en', 'compatibility')}): what is verified on real hardware and what is only expected to work
-- [${en.compare.link}](${page('en', 'compare')}): price, account, devices, offline use, computer needed, files and source code, each fact with its source and the date it was checked; where each app is better
-- [Build a game](${page('en', 'developers')}): how to add a game to Spindro
+- [${en.compare.link}](${page('en', 'compare')}): price, account, devices, offline use, computer needed and files, each fact with its source and the date it was checked; where each app is better
 - [Privacy policy](${page('en', 'privacy')})
 - [Licences](${page('en', 'licenses')})
 
@@ -674,7 +645,6 @@ This file is generated with the website from the same texts and data as its page
 - Website: ${SITE_URL}/. Web app: ${abs(cfg.appPath)}. Android app (APK): ${cfg.apk}.
 - Price: free. No subscription, no ads, no in-app purchases.
 - Account: none. Rides, records and settings stay on your device.
-- Licence: GNU AGPL-3.0. Source code: ${cfg.github}
 - App languages: English, Italian, French, Spanish, German. Website languages: ${LANGS.map((l) => T[l].langName).join(', ')}.
 - ${en.footer.trademark}
 

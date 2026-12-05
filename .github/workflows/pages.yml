@@ -53,14 +53,15 @@ jobs:
           node-version: 22
 
       # ---- production: from the code of main ----
-      - name: Production app (web files only, without android/)
+      - name: Production app (web files only, without android/, code minified)
         working-directory: main
         run: |
+          npm ci
           node scripts/copy-web.mjs
-          [ -f www/sw.js ] || cp sw.js www/   # copy-web on main not updated yet
         env:
           CHANNEL: prod
           WEB_DEPLOY: '1'
+          MINIFY: '1'
           VERSION_CODE: web-${{ github.run_number }}
       - name: Production showcase site (site/dist)
         working-directory: main
@@ -70,10 +71,13 @@ jobs:
       - name: Beta app
         if: steps.branches.outputs.beta == 'true'
         working-directory: beta
-        run: node scripts/copy-web.mjs
+        run: |
+          npm ci
+          node scripts/copy-web.mjs
         env:
           CHANNEL: beta
           WEB_DEPLOY: '1'
+          MINIFY: '1'
           VERSION_CODE: web-${{ github.run_number }}
 
       # Published layout. To change the domain: CNAME on main and "siteUrl" in site/config.json.
@@ -83,11 +87,13 @@ jobs:
           cp -r main/site/dist/. pub/
           cp -r main/www/. pub/app/
           gh release download app-android -p spindro.apk -D pub/app --repo "$GITHUB_REPOSITORY" || echo "APK not available yet"
+          gh release download app-android -p spindro-remote.zip -D pub/app --repo "$GITHUB_REPOSITORY" || echo "extension zip not available yet"
           [ -f pub/app/spindro.apk ] && cp pub/app/spindro.apk pub/app/ride-freedom.apk  # vecchi link
           if [ "${{ steps.branches.outputs.beta }}" = "true" ]; then
             mkdir -p pub/beta
             cp -r beta/www/. pub/beta/
             gh release download app-android-beta -p spindro-beta.apk -D pub/beta --repo "$GITHUB_REPOSITORY" || echo "beta APK not available yet"
+            gh release download app-android-beta -p spindro-remote.zip -D pub/beta --repo "$GITHUB_REPOSITORY" || echo "beta extension zip not available yet"
           fi
           # /beta/ must not be indexed (besides the noindex meta in the app); this also holds when the robots.txt on main is older
           grep -q '^Disallow: /beta/' pub/robots.txt || printf 'User-agent: *\nDisallow: /beta/\n' >> pub/robots.txt
@@ -97,6 +103,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pub
+
+      # Firebase Hosting gets the same folder (docs/environments.md). The step runs only once the repository has the variable
+      # FIREBASE_PROJECT (the project id) and the secret FIREBASE_SERVICE_ACCOUNT (the JSON key of a service account with the
+      # role "Firebase Hosting Admin"). The hosting rules are the "hosting" block of firebase.json on main.
+      - name: Deploy the same folder to Firebase Hosting
+        if: vars.FIREBASE_PROJECT != ''
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT }}
+        run: |
+          [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || { echo "::error::The secret FIREBASE_SERVICE_ACCOUNT is missing"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          node -e 'const c = require("./main/firebase.json"); require("fs").writeFileSync("firebase.json", JSON.stringify({ hosting: c.hosting }))'
+          npm ci --prefix main/firebase
+          main/firebase/node_modules/.bin/firebase deploy --only hosting --project "$FIREBASE_PROJECT" --non-interactive
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
 
   deploy:
     needs: build

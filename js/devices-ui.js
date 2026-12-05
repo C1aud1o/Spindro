@@ -4,6 +4,7 @@
 // Tutto raggiungibile col Click (bottoni e select veri). Spiegazione per l'utente: docs/connecting-devices.md.
 import { POWER_OPTIONS, CADENCE_OPTIONS } from './sources.js';
 import { roleKeys } from './connect.js';
+import { REPORT_EMAIL } from './config.js';
 
 const ROLE_KEY = { trainer: 'devices.role.trainer', hr: 'devices.role.hr', click: 'devices.role.click', power: 'devices.role.power', cadence: 'devices.role.cadence', '?': 'devices.role.unknown' };
 const PROTO = { ftms: 'FTMS', fec: 'FE-C', wahoo: 'Wahoo', basic: 'CP/CSC' };
@@ -25,7 +26,7 @@ export function problemHtml(problem, t, { retryId = '', reportId = '' } = {}) {
     else if (code === 'busy') steps = list(['connectHelp.apps', 'connectHelp.wake', 'connectHelp.near']);
     else steps = '';
   }
-  const reportable = !['off', 'permission'].includes(code);
+  const reportable = !!REPORT_EMAIL && !['off', 'permission'].includes(code); // reports go by e-mail: no address, no button
   const btn = (id, act, label) => `<button class="ghost"${id ? ` id="${id}"` : ''} data-act="${act}">${esc(label)}</button>`;
   const retryLabel = code === 'unsupportedDevice' ? t('connect.chooseOther') : t('connectHelp.retry');
   return `<b>${esc(title)}</b>${body}${steps}<div class="row2">${btn(retryId, 'retry', retryLabel)}${reportable ? btn(reportId, 'report', code === 'unsupportedDevice' ? t('connect.report') : t('trainerReport.button')) : ''}</div>`;

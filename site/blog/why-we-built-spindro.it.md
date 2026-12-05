@@ -35,14 +35,12 @@ Preferiamo dirlo chiaramente piuttosto che te ne accorga in una fredda sera di m
 
 Spindro è una web app statica: file JavaScript semplici, niente bundler, nessun nostro server da cui passino le tue uscite. L'app Android è lo stesso codice in un involucro Capacitor. Uscite, record e impostazioni restano sul tuo dispositivo; non c'è un account da creare. I dati escono dal dispositivo solo se scegli di usare Strava, guardare un video YouTube o esportare un file. Questo sito conta le visite in forma anonima, senza cookie, e l'app chiede il permesso prima di contare qualsiasi cosa.
 
-Il codice è pubblico con licenza AGPL-3.0, il che significa che resta pubblico, anche nelle versioni modificate da altri.
-
 ## A proposito di abbonamenti
 
 Le piattaforme di indoor cycling più note sono abbonamenti a pagamento. È un modo legittimo di finanziare un grande servizio con mondi dal vivo e server. Ma non è ciò che tutti vogliono pagare quando il rullo ce l'hanno già e vogliono solo seguire un allenamento. Spindro è uno scambio diverso: meno spettacolo, nessuna bolletta ricorrente. [Il confronto con Zwift, MyWhoosh e Rouvy](/it/compare/) mette i dati fianco a fianco, con le fonti. Zwift, Garmin, Strava, Tacx, Wahoo, Van Rysel e gli altri nomi citati sono marchi dei rispettivi proprietari e non siamo affiliati a nessuno di loro.
 
 ## Aiutaci a rendere la tabella onesta
 
-La cosa più utile che puoi fare è pedalarci e dircelo. Se provi il tuo rullo, usa «Segnala il tuo rullo» nell'app o apri una segnalazione su GitHub con il modello, cosa ha funzionato e cosa no. Ogni segnalazione trasforma un «dovrebbe funzionare» della nostra tabella in qualcosa di reale. Se sai scrivere codice, c'è anche [una pagina su come creare un gioco](/it/developers/).
+La cosa più utile che puoi fare è pedalarci e dircelo. Se provi il tuo rullo, usa «Segnala il tuo rullo» nell'app e dicci il modello, cosa ha funzionato e cosa no. Ogni segnalazione trasforma un «dovrebbe funzionare» della nostra tabella in qualcosa di reale.
 
 Apri la web app, collega il rullo, pedala. Ci vuole circa un minuto.

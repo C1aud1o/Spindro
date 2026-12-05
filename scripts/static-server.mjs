@@ -1,10 +1,10 @@
-// Minimal static file server for the repo root (no dependencies, no build). Used by `npm run dev`, the tests and `npm run game:check`.
+// Minimal static file server for the repo root (or another folder) (no dependencies, no build). Used by `npm run dev`, the tests and `npm run game:check`.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
@@ -12,8 +12,9 @@ const TYPES = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.wasm': 'application/wasm', '.gpx': 'application/gpx+xml', '.glb': 'model/gltf-binary',
 };
 
-/** Starts the server on `port` (0 = any free port) and resolves with { server, port, url }. */
-export function startServer(port = 0, host = '127.0.0.1') {
+/** Starts the server on `port` (0 = any free port) and resolves with { server, port, url }. `dir`: another folder to serve (a built copy of the app). */
+export function startServer(port = 0, host = '127.0.0.1', dir = null) {
+  const root = dir ? resolve(dir) : repoRoot;
   const server = http.createServer(async (req, res) => {
     try {
       let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));

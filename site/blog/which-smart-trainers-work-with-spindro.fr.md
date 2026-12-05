@@ -36,7 +36,7 @@ L'ERG est la page de données `0x31`, en unités de 0,25 W. La pente est la page
 
 ## Wahoo legacy
 
-Les KICKR, KICKR SNAP et KICKR CORE au firmware antérieur à FTMS (avant 2020 environ) reçoivent les commandes sur une caractéristique propriétaire, dans le service standard Cycling Power. Puissance et cadence arrivent dans des mesures Cycling Power Measurement ordinaires (`0x2A63`). Pas de documentation publique officielle : les formats viennent de code open source.
+Les KICKR, KICKR SNAP et KICKR CORE au firmware antérieur à FTMS (avant 2020 environ) reçoivent les commandes sur une caractéristique propriétaire, dans le service standard Cycling Power. Puissance et cadence arrivent dans des mesures Cycling Power Measurement ordinaires (`0x2A63`). Pas de documentation publique officielle : les formats viennent de projets tiers.
 
 L'application déverrouille le contrôle avec `0x20 0xEE 0xFC`. L'ERG est `0x42` suivi des watts. La pente est `0x43` (poids, résistance au roulement, coefficient de vent), puis `0x46` avec la pente. L'appareil répond `0x01` suivi de l'opcode ; certains firmwares sautent la réponse.
 

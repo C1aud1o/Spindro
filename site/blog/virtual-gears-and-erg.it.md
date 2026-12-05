@@ -5,7 +5,7 @@ date: 2026-11-15
 order: 2
 image: ride
 ---
-Un rullo smart è un volano con un freno e una radio. Al freno si può dire cosa fare. Questo articolo spiega come glielo dice Spindro, usando le parti di codice che fanno il lavoro, così che ogni affermazione si possa controllare nel repository.
+Un rullo smart è un volano con un freno e una radio. Al freno si può dire cosa fare. Questo articolo spiega come glielo dice Spindro.
 
 ## FTMS in parole semplici
 
@@ -29,7 +29,7 @@ In ERG il rullo tiene una potenza. Chiedi 150 W e il freno si regola in modo che
 
 Alcuni rulli, e il Van Rysel D100 che usiamo è uno di questi, sembrano fissare la resistenza per la potenza richiesta alla velocità del momento e non la ricalcolano finché non ricevono un nuovo comando. Se acceleri, la resistenza resta dov'era e la potenza si allontana dall'obiettivo.
 
-Così l'app ripete il comando circa ogni due secondi anche se il valore non è cambiato. In concreto, il ciclo principale da un secondo azzera la memoria dell'«ultimo inviato» quando sono passati più di 1,8 secondi, e al giro successivo l'obiettivo viene rimandato. Il costo è qualche scrittura Bluetooth. Il vantaggio è che la resistenza segue la cadenza e i watt restano sull'obiettivo. Un test nel repository verifica che lo stesso valore venga rinviato col passare del tempo.
+Così l'app ripete il comando circa ogni due secondi anche se il valore non è cambiato. In concreto, il ciclo principale da un secondo azzera la memoria dell'«ultimo inviato» quando sono passati più di 1,8 secondi, e al giro successivo l'obiettivo viene rimandato. Il costo è qualche scrittura Bluetooth. Il vantaggio è che la resistenza segue la cadenza e i watt restano sull'obiettivo. Un test automatico verifica che lo stesso valore venga rinviato col passare del tempo.
 
 ## Il cambio virtuale
 
@@ -47,10 +47,10 @@ Non tutti i rulli mandano la cadenza, e il D100 non la manda. Ma su un rullo con
 
 Cadenza e watt dicono all'app cosa fai con le gambe. Un controller fa parlare anche le mani. Uno Zwift Click ha i tasti + e −: in modalità a marce cambiano marcia su e giù; in ERG cambiano l'obiettivo di 5 W, e durante un allenamento alzano o abbassano l'intensità del 5%. L'app può anche usare i tasti per muoversi nei menu, quindi non serve toccare il telefono sul manubrio.
 
-Siamo prudenti su ciò che affermiamo. Solo i tasti + e − di un Click v2 sono stati usati su hardware vero. Gli altri tasti sono associati da tabelle open source, quindi l'app include una verifica tasti: mostra quale tasto riceve, ti lascia associarlo e produce un breve rapporto che puoi inviarci.
+Siamo prudenti su ciò che affermiamo. Solo i tasti + e − di un Click v2 sono stati usati su hardware vero. Gli altri tasti seguono tabelle di progetti di terze parti, quindi l'app include una verifica tasti: mostra quale tasto riceve, ti lascia associarlo e produce un breve rapporto che puoi inviarci.
 
 ![La verifica tasti: mostra quale tasto riceve l'app da uno Zwift Click.](shot:keycheck)
 
 ## Limiti
 
-Tutto questo è stato provato su un rullo solo. Altri rulli possono comportarsi in modo diverso, per esempio rispondendo in modo diverso ai comandi di controllo o ignorandone alcuni. Se il tuo fa qualcosa di strano, dicci: l'app ha una segnalazione che include il registro tecnico. Il codice è in `js/ftms.js`, `js/gears.js` e `js/calibrate.js`, abbastanza breve da leggerlo in una sera.
+Tutto questo è stato provato su un rullo solo. Altri rulli possono comportarsi in modo diverso, per esempio rispondendo in modo diverso ai comandi di controllo o ignorandone alcuni. Se il tuo fa qualcosa di strano, dicci: l'app ha una segnalazione che include il registro tecnico.

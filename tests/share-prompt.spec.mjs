@@ -54,8 +54,8 @@ test('compare alla terza uscita; «Non ora» la chiude per sempre', async ({ pag
   await open(page, { rides: 2 });
   await rideAndFinish(page);
   await expect(page.locator('#sharePrompt')).toBeVisible();
-  await expect(page.locator('#sharePrompt')).toContainText('Enjoying Spindro? Tell a friend or leave a star on GitHub');
-  await expect(page.locator('#sharePrompt button')).toHaveCount(3);
+  await expect(page.locator('#sharePromptText')).toHaveText('Enjoying Spindro? Tell a friend.');
+  await expect(page.locator('#sharePrompt button')).toHaveCount(2); // «Tell a friend» and «Not now»
   await page.click('#sharePromptLater');
   await expect(page.locator('#sharePrompt')).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem('sharePromptDone'))).toBe('1');
@@ -81,19 +81,22 @@ test('«Dillo a un amico» apre il pannello di condivisione con l\'indirizzo del
   await expect.poll(() => gc(page)).toEqual(['share-prompt/share']);
 });
 
-test('«Stella su GitHub» apre il repository e conta solo con il consenso', async ({ page }) => {
+test('compare anche dopo la terza uscita se non è mai stato chiuso, e non apre nessuna pagina esterna', async ({ page }) => {
   await open(page, { rides: 5, consent: true });
   await rideAndFinish(page);
   await expect(page.locator('#sharePrompt')).toBeVisible(); // dalla terza in poi, se non è mai stato chiuso
-  await page.click('#sharePromptStar');
-  expect(await page.evaluate(() => window.__opened)).toEqual(['https://github.com/C1aud1o/Spindro']);
+  await expect(page.locator('#sharePrompt a, #sharePromptStar')).toHaveCount(0);
+  await page.click('#sharePromptLater');
   await expect(page.locator('#sharePrompt')).toBeHidden();
-  await expect.poll(() => gc(page)).toEqual(['share-prompt/star']);
+  expect(await page.evaluate(() => window.__opened)).toEqual([]);
+  await expect.poll(() => gc(page)).toEqual(['share-prompt/dismiss']);
 });
 
 test('i testi esistono nelle cinque lingue', () => {
   for (const l of ['en', 'it', 'fr', 'es', 'de']) {
     const d = JSON.parse(readFileSync(fileURLToPath(new URL(`../locales/${l}.json`, import.meta.url)), 'utf8'));
-    for (const k of ['promptText', 'promptShare', 'promptStar', 'promptLater', 'promptTitle', 'promptShareText', 'promptCopied']) expect(d[`share.${k}`], `${l} share.${k}`).toBeTruthy();
+    for (const k of ['promptText', 'promptShare', 'promptLater', 'promptTitle', 'promptShareText', 'promptCopied']) expect(d[`share.${k}`], `${l} share.${k}`).toBeTruthy();
+    expect(d['share.promptStar'], `${l}: no star button`).toBeUndefined();
+    for (const k of ['promptText', 'promptShareText', 'promptTitle']) expect(d[`share.${k}`], `${l} share.${k}`).not.toMatch(/github|open.source|c[oó]digo abierto/i);
   }
 });

@@ -1,4 +1,4 @@
-Spindro convierte tu teléfono en una app de ciclismo gratuita y de código abierto para tu rodillo inteligente. Sin suscripción y sin cuenta obligatoria. Tus datos se quedan en tu dispositivo.
+Spindro convierte tu teléfono en una app de ciclismo gratuita para tu rodillo inteligente. Sin suscripción y sin cuenta obligatoria. Tus datos se quedan en tu dispositivo.
 
 CONECTA TU RODILLO
 • Bluetooth con elección automática del protocolo: FTMS (el protocolo Bluetooth estándar que usa la mayoría de los rodillos inteligentes recientes), Tacx FE-C por Bluetooth y Wahoo legacy (experimentales: hasta ahora probados solo con un rodillo simulado, no con equipos reales) o solo lectura Cycling Power / Speed & Cadence.
@@ -28,9 +28,6 @@ HISTORIAL Y EXPORTACIÓN
 • Graba cada salida en un archivo .FIT que puedes importar a Garmin Connect, Strava y otros servicios.
 • Historial con minutos semanales, récords de potencia (5 s, 1, 5, 20 min), FTP estimada y gráfico de cada salida. Tarjeta para compartir al terminar.
 • Inicio y pausa automáticos, objetivo semanal, zonas cardíacas, copia de seguridad.
-
-CÓDIGO ABIERTO
-El código fuente es público con licencia AGPL-3.0.
 
 Consejo: el rodillo admite una sola conexión Bluetooth a la vez; cierra otras apps de ciclismo.
 

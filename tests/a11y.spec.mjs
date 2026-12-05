@@ -111,7 +111,7 @@ test.describe('sito', () => {
       const ld = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']));
       if (/^(\/[a-z]{2})?\/(compatibility\/)?$/.test(path)) expect(ld).toContain('SoftwareApplication');
       if (/\/blog\/./.test(path)) expect(ld).toEqual(expect.arrayContaining(['Article', 'FAQPage', 'HowTo']));
-      if (path.endsWith('/compare/')) { expect(ld).toEqual(expect.arrayContaining(['WebPage', 'SoftwareApplication', 'FAQPage'])); await expect(page.locator('table.vs tbody tr')).toHaveCount(11); await expect(page.locator('table.vs small.src a').first()).toBeVisible(); }
+      if (path.endsWith('/compare/')) { expect(ld).toEqual(expect.arrayContaining(['WebPage', 'SoftwareApplication', 'FAQPage'])); await expect(page.locator('table.vs tbody tr')).toHaveCount(10); await expect(page.locator('table.vs small.src a').first()).toBeVisible(); }
       expect(refused, 'blocked by the Content-Security-Policy').toEqual([]);
       const lang = await page.evaluate(() => document.documentElement.lang);
       expect(lang).toBe(siteLang(path));
@@ -125,10 +125,11 @@ test.describe('sito', () => {
       await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement.closest('details.langs') !== null && document.activeElement.tagName), 'Tab entra nelle voci del menu').toBe('A');
       await axe(page, `${path} (menu delle lingue aperto)`);
       await menu.locator('summary').click(); await expect(menu).not.toHaveAttribute('open', '');
-      // ogni pagina porta ai testi legali, al codice sorgente e a un contatto
+      // ogni pagina porta ai testi legali e a un contatto per email; nessun link al repository
       for (const slug of ['privacy', 'terms', 'licenses', 'trademarks']) await expect(page.locator(`footer a[href$="/${slug}/"]`)).toHaveCount(1);
-      await expect(page.locator('footer a[href*="github.com/C1aud1o/Spindro"]').first()).toBeVisible();
-      await expect(page.locator('footer a[href$="/issues"]')).toHaveCount(1);
+      await expect(page.locator('footer a[href="mailto:report@spindro.fit"]')).toHaveCount(1);
+      await expect(page.locator('footer a[href="mailto:report@spindro.fit"]')).toBeVisible();
+      await expect(page.locator('a[href*="github.com/C1aud1o"]')).toHaveCount(0);
     });
   }
 });

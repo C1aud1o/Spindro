@@ -1,4 +1,4 @@
-Spindro macht dein Handy zu einer kostenlosen Open-Source-Radsport-App für deinen Smart Trainer. Kein Abo, kein Konto nötig. Deine Daten bleiben auf deinem Gerät.
+Spindro macht dein Handy zu einer kostenlosen Radsport-App für deinen Smart Trainer. Kein Abo, kein Konto nötig. Deine Daten bleiben auf deinem Gerät.
 
 TRAINER VERBINDEN
 • Bluetooth mit automatischer Protokollwahl: FTMS (das Standard-Bluetooth-Protokoll der meisten neueren Smart Trainer), Tacx FE-C über Bluetooth und Wahoo Legacy (experimentell: bisher nur mit einem simulierten Trainer getestet, nicht mit echter Hardware) oder reine Anzeige über Cycling Power / Speed & Cadence.
@@ -28,9 +28,6 @@ VERLAUF UND EXPORT
 • Jede Fahrt wird als .FIT-Datei gespeichert, importierbar in Garmin Connect, Strava und andere Dienste.
 • Verlauf mit Wochenminuten, Leistungsrekorden (5 s, 1, 5, 20 Min.), geschätzter FTP und Diagramm je Fahrt. Teilen-Karte am Ende der Fahrt.
 • Automatischer Start und Pause, Wochenziel, Herzfrequenzzonen, Datensicherung.
-
-OPEN SOURCE
-Der Quellcode ist öffentlich unter der AGPL-3.0.
 
 Tipp: Der Trainer akzeptiert nur eine Bluetooth-Verbindung gleichzeitig – schließe andere Rad-Apps vorher.
 

@@ -1,5 +1,5 @@
 {
-  "_doc": "Tabella della pagina di confronto (/compare/). Qui c'è solo l'inglese: ogni voce (label), ogni cella (value) e ogni altra app (text) è { \"en\": … }; le altre lingue mettono le traduzioni nel proprio site/i18n/<lingua>.json, sotto data.compare.rows.<id riga>.label, data.compare.rows.<id riga>.<id prodotto> e data.compare.others.<id>. Una traduzione mancante ripiega sull'inglese e la build lo scrive; tests/site.spec.mjs fallisce. Ogni cella ha almeno una fonte (sources: url e, se serve, label) e la data del controllo (checked, AAAA-MM-GG): fonti e date stanno solo qui, uguali per tutte le lingue. Per i prodotti degli altri la fonte è una pagina del loro sito (prezzi, requisiti, FAQ, termini) aperta in quella data; per Spindro è un file del repository. Regole: niente a memoria, niente stime; se una cosa non si riesce a verificare sul sito del produttore si scrive che va vista sul loro sito oppure si toglie la riga. I prezzi si riportano nella valuta e per il mercato che la fonte indica. {workouts}, {plans}, {games}, {precacheMB}, {modelsMB} vengono da facts.json. Quando si ricontrolla una cella si aggiorna la sua data; la pagina mostra la più vecchia.",
+  "_doc": "Tabella della pagina di confronto (/compare/). Qui c'è solo l'inglese: ogni voce (label), ogni cella (value) e ogni altra app (text) è { \"en\": … }; le altre lingue mettono le traduzioni nel proprio site/i18n/<lingua>.json, sotto data.compare.rows.<id riga>.label, data.compare.rows.<id riga>.<id prodotto> e data.compare.others.<id>. Una traduzione mancante ripiega sull'inglese e la build lo scrive; tests/site.spec.mjs fallisce. Ogni cella ha almeno una fonte (sources: url e, se serve, label) e la data del controllo (checked, AAAA-MM-GG): fonti e date stanno solo qui, uguali per tutte le lingue. Per i prodotti degli altri la fonte è una pagina del loro sito (prezzi, requisiti, FAQ, termini) aperta in quella data; per Spindro è una pagina di spindro.fit che dice la stessa cosa (home, compatibilità, una guida, privacy) oppure l'app stessa (/app/). Regole: niente a memoria, niente stime; se una cosa non si riesce a verificare sul sito del produttore si scrive che va vista sul loro sito oppure si toglie la riga. I prezzi si riportano nella valuta e per il mercato che la fonte indica. {workouts}, {plans}, {games}, {precacheMB}, {modelsMB} vengono da facts.json. Quando si ricontrolla una cella si aggiorna la sua data; la pagina mostra la più vecchia.",
   "products": [
     {
       "id": "spindro",
@@ -35,8 +35,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/README.md",
-              "label": "README.md"
+              "url": "https://spindro.fit/",
+              "label": "spindro.fit"
             }
           ],
           "checked": "2026-12-03"
@@ -94,10 +94,6 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/config.js",
-              "label": "js/config.js"
-            },
-            {
               "url": "https://spindro.fit/privacy/",
               "label": "spindro.fit/privacy"
             }
@@ -151,8 +147,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/docs/connecting-devices.md",
-              "label": "docs/connecting-devices.md"
+              "url": "https://spindro.fit/compatibility/",
+              "label": "spindro.fit/compatibility"
             }
           ],
           "checked": "2026-12-03"
@@ -213,8 +209,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/docs/connecting-devices.md",
-              "label": "docs/connecting-devices.md"
+              "url": "https://spindro.fit/compatibility/",
+              "label": "spindro.fit/compatibility"
             }
           ],
           "checked": "2026-12-03"
@@ -275,8 +271,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/sw.js",
-              "label": "sw.js"
+              "url": "https://spindro.fit/",
+              "label": "spindro.fit"
             }
           ],
           "checked": "2026-12-03"
@@ -328,8 +324,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/docs/connecting-devices.md",
-              "label": "docs/connecting-devices.md"
+              "url": "https://spindro.fit/compatibility/",
+              "label": "spindro.fit/compatibility"
             }
           ],
           "checked": "2026-12-03"
@@ -381,8 +377,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/sw.js",
-              "label": "sw.js"
+              "url": "https://spindro.fit/app/",
+              "label": "spindro.fit/app"
             }
           ],
           "checked": "2026-12-03"
@@ -423,59 +419,6 @@
       }
     },
     {
-      "id": "source",
-      "label": {
-        "en": "Source code"
-      },
-      "cells": {
-        "spindro": {
-          "value": {
-            "en": "Open source, AGPL-3.0."
-          },
-          "sources": [
-            {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/LICENSE",
-              "label": "LICENSE"
-            }
-          ],
-          "checked": "2026-12-03"
-        },
-        "zwift": {
-          "value": {
-            "en": "Not open source: the terms of service forbid reverse engineering."
-          },
-          "sources": [
-            {
-              "url": "https://support.zwift.com/en_us/terms-of-service-HJt7VBYyH"
-            }
-          ],
-          "checked": "2026-12-03"
-        },
-        "mywhoosh": {
-          "value": {
-            "en": "Not open source: the terms reserve all rights."
-          },
-          "sources": [
-            {
-              "url": "https://mywhoosh.com/terms-and-conditions/"
-            }
-          ],
-          "checked": "2026-12-03"
-        },
-        "rouvy": {
-          "value": {
-            "en": "Not open source: the terms of use forbid reverse engineering and access to the source code."
-          },
-          "sources": [
-            {
-              "url": "https://rouvy.com/terms-of-use"
-            }
-          ],
-          "checked": "2026-12-03"
-        }
-      }
-    },
-    {
       "id": "files",
       "label": {
         "en": "Workout and ride files"
@@ -487,16 +430,12 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/workouts.js",
-              "label": "js/workouts.js"
+              "url": "https://spindro.fit/blog/free-zwo-workout-player-fit-export/",
+              "label": "spindro.fit"
             },
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/fit.js",
-              "label": "js/fit.js"
-            },
-            {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/route.js",
-              "label": "js/route.js"
+              "url": "https://spindro.fit/blog/free-kinomap-rouvy-alternative-youtube-gpx/",
+              "label": "spindro.fit"
             }
           ],
           "checked": "2026-12-03"
@@ -557,12 +496,8 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/workouts.js",
-              "label": "js/workouts.js"
-            },
-            {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/plans.js",
-              "label": "js/plans.js"
+              "url": "https://spindro.fit/",
+              "label": "spindro.fit"
             }
           ],
           "checked": "2026-12-03"
@@ -617,12 +552,12 @@
           },
           "sources": [
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/games/registry.js",
-              "label": "js/games/registry.js"
+              "url": "https://spindro.fit/",
+              "label": "spindro.fit"
             },
             {
-              "url": "https://github.com/C1aud1o/Spindro/blob/main/js/videoride.js",
-              "label": "js/videoride.js"
+              "url": "https://spindro.fit/blog/free-kinomap-rouvy-alternative-youtube-gpx/",
+              "label": "spindro.fit"
             }
           ],
           "checked": "2026-12-03"
@@ -703,7 +638,7 @@
       "name": "QZ (qdomyos-zwift)",
       "url": "https://www.qzfitness.com/",
       "text": {
-        "en": "An open-source app (GPL-3.0) that connects bikes, treadmills, rowers and ellipticals to training apps such as Zwift and Peloton."
+        "en": "An app under the GPL-3.0 licence that connects bikes, treadmills, rowers and ellipticals to training apps such as Zwift and Peloton."
       },
       "sources": [
         {

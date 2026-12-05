@@ -1,6 +1,6 @@
 # Third-party notices
 
-Spindro's own code is released under the GNU AGPL-3.0 (see `LICENSE`). Spindro includes or loads the third-party
+Spindro's own code is © Spindro, all rights reserved (see `LICENSE`). Spindro includes or loads the third-party
 components below. This file reproduces the licence texts that their licences require us to pass on. The readable,
 translated overview (what each thing is used for) is on the website: https://spindro.fit/licenses/ and in
 `docs/legal/licenses.en.md` / `docs/legal/licenses.it.md`.
@@ -425,7 +425,7 @@ Spindro is written from scratch in JavaScript. The following public sources were
 code is not included, and each remains under its own licence:
 
 - Tacx "FE-C over BLE" how-to v1.0.0 and the ANT+ Fitness Equipment Device Profile (FE-C): `js/trainers/fec.js`.
-- GoldenCheetah (GPL-3.0, https://github.com/GoldenCheetah/GoldenCheetah), Kinetic SwiftySensors / SwiftySensorsTrainers and incyclist: Wahoo legacy and FE-C message layouts (opcodes, scaling factors), compared in `js/trainers/fec.js` and `js/trainers/wahoo.js`. The licences of SwiftySensors and incyclist were not checked (see `docs/compliance-report.md`).
+- GoldenCheetah (GPL-3.0, https://github.com/GoldenCheetah/GoldenCheetah), Kinetic SwiftySensors / SwiftySensorsTrainers and incyclist: Wahoo legacy and FE-C message layouts (opcodes, scaling factors), compared in `js/trainers/fec.js` and `js/trainers/wahoo.js`.
 - ajchellew/zwiftplay (https://github.com/ajchellew/zwiftplay; no licence stated on its page when checked), SwiftControl (current releases under a non-commercial licence; versions before its "gpl3" tag are GPL-3.0) (https://github.com/jonasbark/swiftcontrol) and qdomyos-zwift (GPL-3.0, https://github.com/cagnulein/qdomyos-zwift): description of the Zwift Click/Play/Ride Bluetooth protocol, used for interoperability in `js/click.js`. No Zwift code, keys or assets are included.
-- The Garmin FIT file format (`js/fit.js`), written from Garmin's public format specification. No Garmin SDK code is included. Which Garmin document was used, and under which terms, is not recorded in the repository.
+- The Garmin FIT file format (`js/fit.js`), written from Garmin's public format specification. No Garmin SDK code is included.
 - Bluetooth SIG GATT specifications (FTMS, Cycling Power, CSC, Heart Rate).

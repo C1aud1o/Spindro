@@ -19,7 +19,7 @@ import { encodeFit, encodeWorkoutFit, encodeZwo } from './fit.js';
 import { Strava } from './strava.js';
 import { STRAVA_PROXY, GOATCOUNTER_URL, SENTRY_DSN, SITE_URL , REPORT_EMAIL } from './config.js';
 import { initMonitoring, track, trackOnce, durationRange, consentAsked, consentGiven, setConsent } from './monitor.js';
-import { buildReportUrl, buildMail, REPO } from './report.js';
+import { buildReportUrl, buildMail } from './report.js';
 import { setupDebug } from './debugview.js';
 import { rideStats, renderHistory } from './history.js';
 // glowSetting vive qui (stessa chiave di games/kit3d.js) per non caricare three.js all'avvio
@@ -1260,28 +1260,26 @@ $('devModeOff').addEventListener('change', (e) => {
 function closeDebugPanel() { if (!$('debugPanel').hidden) $('closeDebug').click(); }
 applyDevMode();
 
-// ---------- Segnala un problema (issue GitHub precompilata, senza dati personali) ----------
+// ---------- Segnala un problema (e-mail precompilata, senza dati personali) ----------
 $('reportIssue').addEventListener('click', () => {
+  if (!REPORT_EMAIL) return;
   const dev = [trainer, click, hrm].filter((x) => x?.connected).map((x) => x.device?.name).filter(Boolean).join(', ') || 'none';
-  const body = [
-    '**What happened?**', '', '', '**What did you expect?**', '', '', '---',
-    `App version: ${BUILD}`, `Platform: ${isNative ? 'Android app' : 'Web'}`, `Browser: ${navigator.userAgent}`, `Connected device: ${dev}`, `Language: ${getLang()}`,
-  ].join('\n');
-  if (REPORT_EMAIL) { sendReport(buildMail({ to: REPORT_EMAIL, subject: '[Problem] Report from Spindro', ...mailWords(), lines: [`App version: ${BUILD}`, `Platform: ${isNative ? 'Android app' : 'Web'}`, `Connected device: ${dev}`, `Language: ${getLang()}`, ...reportExtra()] })); return; }
-  const url = `https://github.com/C1aud1o/Spindro/issues/new?title=${encodeURIComponent('Report from Spindro')}&body=${encodeURIComponent(body)}`;
-  openExternal(url);
+  sendReport(buildMail({ to: REPORT_EMAIL, subject: '[Problem] Report from Spindro', ...mailWords(), lines: [`App version: ${BUILD}`, `Platform: ${isNative ? 'Android app' : 'Web'}`, `Connected device: ${dev}`, `Language: ${getLang()}`, ...reportExtra()] }));
 });
 // ---------- Reports by e-mail: the person's own mail program opens with the message ready (js/report.js) ----------
-// the two lines under the buttons name the address; without one (a fork) the buttons open a GitHub issue and the lines are hidden
-const setReportHelp = () => { $('reportHelp').textContent = REPORT_EMAIL ? t('report.hint', { email: REPORT_EMAIL }) : ''; $('reportHelp').hidden = $('trainerReportHelp').hidden = !REPORT_EMAIL; };
+// the two lines under the buttons name the address; without one (REPORT_EMAIL empty in js/config.js) the report buttons and their lines are hidden
+const setReportHelp = () => {
+  $('reportHelp').textContent = REPORT_EMAIL ? t('report.hint', { email: REPORT_EMAIL }) : '';
+  for (const id of ['reportIssue', 'reportHelp', 'reportTrainer', 'trainerReportHelp']) $(id).hidden = !REPORT_EMAIL;
+};
 setReportHelp(); window.addEventListener('langchange', setReportHelp);
 const mailWords = () => ({ intro: t('report.mailIntro'), autoLabel: t('report.mailAuto') });
 // the phone or browser, then the last connection steps (newest last): what tells us where a connection stopped
 const reportExtra = () => [`Device: ${navigator.userAgent}`, 'Last steps:', ...diaryText().split('\n').filter(Boolean).slice(-25)];
-/** `r`: a link (GitHub issue or mailto:) or { url, text } from buildMail. A mailto: opens the mail program; if none opens, the report can be copied. */
+/** `r`: a mailto: link or { url, text } from buildMail. The mail program opens; if none opens, the report can be copied. */
 function sendReport(r) {
-  const url = typeof r === 'string' ? r : r.url;
-  if (!url.startsWith('mailto:')) { openExternal(url); return; }
+  const url = typeof r === 'string' ? r : r?.url;
+  if (!url) return; // no address configured: nothing to send
   const text = typeof r === 'string' ? decodeURIComponent(url.replace(/^mailto:([^?]*)\?subject=([^&]*)&body=/, 'To: $1\nSubject: $2\n\n')) : r.text;
   const offerCopy = async () => { if (await ask(t('report.mailOpened', { email: REPORT_EMAIL }), { ok: t('report.copy'), cancel: t('ui.close') })) toast(t((await copyToClipboard(text)) ? 'report.copied' : 'diag.copyFail', { email: REPORT_EMAIL })); };
   if (GarminBridge) { GarminBridge.openUrl({ url }).catch(offerCopy); return; } // the Android app: the mail app opens, or we say how to send it by hand
@@ -1293,7 +1291,7 @@ function sendReport(r) {
 // where the app runs, for the anonymous count: the Android app, the web app installed on the home screen, or a browser tab
 const PLATFORM = isNative ? 'android' : (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'installed' : 'web');
 initMonitoring({ release: BUILD, environment: isNative ? 'android' : 'web', lang: getLang(), platform: PLATFORM });
-// pagine legali del sito (in italiano sotto /it/) e licenze open source dalle Impostazioni
+// pagine legali del sito (in italiano sotto /it/) e licenze dalle Impostazioni
 function legalHref(slug) { return `${SITE_URL}${getLang() === 'it' ? '/it' : ''}/${slug}/`; }
 function setLegalLinks() { document.querySelectorAll('a[data-legal]').forEach((el) => { el.href = legalHref(el.dataset.legal); }); }
 setLegalLinks(); window.addEventListener('langchange', setLegalLinks);
@@ -1305,21 +1303,21 @@ function answerConsent(yes) {
 }
 $('consentYes').addEventListener('click', () => answerConsent(true));
 $('consentNo').addEventListener('click', () => answerConsent(false));
-// se statistiche o segnalazione errori non sono configurate (fork, build di prova) non si chiede né si mostra nulla
+// se statistiche o segnalazione errori non sono configurate (build di prova) non si chiede né si mostra nulla
 // la frase sugli errori compare solo se la segnalazione errori è davvero accesa (Sentry spento nel repository)
 document.querySelector('#consentSheet [data-i18n="privacy.errors"]').hidden = !SENTRY_DSN;
 $('analyticsRow').hidden = !GOATCOUNTER_URL; $('errorsNote').hidden = !SENTRY_DSN; $('privacyGroup').hidden = !GOATCOUNTER_URL && !SENTRY_DSN;
 if (GOATCOUNTER_URL && !consentAsked()) openSheet('consentSheet');
 
-// ---------- Segnala il tuo rullo (issue GitHub precompilata, senza dati personali) ----------
+// ---------- Segnala il tuo rullo (e-mail precompilata, senza dati personali) ----------
 function trainerReportUrl() {
-  return buildReportUrl({ ...(lastTrainer && trainer.connected ? lastTrainer : {}), native: isNative, android: /Android/i.test(navigator.userAgent), version: BUILD, lang: getLang(), email: REPORT_EMAIL, ...mailWords(), extra: reportExtra() });
+  return buildReportUrl({ ...(lastTrainer && trainer.connected ? lastTrainer : {}), native: isNative, version: BUILD, lang: getLang(), email: REPORT_EMAIL, ...mailWords(), extra: reportExtra() });
 }
 $('reportTrainer').addEventListener('click', () => sendReport(trainerReportUrl()));
 function offerTrainerReport(name) { // la prima volta che si collega un rullo con questo nome
   let seen = [];
   try { seen = JSON.parse(localStorage.getItem('seenTrainers') || '[]'); } catch { /* vuoto */ }
-  if (!name || seen.includes(name)) return;
+  if (!REPORT_EMAIL || !name || seen.includes(name)) return;
   try { localStorage.setItem('seenTrainers', JSON.stringify([...seen, name].slice(-20))); } catch { /* storage non disponibile */ }
   $('reportHintText').textContent = t('trainerReport.first', { name });
   $('reportHint').hidden = false;
@@ -1330,9 +1328,9 @@ function problemAction(act) {
   if (act === 'report') sendReport(lastProblem?.code === 'unsupportedDevice' ? deviceReportUrl(lastProblem) : trainerReportUrl());
 }
 $('connectHelp').addEventListener('click', (e) => { const a = e.target.closest('[data-act]'); if (a) problemAction(a.dataset.act); });
-// "Segnala questo dispositivo": issue GitHub precompilata con nome Bluetooth e servizi (nessun dato personale)
+// "Segnala questo dispositivo": e-mail precompilata con nome Bluetooth e servizi (nessun dato personale)
 function deviceReportUrl(p) {
-  return buildReportUrl({ name: p.name, services: p.services, protocol: 'not supported', kind: 'device', native: isNative, android: /Android/i.test(navigator.userAgent), version: BUILD, lang: getLang(), email: REPORT_EMAIL, ...mailWords(), extra: reportExtra() });
+  return buildReportUrl({ name: p.name, services: p.services, protocol: 'not supported', kind: 'device', native: isNative, version: BUILD, lang: getLang(), email: REPORT_EMAIL, ...mailWords(), extra: reportExtra() });
 }
 $('reportHintGo').addEventListener('click', () => { $('reportHint').hidden = true; sendReport(trainerReportUrl()); });
 $('reportHintLater').addEventListener('click', () => { $('reportHint').hidden = true; });
@@ -1752,7 +1750,6 @@ function closeSharePrompt(action) {
   track('share-prompt', action);
 }
 $('sharePromptLater').addEventListener('click', () => closeSharePrompt('dismiss'));
-$('sharePromptStar').addEventListener('click', () => { closeSharePrompt('star'); openExternal(`https://github.com/${REPO}`); });
 $('sharePromptShare').addEventListener('click', async () => {
   closeSharePrompt('share');
   const data = { title: t('share.promptTitle'), text: t('share.promptShareText'), url: SITE_URL };

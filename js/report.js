@@ -1,16 +1,7 @@
-// Reports ("Report a problem", "Report your trainer", "Report this device"). With an address in js/config.js (REPORT_EMAIL) the app opens
-// the person's own mail program with the message ready: they only write what happened, nobody needs a GitHub account, and their reply
-// address comes with the e-mail. Without an address (forks) it is a pre-filled GitHub issue with the template
-// .github/ISSUE_TEMPLATE/trainer_compatibility.yml. No server either way. The details are only: the Bluetooth name of the device
-// (e.g. "Tacx Flux"), its services, the protocol, the control features, the platform, the app version and the last connection steps.
-export const REPO = 'C1aud1o/Spindro';
-export const TEMPLATE = 'trainer_compatibility.yml';
-
-// Le opzioni del campo "platform" nel template devono coincidere esattamente con queste.
-export function platformOption({ native, android }) {
-  if (native) return 'Android app';
-  return android ? 'Web app (Chrome or another Chromium browser on Android)' : 'Web app (Chrome on desktop)';
-}
+// Reports ("Report a problem", "Report your trainer", "Report this device"). They go by e-mail to the address in js/config.js (REPORT_EMAIL):
+// the app opens the person's own mail program with the message ready, they only write what happened, and their reply address comes with
+// the e-mail. No server. The details are only: the Bluetooth name of the device (e.g. "Tacx Flux"), its services, the protocol, the control
+// features, the platform, the app version and the last connection steps. Without an address the app hides the report buttons.
 
 /** The details the app adds by itself (device, protocol, platform, version). Never anything the person did not see on their own screen. */
 export function reportLines({ name = '', services = [], protocol = '', features = null, native = false, version = '', lang = '', extra = [] } = {}) {
@@ -38,16 +29,9 @@ export function buildMail({ to, subject, intro = 'Write here what happened:', au
   return { url: link(body), text: `To: ${to}\nSubject: ${subject}\n\n${make(lines, false)}` };
 }
 
-/** Where a report goes. With `email` (js/config.js REPORT_EMAIL): an e-mail in the person's own mail program. Without: a pre-filled GitHub issue. */
-export function buildReportUrl({ name = '', services = [], protocol = '', features = null, kind = 'trainer', native = false, android = false, version = '', lang = '', email = '', intro, autoLabel, extra = [] } = {}) {
-  const lines = reportLines({ name, services, protocol, features, native, version, lang, extra: email ? extra : [] });
-  if (email) return buildMail({ to: email, subject: titleOf(kind, name), intro, autoLabel, lines }).url;
-  const q = new URLSearchParams({
-    template: TEMPLATE,
-    title: titleOf(kind, name),
-    model: name,
-    platform: platformOption({ native, android }),
-    details: [...lines, '', 'What works and what does not:', ''].join('\n'),
-  });
-  return `https://github.com/${REPO}/issues/new?${q.toString().replace(/\+/g, '%20')}`;
+/** The mailto: link of a trainer or device report, for the address in js/config.js (REPORT_EMAIL). Without an address there is no report: ''. */
+export function buildReportUrl({ name = '', services = [], protocol = '', features = null, kind = 'trainer', native = false, version = '', lang = '', email = '', intro, autoLabel, extra = [] } = {}) {
+  if (!email) return '';
+  const lines = reportLines({ name, services, protocol, features, native, version, lang, extra });
+  return buildMail({ to: email, subject: titleOf(kind, name), intro, autoLabel, lines }).url;
 }

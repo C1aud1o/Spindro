@@ -1,6 +1,6 @@
 // App installabile (PWA): manifest, icone, service worker, avvio offline, invito all'aggiornamento, canale beta separato.
 import { test, expect } from '@playwright/test';
-import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -94,6 +94,37 @@ test('build beta: manifest con id e nome propri, cache con prefisso beta, /app/ 
     for (const bad of ['tests', 'docs', 'node_modules', 'store', 'site', 'android']) expect(existsSync(join(dir, bad)), bad).toBe(false);
     expect(readFileSync(join(dir, 'js/build.js'), 'utf8')).toContain("CHANNEL = 'beta'");
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Quello che si pubblica (sito e APK) è la copia minificata fatta da scripts/copy-web.mjs: stessi file, stessi nomi, stesso comportamento.
+test('published build: the code is minified, every file keeps its path, and the app connects, rides and opens a game', async ({ page }) => {
+  test.setTimeout(90_000);
+  const dir = mkdtempSync(join(tmpdir(), 'spindro-min-'));
+  execFileSync('node', ['scripts/copy-web.mjs'], { cwd: ROOT, env: { ...process.env, CHANNEL: 'prod', WEB_DEPLOY: '1', MINIFY: '1', OUT_DIR: dir }, stdio: 'pipe' });
+  const srv = await startServer(0, '127.0.0.1', dir);
+  try {
+    const files = (d) => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
+    const src = files('js');
+    expect(src.filter((f) => !existsSync(join(dir, f)))).toEqual([]);
+    const size = (root) => src.reduce((n, f) => n + readFileSync(join(root, f)).length, 0);
+    expect(size(dir)).toBeLessThan(size(ROOT) * 0.75);
+    const lines = (root) => readFileSync(join(root, 'js/app.js'), 'utf8').split('\n').length;
+    expect(lines(dir)).toBeLessThan(lines(ROOT) / 20); // no comments, no layout
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('analytics', '0'); localStorage.setItem('lang', 'en'); localStorage.setItem('safetyAck', '1'); localStorage.setItem('ftp', '200'); localStorage.setItem('reduceGlass', '1'); } catch { /* */ } });
+    await page.addInitScript({ path: join(ROOT, 'tests/fake-ble.js') });
+    await page.goto(`${srv.url}/index.html`);
+    await expect(page.locator('#power')).toBeVisible();
+    await page.evaluate(async () => { while (!window.rfDevices) await new Promise((r) => setTimeout(r, 50)); return window.rfDevices.add(); });
+    await expect(page.locator('#trainerStatus')).toContainText('FTMS');
+    await expect(page.locator('#power')).not.toHaveText('0');
+    await page.click('#openGame');
+    await page.click('.game-card[data-game="horde"]');
+    await expect(page.locator('#gameMenu')).toBeHidden();
+    await page.waitForTimeout(1500); // a few frames of the game
+    expect(errors).toEqual([]);
+  } finally { srv.server.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 
 // Un piccolo server davanti a quello dei test: stessi file, ma sw.js può cambiare versione (Playwright non intercetta gli aggiornamenti del service worker)

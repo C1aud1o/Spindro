@@ -6,7 +6,7 @@ order: 4
 kind: guide
 image: devices
 ---
-The Van Rysel D100 is the smart trainer sold by Decathlon, and a lot of people who own one want an app for it that does not need Zwift or a subscription. Spindro is a free, open-source app for exactly this trainer: it is the one we tested on real hardware. This page says what we checked, how to connect it, and the one thing the D100 does differently.
+The Van Rysel D100 is the smart trainer sold by Decathlon, and a lot of people who own one want an app for it that does not need Zwift or a subscription. Spindro is a free app for exactly this trainer: it is the one we tested on real hardware. This page says what we checked, how to connect it, and the one thing the D100 does differently.
 
 ![The Devices sheet with a Van Rysel D100 connected.](shot:devices)
 

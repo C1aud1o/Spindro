@@ -56,7 +56,7 @@ test('every page has one h1, a title, a description and a correct canonical', ()
     expect([...html.matchAll(/<link rel="canonical"/g)].length, `${url}: one canonical`).toBe(1); expect(SITE, 'canonical URLs are absolute and HTTPS').toMatch(/^https:\/\/[^/]+$/);
     expect(seen.has(title), `${url}: duplicate title with ${seen.get(title)}`).toBe(false); seen.set(title, url);
   }
-  expect(Object.keys(pages)).toEqual(expect.arrayContaining(['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/compare/', '/it/compare/', '/404.html']));
+  expect(Object.keys(pages)).toEqual(expect.arrayContaining(['/', '/it/', '/blog/', '/it/blog/', '/compatibility/', '/compare/', '/it/compare/', '/404.html']));
   // every language has at least its home, compatibility and comparison pages
   expect(LANGS.slice(0, 2), 'English and Italian come first').toEqual(['en', 'it']);
   for (const l of LANGS) for (const p of ['/', '/compatibility/', '/compare/']) expect(pages[pre(l) + p], `${pre(l)}${p}`).toBeTruthy();
@@ -102,15 +102,14 @@ test('hreflang lists exactly the languages in which the page exists, og:locale f
 });
 
 // A page exists in a language only if its text exists in that language: no stub pages, no English text under /fr/.
-test('no page in a language without its translation: articles need their .md file, legal pages their document, /developers/ its texts', () => {
+test('no page in a language without its translation: articles need their .md file, legal pages their document', () => {
   const blogFiles = readdirSync(join(root, 'site/blog')).filter((x) => x.endsWith('.md'));
   for (const f of blogFiles) expect(cfg.langs, `${f}: language of the file`).toContain(f.match(/\.([a-z]{2})\.md$/)?.[1]);
   for (const url of Object.keys(pages)) {
     if (url === '/404.html') continue;
     const lang = langOf(url); const s = slugOfUrl(url);
     if (['', 'compatibility', 'compare'].includes(s)) continue;
-    if (s === 'developers') expect(TXT[lang].dev, `${url}: needs "dev" in site/i18n/${lang}.json`).toBeTruthy();
-    else if (s === 'blog') expect(blogFiles.some((f) => f.endsWith(`.${lang}.md`)), `${url}: a blog index needs at least one article in ${lang}`).toBe(true);
+    if (s === 'blog') expect(blogFiles.some((f) => f.endsWith(`.${lang}.md`)), `${url}: a blog index needs at least one article in ${lang}`).toBe(true);
     else if (s.startsWith('blog/')) expect(existsSync(join(root, 'site/blog', `${s.slice(5)}.${lang}.md`)), `${url}: needs site/blog/${s.slice(5)}.${lang}.md`).toBe(true);
     else if (cfg.legalPages.includes(s)) expect(existsSync(join(root, 'docs/legal', `${s}.${lang}.md`)), `${url}: needs docs/legal/${s}.${lang}.md`).toBe(true);
     else throw new Error(`${url}: a page this test does not know`);
@@ -120,7 +119,6 @@ test('no page in a language without its translation: articles need their .md fil
   for (const l of LANGS) {
     const has = blogFiles.some((f) => f.endsWith(`.${l}.md`));
     expect(!!pages[`${pre(l)}/blog/`], `${l}: blog index`).toBe(has); expect(existsSync(join(dist, pre(l).slice(1), 'blog/feed.xml')), `${l}: RSS feed only where there is a blog`).toBe(has);
-    expect(!!pages[`${pre(l)}/developers/`], `${l}: developers page`).toBe(!!TXT[l].dev);
   }
 });
 
@@ -150,12 +148,11 @@ test('every language has every text: same keys as en.json, and a translation for
   for (const o of compare.others) { expect(o.id, o.name).toMatch(/^[a-z0-9-]+$/); need.compare.others[o.id] = o.text.en; }
   // the data files hold English only: a second language there would be edited by everybody at once
   for (const v of [...rows.flatMap((r) => [r.name, r.protocol, r.note]), ...compare.rows.flatMap((r) => [r.label, ...Object.values(r.cells).map((c) => c.value)]), ...compare.others.map((o) => o.text)]) if (isText(v)) expect(Object.keys(v), JSON.stringify(v).slice(0, 60)).toEqual(['en']);
-  const { dev: devRef, ...ref } = TXT[DEF];
+  const ref = TXT[DEF];
   expect(TXT[DEF].data, 'en.json has no "data": English lives in the data files').toBeUndefined();
   for (const l of LANGS.filter((x) => x !== DEF)) {
-    const { data, dev, ...own } = TXT[l]; const bad = [];
+    const { data, ...own } = TXT[l]; const bad = [];
     shape(ref, own, '', bad);
-    if (dev !== undefined) shape(devRef, dev, 'dev', bad); // "dev" is the one optional section: without it there is no /developers/ in that language
     shape(need, data, 'data', bad);
     expect(bad, `site/i18n/${l}.json`).toEqual([]);
     expect(TXT[l].htmlLang, l).toBe(l); expect(TXT[l].ogLocale, l).toMatch(new RegExp(`^${l}_[A-Z]{2}$`)); expect(TXT[l].langName, l).not.toBe(TXT[DEF].langName);
@@ -272,7 +269,7 @@ test('sitemap, robots, feeds', () => {
   const sm = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const l of locs) expect(pages[l.slice(SITE.length)], `sitemap ${l}`).toBeTruthy();
-  for (const p of ['/', '/it/', '/blog/', '/it/blog/', '/developers/', '/it/developers/', '/compatibility/', '/compare/', '/it/compare/', '/blog/why-we-built-spindro/', '/it/blog/games-that-are-workouts/']) expect(locs, p).toContain(SITE + p);
+  for (const p of ['/', '/it/', '/blog/', '/it/blog/', '/compatibility/', '/compare/', '/it/compare/', '/blog/why-we-built-spindro/', '/it/blog/games-that-are-workouts/']) expect(locs, p).toContain(SITE + p);
   expect(locs.some((l) => l.includes('/404'))).toBe(false);
   // each entry lists its language versions and x-default (the English one), like the <link> tags of the page
   for (const [, loc, rest] of sm.matchAll(/<url>\s*<loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)) {
@@ -347,13 +344,16 @@ test('structured data is valid JSON on every page; applications are free with op
     expect(app.offers.price, url).toBe('0'); expect(app.isAccessibleForFree, url).toBe(true);
     expect(app.operatingSystem, url).toMatch(/Android/); expect(app.operatingSystem, url).toMatch(/Web/); expect(app.applicationCategory, url).toBeTruthy();
   }
-  // The brand name is shared with other products: the application says exactly which one it is (name, category, licence, repository, publisher).
+  // The brand name is shared with other products: the application says exactly which one it is (name, category, publisher, address).
+  // Spindro's code is not published: the LICENSE file reserves all rights and the structured data names no licence and no repository.
   const licence = readFileSync(join(root, 'LICENSE'), 'utf8');
-  expect(licence, 'LICENSE is the GNU AGPL version 3').toMatch(/^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3,/);
+  expect(licence, 'LICENSE reserves all rights').toMatch(/^Copyright \(c\) 2026 Spindro\. All rights reserved\.\n/);
+  expect(licence, 'LICENSE points to the third-party notices').toContain('THIRD-PARTY-NOTICES.md'); expect(licence).not.toMatch(/GNU|GPL/);
+  expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).license).toBe('UNLICENSED');
   for (const [url, html] of Object.entries(pages)) for (const app of ldAll(html, 'SoftwareApplication')) {
     expect(app.name, url).toBe('Spindro'); expect(app['@id'], url).toBe(`${SITE}/#app`); expect(app.url, url).toBe(`${SITE}/`);
     expect(app.applicationCategory, url).toBe('SportsApplication');
-    expect(app.license, url).toBe('https://www.gnu.org/licenses/agpl-3.0.html'); expect(app.sameAs, url).toEqual([cfg.github]);
+    expect(app.license, url).toBeUndefined(); expect(app.sameAs, url).toBeUndefined();
     expect(app.offers, url).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'EUR' });
     expect(app.publisher.name, url).toBe('Spindro'); expect(app.publisher['@type'], url).toBe('Organization');
     expect(app.disambiguatingDescription, url).toContain('spindro.fit');
@@ -366,7 +366,7 @@ test('structured data is valid JSON on every page; applications are free with op
     const t = TXT[lang]; const url = `${pre(lang)}/`;
     expect(ldOf(pages[url], 'SoftwareApplication').featureList, url).toEqual(t.app.features.map((f) => f.replace(/\{(\w+)\}/g, (m, k) => facts[k])));
     expect(ldOf(pages[url], 'Organization').disambiguatingDescription, url).toBe(t.app.disambiguation);
-    expect(t.app.disambiguation, `${lang}: says which Spindro this is`).toContain('spindro.fit'); expect(t.app.disambiguation, lang).toContain('github.com/C1aud1o/Spindro');
+    expect(t.app.disambiguation, `${lang}: says which Spindro this is`).toContain('spindro.fit'); expect(t.app.disambiguation, lang).not.toMatch(/github/i);
     expect(t.app.features.length, `${lang}: as many features as in English`).toBe(TXT[DEF].app.features.length);
     // the language of each block is the language of the page
     for (const o of ldBlocks(pages[url]).map((b) => JSON.parse(b))) if (typeof o.inLanguage === 'string') expect(o.inLanguage, `${url}: ${o['@type']}`).toBe(lang);
@@ -560,32 +560,45 @@ test('compatibility: exactly the trainers verified on real hardware carry the "v
   }
 });
 
-// The call to action at the top of /compatibility/ opens the same GitHub form the app opens to report a trainer (js/report.js).
-test('compatibility: "tried it on your trainer?" opens the trainer report form of the app', () => {
-  const report = readFileSync(join(root, 'js/report.js'), 'utf8');
-  const repoName = report.match(/export const REPO = '([^']+)'/)[1]; const template = report.match(/export const TEMPLATE = '([^']+)'/)[1];
-  expect(existsSync(join(root, '.github/ISSUE_TEMPLATE', template)), `${template} exists`).toBe(true);
-  expect(readFileSync(join(root, '.github/ISSUE_TEMPLATE', template), 'utf8'), 'it is the trainer form').toMatch(/^name: Trainer compatibility$/m);
-  expect(cfg.github, 'the site and the app name the same repository').toBe(`https://github.com/${repoName}`);
-  const href = `https://github.com/${repoName}/issues/new?template=${template}`;
+// The call to action at the top of /compatibility/ writes an e-mail to the address the app sends its reports to (REPORT_EMAIL in js/config.js),
+// with the subject and the questions already written in the language of the page.
+test('compatibility: "tried it on your trainer?" opens an e-mail to the report address of the app, with the questions already written', () => {
+  const email = readFileSync(join(root, 'js/config.js'), 'utf8').match(/export const REPORT_EMAIL = '([^']+)'/)[1];
+  expect(email).toBe('report@spindro.fit');
+  expect(cfg.github, 'the site names no repository').toBeUndefined(); expect(cfg.contactIssues).toBeUndefined();
   const [en, it] = ['en', 'it'].map((l) => TXT[l].compat);
   for (const l of LANGS) expect(Object.keys(TXT[l].compat), l).toEqual(Object.keys(en));
   expect(en.reportTitle).toBe('Tried Spindro on your trainer? Confirm it in 30 seconds'); expect(it.reportTitle).toBe('Hai provato Spindro sul tuo rullo? Confermalo in 30 secondi');
+  expect(en.reportBtn).toBe('Report your trainer by e-mail');
+  const unesc = (x) => x.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const appLabel = (l) => JSON.parse(readFileSync(join(root, `locales/${l}.json`), 'utf8'))['trainerReport.button'];
   for (const l of LANGS) {
     const t = TXT[l].compat; const url = `${pre(l)}/compatibility/`;
     expect(t.reportTitle, `${l}: the call to action is a question with "30"`).toMatch(/Spindro.*\?.*30/);
     const html = pages[url]; const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
     const box = main.match(/<div class="confirm" id="confirm">([\s\S]*?)\n  <\/div>/)?.[1]; expect(box, `${url}: the box`).toBeTruthy();
-    // above the tables, with its own heading, one button-style link to the form and the words of the texts
+    // above the tables, with its own heading, one button-style link that writes the e-mail and the words of the texts
     expect(main.indexOf('id="confirm"'), `${url}: before the first table`).toBeLessThan(main.indexOf('<table'));
     expect(box, url).toContain(`<h2>${escHtml(t.reportTitle)}</h2>`);
-    expect(box, url).toContain(`<a class="btn primary" href="${href}" rel="noopener">${escHtml(t.reportBtn)}</a>`);
+    // the e-mail: the subject is the one the app uses for a trainer report ("[Trainer] …"), the body asks the questions in the language of the page
+    expect(t.reportMail.length, `${l}: as many questions as in English`).toBe(en.reportMail.length);
+    const href = `mailto:${email}?subject=${encodeURIComponent('[Trainer] My trainer')}&body=${encodeURIComponent(`${t.reportMail.join('\n\n')}\n`)}`;
+    const btn = tags(box, 'a').filter((a) => a.class === 'btn primary'); expect(btn.length, `${url}: one button`).toBe(1);
+    expect(unesc(btn[0].href), url).toBe(href); expect(btn[0].rel, `${url}: a mailto link opens no page`).toBeUndefined();
+    expect(box, url).toContain(`>${escHtml(t.reportBtn)}</a>`);
     for (const k of ['reportText', 'reportFine', 'reportOther']) expect(visibleText(box), `${url}: ${k}`).toContain(t[k]);
-    // said once: the form is linked from the box only, and the end of the page points back to it
-    expect(tags(main, 'a').filter((a) => a.href === href).length, `${url}: one link to the form`).toBe(1);
+    // the other way to report is the button in the app's Settings: the text quotes its label as the app shows it in that language
+    expect(t.reportFine, `${l}: quotes the app's "${appLabel(l)}"`).toContain(appLabel(l));
+    // said once: the e-mail is linked from the box only, the end of the page points back to it, and nothing leads to a repository
+    expect(tags(main, 'a').filter((a) => unesc(a.href || '') === href).length, `${url}: one link to the report e-mail`).toBe(1);
+    expect(tags(main, 'a').filter((a) => (a.href || '').startsWith('mailto:')).every((a) => a.href.startsWith(`mailto:${email}`)), `${url}: every e-mail link goes to ${email}`).toBe(true);
+    expect(tags(html, 'a').filter((a) => /github\.com\/C1aud1o/i.test(a.href || '')), `${url}: no link to the repository`).toEqual([]);
     expect(main, url).toContain(`<a class="btn" href="#confirm">${escHtml(t.reportBack)}</a>`);
     expect(visibleText(main).split(t.reportTitle).length - 1, `${url}: the question is asked once`).toBe(1);
     expect(visibleText(box), `${url}: em dash`).not.toContain('\u2014');
+    // "how to connect" leads to the protocol guide of that language, a page of the site
+    const guide = `${pre(l)}/blog/which-smart-trainers-work-with-spindro/`; expect(pages[guide], `${guide} exists`).toBeTruthy();
+    expect(main, url).toContain(`<a class="btn" href="${guide}">${escHtml(t.connectLink)}</a>`);
   }
 });
 
@@ -656,7 +669,7 @@ test('llms.txt lists only pages that exist, and robots.txt lets AI crawlers in e
     if (/^https:\/\/spindro\.fit\/(app|beta)\//.test(href)) continue; // l'app e l'APK non fanno parte del sito costruito
     expect(existsSync(join(dist, builtFile(href))), `${href} exists in the built site`).toBe(true);
   }
-  for (const p of ['/llms-full.txt', '/compatibility/', '/compare/', '/it/compare/', '/developers/', '/privacy/', '/it/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/it/blog/zwift-click-without-zwift/']) expect(links, p).toContain(SITE + p);
+  for (const p of ['/llms-full.txt', '/compatibility/', '/compare/', '/it/compare/', '/privacy/', '/it/', '/it/compatibility/', '/blog/van-rysel-d100-without-zwift/', '/it/blog/zwift-click-without-zwift/']) expect(links, p).toContain(SITE + p);
   // every other language has one line: its home, compatibility and comparison pages and the articles that exist in it
   for (const l of LANGS.filter((x) => x !== DEF)) {
     const line = llms.split('\n').filter((x) => x.startsWith(`- [${TXT[l].langName}](${SITE}/${l}/): `)); expect(line.length, `llms.txt: one line for ${l}`).toBe(1);
@@ -666,7 +679,7 @@ test('llms.txt lists only pages that exist, and robots.txt lets AI crawlers in e
     expect(inLine.slice(3).sort(), `llms.txt: the blog and the articles of ${l}`).toEqual((articles.length ? [`${SITE}/${l}/blog/`, ...articles] : []).sort());
   }
   expect(llms.split('\n').filter((x) => /^## /.test(x))).toEqual(['## Use it', '## Facts', '## Guides and articles (English)', ...(LANGS.length > 1 ? ['## Other languages'] : []), '## Optional']);
-  expect(llms).toContain(cfg.github); expect(llms).toContain('AGPL-3.0');
+  expect(llms).not.toMatch(/github\.com|AGPL|developers/i);
   // what is verified is read from compatibility.json, not written by hand (it once said "only the Van Rysel D100" after a second trainer was verified)
   const data = JSON.parse(readFileSync(join(root, 'site/data/compatibility.json'), 'utf8'));
   const verified = data.trainers.filter((r) => r.status === 'verified').map((r) => `${nameOf(r, 'en')} (${r.brand})`).join(', ');
@@ -690,7 +703,7 @@ test('llms-full.txt states the facts of the site texts and data, with nothing le
   for (const r of [...data.trainers, ...data.controllers, ...data.watches]) expect(full, nameOf(r, 'en')).toContain(`- ${nameOf(r, 'en')}${r.brand ? ` (${r.brand})` : ''}. Protocol: ${nameOf(r, 'en', 'protocol')}. Status: ${t.compat.status[r.status]}. ${r.note.en}`);
   expect((full.match(/Status: Verified\./g) || []).length).toBe([...data.trainers, ...data.controllers, ...data.watches].filter((r) => r.status === 'verified').length);
   for (const proto of ['FTMS', 'Tacx FE-C over Bluetooth', 'Wahoo legacy']) expect(full).toContain(proto);
-  expect(full).toContain('Licence: GNU AGPL-3.0'); expect(full).toContain(cfg.github);
+  expect(full).not.toMatch(/AGPL|github\.com\/C1aud1o/i);
   for (const p of posts().filter((x) => x.lang === 'en')) expect(full, p.slug).toContain(`## Guide: ${p.meta.title}\n\nSource: ${SITE}/blog/${p.slug}/`);
   // English only: the translations are listed in llms.txt, their text is not repeated here
   expect((full.match(/^## Guide: /gm) || []).length).toBe(posts().filter((x) => x.lang === 'en').length);
@@ -729,9 +742,9 @@ test('comparison page: every cell has its source and check date, the page shows 
       for (const x of c.sources) {
         const u = new URL(x.url);
         if (id !== 'spindro') { expect(u.hostname, `${what}: the source is the maker's own site`).toMatch(VENDOR[id]); continue; }
-        // Spindro: a file of this repository (as published on main) or a page of the site
-        if (u.hostname === 'github.com') { const m = u.pathname.match(/^\/C1aud1o\/Spindro\/blob\/main\/(.+)$/); expect(m, what).toBeTruthy(); expect(existsSync(join(root, m[1])), `${what}: ${m[1]} exists`).toBe(true); }
-        else { expect(x.url.startsWith(SITE + '/'), what).toBe(true); expect(pages[x.url.slice(SITE.length)], `${what}: ${x.url}`).toBeTruthy(); }
+        // Spindro: a page of the site, or the address of the app itself (served next to the site, not built by it)
+        expect(x.url.startsWith(SITE + '/'), what).toBe(true);
+        if (x.url !== `${SITE}/app/`) expect(pages[x.url.slice(SITE.length)], `${what}: ${x.url}`).toBeTruthy();
       }
       // a price names its currency, as the source does
       if (r.id === 'price' && id !== 'spindro' && /\d/.test(c.value.en)) for (const l of LANGS) expect(value(l), `${what}: currency`).toMatch(/\b(EUR|USD)\b/);
@@ -1078,4 +1091,38 @@ test('iPhone and iPad: the site says the same thing everywhere, and names no bro
     expect(t.home.heroNote, lang).not.toMatch(/iPhone|iPad/);
   }
   for (const f of readdirSync(join(root, 'site/blog'))) expect(readFileSync(join(root, 'site/blog', f), 'utf8'), f).not.toContain('Bluefy');
+});
+
+// ---------- Spindro's own code is not published ----------
+// No page of the site and no text of the app says "open source", names the AGPL or links the project's repository, in any language.
+// The legal pages still credit third-party projects in those projects' own words (the Android Open Source Project, GoldenCheetah,
+// qdomyos-zwift, GoatCounter) and with their own addresses: on those pages a paragraph, list item or table cell that names one of them
+// is left out of the check on the words. The check on the repository link has no exception.
+test('nothing published says open source or AGPL, links the Spindro repository or offers a developers page', () => {
+  const WORDS = /AGPL|open[\s-]?source|codice aperto|quelloffen|c[oó]digo abierto|code source ouvert/i;
+  const THIRD = /Android Open Source Project|GoldenCheetah|qdomyos-zwift|GoatCounter/;
+  const legal = new Set(LANGS.flatMap((l) => cfg.legalPages.map((p) => `${pre(l)}/${p}/`)));
+  const check = (text, what, words = text) => {
+    expect(text.toLowerCase(), `${what}: link to the repository`).not.toContain('github.com/c1aud1o');
+    const m = words.match(WORDS); expect(m && words.slice(Math.max(0, m.index - 80), m.index + 80), what).toBeNull();
+  };
+  expect(Object.keys(pages).length).toBeGreaterThan(50);
+  for (const [url, html] of Object.entries(pages)) {
+    const words = legal.has(url) ? html.replace(/<(p|li|td)\b[^>]*>[\s\S]*?<\/\1>/g, (block) => (THIRD.test(block) ? '' : block)) : html;
+    check(html, url, words);
+  }
+  // the exception is used where it is needed and nowhere else: the licences pages and the privacy policies
+  for (const url of legal) if (pages[url] && WORDS.test(pages[url])) expect(slugOfUrl(url), `${url}: third-party credits`).toMatch(/^(licenses|privacy)$/);
+  // what is published next to the pages: the files for AI assistants, the sitemap, the feeds (the third-party notices are licence texts of others)
+  const others = walk(dist).filter((f) => /\.(txt|xml|json|webmanifest)$/.test(f) && !f.endsWith('third-party-notices.txt'));
+  expect(others.map((f) => f.slice(dist.length + 1))).toEqual(expect.arrayContaining(['llms.txt', 'llms-full.txt', 'sitemap.xml']));
+  for (const f of others) check(readFileSync(f, 'utf8'), f.slice(dist.length + 1));
+  expect(readFileSync(join(dist, 'third-party-notices.txt'), 'utf8'), 'the notices the licences page links to').toBe(readFileSync(join(root, 'THIRD-PARTY-NOTICES.md'), 'utf8'));
+  // the app: its page, its manifest and its texts in every language
+  const appFiles = ['index.html', 'manifest.webmanifest', ...readdirSync(join(root, 'locales')).filter((x) => x.endsWith('.json')).map((x) => `locales/${x}`)];
+  expect(appFiles.length).toBe(7);
+  for (const f of appFiles) check(readFileSync(join(root, f), 'utf8'), f);
+  // the page for developers is gone in every language, with its links
+  expect(Object.keys(pages).filter((u) => u.includes('/developers/')), 'no developers page').toEqual([]);
+  for (const [url, html] of Object.entries(pages)) expect(tags(html, 'a').filter((a) => (a.href || '').includes('/developers/')), `${url}: link to a developers page`).toEqual([]);
 });

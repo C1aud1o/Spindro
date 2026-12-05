@@ -6,7 +6,7 @@ order: 3
 kind: guide
 image: home
 ---
-If you own a smart trainer and you are looking for a free app to use it with, no subscription and no account, this is what Spindro does and where it stops. It connects to your trainer over Bluetooth, controls the resistance and records the ride. It runs in the browser (Chrome or Edge) and as an Android app, and it costs nothing: no monthly fee, no ads, no in-app purchases. The source code is open on GitHub under the AGPL-3.0 licence.
+If you own a smart trainer and you are looking for a free app to use it with, no subscription and no account, this is what Spindro does and where it stops. It connects to your trainer over Bluetooth, controls the resistance and records the ride. It runs in the browser (Chrome or Edge) and as an Android app, and it costs nothing: no monthly fee, no ads, no in-app purchases.
 
 People often search for a "Zwift alternative, free". Be clear about what that means here: Spindro does the trainer half of the job. It does not have a virtual world full of other riders. [The comparison with Zwift, MyWhoosh and Rouvy](/compare/) sets the facts side by side, each with its source.
 
@@ -42,7 +42,7 @@ An Android phone with Chrome or the app, or a PC, Mac, Linux or ChromeOS compute
 
 ### Is Spindro really free?
 
-Yes. There is no subscription, no advertising and no in-app purchase, and the code is open source.
+Yes. There is no subscription, no advertising and no in-app purchase.
 
 ### Do I need an account?
 
